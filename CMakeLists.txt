@@ -546,63 +546,42 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/rtl")
 endif()
 
 if(WIN32)
+    include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/WindowsRuntime.cmake")
+    sigflow_gcc_runtime(SIGFLOW_GCC_RUNTIME_DLLS)
+    set(SIGFLOW_RUNTIME_DLLS ${SIGFLOW_GCC_RUNTIME_DLLS})
+    set(SIGFLOW_RUNTIME_DEPENDENCIES)
     if(SIGFLOW_WX_LOCAL)
-        # 本地 wx 构建时，**不能**用 file(GLOB) 去收集 wx 的 DLL：
-        # GLOB 在 configure 期求值，而 wx 是 EXCLUDE_FROM_ALL 的子工程，
-        # 全新配置时它的 DLL 还没被构建出来，GLOB 得到空列表 →
-        # 一条拷贝命令都不会注册。结果是 sigflow.exe（GUI 子系统、无控制台）
-        # 在加载阶段就因缺少 libwxmsw*.dll 被拒绝，而且普通 cmake --build
-        # 永远修不好（只有重新 configure 才行）。
-        # 改用生成器表达式，直接引用真实 target 的产物，构建后必然存在。
-        set(SIGFLOW_WX_RUNTIME_TARGETS core base aui stc gl xml net)
-        foreach(SIGFLOW_WX_RUNTIME IN LISTS SIGFLOW_WX_RUNTIME_TARGETS)
-            if(TARGET "wx::${SIGFLOW_WX_RUNTIME}")
-                add_custom_command(TARGET sigflow POST_BUILD
-                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                        "$<TARGET_FILE:wx::${SIGFLOW_WX_RUNTIME}>"
-                        "$<TARGET_FILE_DIR:sigflow>/"
-                )
+        foreach(_component core base aui stc gl xml net)
+            if(TARGET "wx::${_component}")
+                list(APPEND SIGFLOW_RUNTIME_DLLS "$<TARGET_FILE:wx::${_component}>")
+                list(APPEND SIGFLOW_RUNTIME_DEPENDENCIES "wx::${_component}")
             endif()
         endforeach()
     else()
-        # 预编译 wx：DLL 在 configure 时已经存在，GLOB 可用；
-        # 但仍然显式提示"一个 DLL 都没找到"，避免再次静默漏拷。
-        file(GLOB SIGFLOW_WX_DLLS
-            "${SIGFLOW_WX_ROOT}/debug/bin/*.dll"
-            "${SIGFLOW_WX_ROOT}/bin/*.dll"
-            "${SIGFLOW_WX_LIB_DIR}/*.dll"
-        )
-        if(NOT SIGFLOW_WX_DLLS)
-            message(WARNING
-                "No wxWidgets DLLs found to copy next to sigflow.exe. "
-                "Check SIGFLOW_WX_ROOT (${SIGFLOW_WX_ROOT}) / SIGFLOW_WX_LIB_DIR "
-                "(${SIGFLOW_WX_LIB_DIR}); the executable will fail to start "
-                "without them.")
+        if(CMAKE_CONFIGURATION_TYPES)
+            message(FATAL_ERROR "Prebuilt wxWidgets requires a single-config build with CMAKE_BUILD_TYPE and matching SIGFLOW_WX_LIB_DIR/CONFIG_DIR.")
         endif()
-        foreach(SIGFLOW_WX_DLL IN LISTS SIGFLOW_WX_DLLS)
-            add_custom_command(TARGET sigflow POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${SIGFLOW_WX_DLL}"
-                    "$<TARGET_FILE_DIR:sigflow>/"
-            )
-        endforeach()
+        if(NOT CMAKE_BUILD_TYPE)
+            message(FATAL_ERROR "Set CMAKE_BUILD_TYPE explicitly to select the prebuilt wxWidgets runtime.")
+        endif()
+        # The SDK include and import-library paths are manually selected above.
+        # Reject a mismatched configuration instead of deploying incompatible DLLs.
+        if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+            if(NOT SIGFLOW_WX_CONFIG_DIR MATCHES "[dD]ebug|mswud")
+                message(FATAL_ERROR "Debug requires Debug SIGFLOW_WX_CONFIG_DIR and SIGFLOW_WX_LIB_DIR.")
+            endif()
+        elseif(SIGFLOW_WX_CONFIG_DIR MATCHES "[dD]ebug|mswud")
+            message(FATAL_ERROR "${CMAKE_BUILD_TYPE} cannot use Debug wxWidgets; select matching SIGFLOW_WX_CONFIG_DIR and SIGFLOW_WX_LIB_DIR.")
+        endif()
+        sigflow_collect_wx_runtime(SIGFLOW_WX_DLLS "${SIGFLOW_WX_ROOT}"
+            "${SIGFLOW_WX_LIB_DIR}" "${CMAKE_BUILD_TYPE}")
+        list(APPEND SIGFLOW_RUNTIME_DLLS ${SIGFLOW_WX_DLLS})
     endif()
-endif()
-
-if(WIN32 AND MINGW_ROOT)
-    foreach(SIGFLOW_MINGW_DLL IN ITEMS
-        "${MINGW_ROOT}/bin/libgcc_s_seh-1.dll"
-        "${MINGW_ROOT}/bin/libstdc++-6.dll"
-        "${MINGW_ROOT}/bin/libwinpthread-1.dll"
-    )
-        if(EXISTS "${SIGFLOW_MINGW_DLL}")
-            add_custom_command(TARGET sigflow POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${SIGFLOW_MINGW_DLL}"
-                    "$<TARGET_FILE_DIR:sigflow>/"
-            )
-        endif()
-    endforeach()
+    sigflow_add_runtime_stage(sigflow_runtime "$<TARGET_FILE_DIR:sigflow>" ${SIGFLOW_RUNTIME_DLLS})
+    if(SIGFLOW_RUNTIME_DEPENDENCIES)
+        add_dependencies(sigflow_runtime ${SIGFLOW_RUNTIME_DEPENDENCIES})
+    endif()
+    add_dependencies(sigflow sigflow_runtime)
 endif()
 
 # ---------------------------------------------------------------------------

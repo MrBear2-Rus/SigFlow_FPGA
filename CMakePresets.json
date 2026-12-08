@@ -1,0 +1,49 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "windows-msvcrt-debug",
+      "displayName": "Windows GCC / MSVCRT Debug",
+      "generator": "MinGW Makefiles",
+      "binaryDir": "${sourceDir}/build-main-msvcrt",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER": "${sourceDir}/3rd/mingw-msvcrt/mingw64/bin/gcc.exe",
+        "CMAKE_CXX_COMPILER": "${sourceDir}/3rd/mingw-msvcrt/mingw64/bin/g++.exe",
+        "CMAKE_MAKE_PROGRAM": "$env{USERPROFILE}/Downloads/MinGW GCC/mingw64/bin/mingw32-make.exe",
+        "MINGW_ROOT": "${sourceDir}/3rd/mingw-msvcrt/mingw64",
+        "SIGFLOW_USE_LOCAL_WX": "OFF",
+        "SIGFLOW_FETCH_WX": "OFF",
+        "SIGFLOW_WX_ROOT": "${sourceDir}/3rd/wx-mingw",
+        "SIGFLOW_WX_CONFIG_DIR": "${sourceDir}/3rd/wx-mingw/debug/lib/mswud",
+        "SIGFLOW_WX_LIB_DIR": "${sourceDir}/3rd/wx-mingw/debug/lib"
+      },
+      "environment": {
+        "PATH": "${sourceDir}/3rd/mingw-msvcrt/mingw64/bin;$penv{PATH}",
+        "TEMP": "${sourceDir}/build-main-msvcrt",
+        "TMP": "${sourceDir}/build-main-msvcrt",
+        "TMPDIR": "${sourceDir}/build-main-msvcrt"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "windows-msvcrt-debug",
+      "configurePreset": "windows-msvcrt-debug",
+      "targets": [
+        "sigflow"
+      ],
+      "jobs": 4
+    }
+  ]
+}
