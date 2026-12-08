@@ -103,6 +103,11 @@ class Runtime:
     def teaching_memory_configured(self):
         return self._teaching_memory is not None
 
+    @property
+    def native_reference_configured(self):
+        """True when a reviewed-reference provider and receipt port were injected."""
+        return self._references is not None
+
     def _owned(self, sid, learner):
         identifier(sid)
         identifier(learner)
@@ -213,6 +218,25 @@ class Runtime:
                 raise ValueError('reference_body_unavailable')
             return dict(reference_id=item.reference_id, sha256=item.sha256,
                         policy=metadata['policy'], reviewers=list(item.reviewers), content=item.content)
+
+    def reference_probe(self, sid, learner):
+        """Read-only revocation check for the current reviewed reference.
+
+        The provider runs without the runtime guard; revoked or changed material
+        raises ``reference_material_unavailable`` and the caller reports
+        ``unavailable`` without persisting any state.
+        """
+        with self._guard:
+            row = self._owned(sid, learner)
+            if self._references is None:
+                raise ValueError('receipt_unavailable')
+            binding = SessionBinding(**row['binding'])
+            run_id = row['state']['run_id']
+            record = self._references.journal.get(binding, run_id)
+            if record is None:
+                return
+            challenge = dict(record['challenge'])
+        self._references.gate(binding, run_id)._material(challenge)
 
     def _wire(self, session, binding):
         state = session.state

@@ -651,6 +651,16 @@ wxIMPLEMENT_APP_NO_MAIN(SidecarTestApp);
 
 int main() {
     namespace fs = std::filesystem;
+    // This test pins the *no-model* degradation path. A developer machine may
+    // already hold an encrypted or explicit DeepSeek configuration, so isolate
+    // the child sidecar from it instead of asserting against ambient state.
+    wxSetEnv(wxString("SIGFLOW_EDU_LOCAL_MODEL_DISABLE"), wxString("1"));
+    for (const char* name : {"SIGFLOW_EDU_MODEL_PROVIDER", "SIGFLOW_EDU_MODEL_API_KEY",
+                             "SIGFLOW_EDU_MODEL_BASE_URL", "SIGFLOW_EDU_MODEL_NAME",
+                             "SIGFLOW_EDU_LOCAL_MODEL_CONFIG", "DEEPSEEK_API_KEY",
+                             "DEEPSEEK_MODEL", "DEEPSEEK_BASE_URL"}) {
+        wxUnsetEnv(wxString(name));
+    }
     const fs::path repoRoot = fs::path(SIGFLOW_REPO_ROOT);
     const fs::path sourceDirectory = repoRoot / "agent" / "src";
     if (!fs::is_regular_file(sourceDirectory / "sigflow_edu_agent" / "__main__.py")) {
@@ -715,6 +725,13 @@ int main() {
                   parsed.value("instance_id", std::string()) == fields.instanceId &&
                   parsed.value("data_directory", std::string()) == fields.dataDirectory,
               "host bootstrap carries every field the sidecar requires");
+        Check(parsedOk && !parsed.contains("native_reference_token"),
+              "default bootstrap omits the native reference channel");
+        fields.nativeReferenceToken = std::string(64, 'e');
+        const auto native = eda::Json::parse(AgentServiceController::SerializeBootstrapLine(fields));
+        Check(native.value("native_reference_token", std::string()) == fields.nativeReferenceToken &&
+                  native.value("ui_token", std::string()) == fields.uiToken,
+              "opted-in native reference token is separately conveyed by bootstrap");
         // 真实控制器在 Launch 前 nonce 为空，这里顺带确认该状态下也仍是单行。
         AgentServiceController::Config probeConfig;
         probeConfig.instanceId = "inst-ad01-pre";

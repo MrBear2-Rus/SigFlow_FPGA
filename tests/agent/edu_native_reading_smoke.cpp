@@ -10,6 +10,7 @@
 #include <wx/utils.h>
 #include <wx/msw/wrapwin.h>
 #ifdef __WXMSW__
+#include <richedit.h>
 #include <wx/msw/private.h>
 #endif
 
@@ -210,6 +211,27 @@ int main(int argc, char** argv)
                        MAKEWPARAM(0, static_cast<WORD>(-WHEEL_DELTA)), MAKELPARAM(point.x, point.y));
         Pump();
         Check(thread->GetViewStart().y > 0, "the native text window routes WM_MOUSEWHEEL to the conversation");
+        int zoomBeforeNumerator = 0, zoomBeforeDenominator = 0;
+        ::SendMessageW(text->GetHWND(), EM_GETZOOM,
+                       reinterpret_cast<WPARAM>(&zoomBeforeNumerator),
+                       reinterpret_cast<LPARAM>(&zoomBeforeDenominator));
+        const wxSize textSize = text->GetSize();
+        const wxFont textFont = text->GetFont();
+        for (const int rotation : {WHEEL_DELTA, -WHEEL_DELTA}) {
+            const wxPoint location = text->ClientToScreen(wxPoint(4, 4));
+            ::SendMessageW(text->GetHWND(), WM_MOUSEWHEEL,
+                           MAKEWPARAM(MK_CONTROL, static_cast<WORD>(rotation)),
+                           MAKELPARAM(location.x, location.y));
+            Pump();
+            int numerator = 0, denominator = 0;
+            ::SendMessageW(text->GetHWND(), EM_GETZOOM,
+                           reinterpret_cast<WPARAM>(&numerator),
+                           reinterpret_cast<LPARAM>(&denominator));
+            Check(numerator == zoomBeforeNumerator && denominator == zoomBeforeDenominator,
+                  "Ctrl+wheel keeps the native message zoom unchanged in both directions");
+            Check(text->GetFont() == textFont && text->GetSize() == textSize,
+                  "Ctrl+wheel preserves message typography and layout");
+        }
         Key(text, WXK_HOME);
         Check(thread->GetViewStart().y == 0, "Home scrolls the focused read-only conversation to its start");
         Key(text, WXK_PAGEDOWN);

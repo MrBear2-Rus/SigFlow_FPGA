@@ -40,6 +40,8 @@ class DeepSeekConfig:
     max_tokens: int = 1024
 
     def __post_init__(self):
+        if isinstance(self.base_url, str):
+            object.__setattr__(self, 'base_url', self.base_url.rstrip('/'))
         if not isinstance(self.api_key, str) or not self.api_key.strip():
             raise ProviderError('model_unconfigured')
         if any(ord(c) < 33 or ord(c) > 126 for c in self.api_key) or len(self.api_key) > 512:

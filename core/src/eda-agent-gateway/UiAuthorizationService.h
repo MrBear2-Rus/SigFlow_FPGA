@@ -51,6 +51,11 @@ public:
                         const Json& steps, std::uint64_t ttlSeconds,
                         std::size_t maxJobs) const;
     Response GetGrant(const std::string& grantId) const;
+    Response IssueReferenceReceipt(const std::string& projectId, const std::string& revision,
+                                   const std::string& sessionId, const std::string& issue,
+                                   const std::string& policy, const std::string& challengeId,
+                                   const std::string& actionId, const std::string& stateVersion,
+                                   std::uint64_t ttlSeconds) const;
     Response RevokeGrant(const std::string& grantId) const;
     Response SubmitJob(const std::string& projectId, const std::string& grantId,
                        const std::string& snapshotId, const std::string& revision,
@@ -67,7 +72,7 @@ public:
 private:
     Response Request(const char* method, const std::string& path,
                      const std::string& token, const Json* body = nullptr,
-                     const std::string& idempotencyKey = {}) const;
+                     const std::string& idempotencyKey = {}, int readTimeoutSeconds = 30) const;
     Response ParseResponse(int status, const std::string& body) const;
 
     Config config_;

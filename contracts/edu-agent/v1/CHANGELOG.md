@@ -8,6 +8,10 @@
 - `GET /api/v1/balance`：sidecar 归一化的 DeepSeek `/user/balance` 结果，响应版本 `edu.model.balance.v1`，字段真源 `schemas/agent-balance.schema.json`。失败仍返回 200 + `available=false` 固定原因码，不转发上游原始正文、不回显 Key。
 - 两个路由沿用 `Authorization: Bearer <ui_token>`；基础 `edu.api.v1` 路由与既有字段不变。
 
+## 2026-11-18 U2 原生参考解扩展
+
+`u2.native-reference.v1` 定义可选能力、状态、申请、确认、恢复和正文响应。载荷与字段边界见 [独立 Schema](schemas/u2-native-reference.schema.json)。原生通道依赖可信启动配置和专用认证头，默认省略能力字段。正文通过专用接口按当前绑定和授权读取，响应使用 `Cache-Control: no-store`。已有普通教学动作和基础 `edu.api.v1` 语义保持兼容。签发与启用条件见 [L4 接入契约](../../../sigflowAgent/docs/features/l4-reference/contract.md)。
+
 ## 2026-11-05 U2 教学辅助分区
 
 正式 U2 扩展追加课程上下文和只读检查状态。课程能力区分已配置与数据库、检索就绪。新增已认证的 `GET /api/v1/u2/runs/{run_id}/records`，响应版本为 `u2.learning-records.v1`，字段定义见 `schemas/u2-learning-records.schema.json`。读取沿用当前工程修订和学习者归属校验，记录保留历史修订及来源。基础 edu.api.v1 路由继续兼容既有调用者。

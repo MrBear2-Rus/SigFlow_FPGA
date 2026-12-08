@@ -13,6 +13,7 @@ They must never be logged, echoed, persisted or returned to a client.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Any, BinaryIO, Mapping, TextIO, Union
 
@@ -56,11 +57,17 @@ class Bootstrap:
     ui_token: str = field(repr=False)
     data_directory: str = field(repr=False)
     model_config: dict[str, str] | None = field(default=None, repr=False)
+    native_reference_token: str | None = field(default=None, repr=False)
 
     @property
     def secrets(self) -> tuple[str, ...]:
         """Return the secrets that must be redacted from any output."""
-        return (self.gateway_token, self.ui_token) + ((self.model_config['api_key'],) if self.model_config else ())
+        tokens = (self.gateway_token, self.ui_token)
+        if self.model_config:
+            tokens += (self.model_config['api_key'],)
+        if self.native_reference_token is not None:
+            tokens += (self.native_reference_token,)
+        return tokens
 
 
 def parse_line(raw: str) -> Bootstrap:
@@ -110,6 +117,12 @@ def from_mapping(payload: Mapping[str, Any]) -> Bootstrap:
     model_config = payload.get('model_config')
     if model_config is not None and not valid_model_config(model_config):
         raise BootstrapError('bootstrap model configuration is invalid')
+    native_token = payload.get('native_reference_token')
+    if 'native_reference_token' in payload and (
+            type(native_token) is not str or re.fullmatch('[a-f0-9]{64}', native_token) is None
+            or native_token in (values['gateway_token'], values['ui_token'], values['nonce'])
+            or (model_config and native_token == model_config['api_key'])):
+        raise BootstrapError('bootstrap native reference token is invalid')
     return Bootstrap(
         instance_id=values["instance_id"],
         nonce=values["nonce"],
@@ -118,6 +131,7 @@ def from_mapping(payload: Mapping[str, Any]) -> Bootstrap:
         ui_token=values["ui_token"],
         data_directory=values["data_directory"],
         model_config=model_config,
+        native_reference_token=native_token,
     )
 
 

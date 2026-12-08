@@ -24,6 +24,7 @@ public:
         std::string token;
         std::string protocol = "edu.api.v1";
         std::string instanceId;
+        std::string nativeReferenceToken;
     };
 
     struct Response {
@@ -88,13 +89,19 @@ public:
                                 const std::string& actionId, const std::string& expectedVersion,
                                 const std::string& question) const;
     Response CancelTeachingRun(const std::string& runId, const std::string& learnerId) const;
+    enum class ReferenceOperation { Status, Apply, Confirm, Body, Reconcile };
+    Response NativeReference(ReferenceOperation operation, const std::string& runId,
+                             const std::string& learnerId, const std::string& version = {},
+                             const std::string& actionId = {}, const std::string& challengeId = {},
+                             const std::string& receiptId = {}) const;
 
     const Config& config() const { return config_; }
 
 private:
     Response Request(const char* method, const std::string& path,
                      const Json::Value* body = nullptr, const std::string& learnerId = {},
-                     const std::string& idempotencyKey = {}, int readTimeoutSeconds = 30) const;
+                     const std::string& idempotencyKey = {}, int readTimeoutSeconds = 30,
+                     bool nativeReference = false) const;
     Response ParseResponse(int status, const std::string& body) const;
 
     Config config_;
@@ -131,6 +138,7 @@ public:
         Json::Value capabilities;
         bool teaching = false;
         bool recordsOnly = false;
+        int httpStatus = 0;
         std::string errorCode;
         std::string errorMessage;
     };

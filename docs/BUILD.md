@@ -258,3 +258,49 @@ cmake --build build -j
   - Ubuntu/Debian：`sudo apt install libcurl4-openssl-dev`
   - Arch：`sudo pacman -S curl`
 - 已知降级：wxWebRequest 不提供逐块回调，流式输出降级为"完成后一次性回传"（内容一致）。
+
+
+## Windows 本机 Make / DLL 修复（2026-12-08）
+
+本机可使用仓库根目录的 `windows-msvcrt-debug` preset：
+
+```powershell
+cmake --preset windows-msvcrt-debug
+cmake --build --preset windows-msvcrt-debug
+```
+
+父目录工作区的 VS Code 默认构建任务已改为 `SigFlow: build Windows Debug`；
+CMake Tools 使用同名 configure/build preset。原来的活动单文件编译任务仍保留，
+但不是整个项目的构建入口。
+
+该 preset 保留 `3rd/mingw-msvcrt/mingw64` 编译器和 Debug wx，
+使用 `$env{USERPROFILE}/Downloads/MinGW GCC/mingw64/bin/mingw32-make.exe`。
+该 preset 同时将 TEMP/TMP/TMPDIR 限定为构建目录，避免本次复现的系统 Temp 写入失败；不修改系统环境变量。
+这是本机已验证能启动的 Make 路径；仓库所带的另一份 Make 在本机执行
+`--version` 即返回 `0xc0000142`，更改应用 DLL 不能修复该工具的启动失败。
+换机器时请在 `CMakeUserPresets.json` 中继承该 preset 并覆盖 `CMAKE_MAKE_PROGRAM`，
+或提供相同位置的完整工具链。没有修改或替换任何供应商二进制。
+
+Windows 的 `sigflow_runtime` 目标是 `sigflow` 的每次构建依赖：
+它会使用 `copy_if_different` 补回丢失或被替换的 DLL，不要求 EXE 重新链接。
+GCC DLL 通过实际 `CMAKE_CXX_COMPILER -print-file-name=...` 查询；
+显式 `MINGW_ROOT` 与所选编译器不一致、必要 DLL 缺失或拷贝失败均会报错。
+wx DLL 只收集当前配置的 bin 和所选 lib 目录，不再同时收集 Debug/Release bin，
+且排除 SDK 中的 GCC 运行库。修改配置时须同时选择匹配的 wx include/import library
+目录；更换编译器时请用新构建目录，不能只替换 DLL。
+
+回归测试：`python -m unittest discover -s tests/cmake -p test_windows_runtime.py -v`。
+测试用 Make 可通过 `SIGFLOW_TEST_MAKE` 指定。
+
+如果链接报告无法在系统 Temp 中创建临时文件，可以先在可写目录进行一次验证：
+
+```powershell
+New-Item -ItemType Directory -Force build-main-msvcrt/tmp | Out-Null
+$env:TEMP = (Resolve-Path build-main-msvcrt/tmp).Path
+$env:TMP = $env:TEMP
+$env:TMPDIR = $env:TEMP
+cmake --build --preset windows-msvcrt-debug
+```
+
+这仅改变当前终端的环境；应另行检查原临时目录权限或安全软件记录，
+不需要关闭 SmartScreen 或 Defender。

@@ -108,6 +108,12 @@ public:
     submit::Readiness Readiness() const;
     /// 统一提交：冻结文本与当前等级，走同一份校验/回执/清草稿规则。返回是否已受理。
     bool SubmitQuestion(const wxString& text);
+    /// 受理后先乐观显示用户问题；结果到达时用 ReconcilePendingQuestion 改成正式
+    /// question-<runId>，失败时保留问题并追加本地错误说明。
+    void ShowPendingQuestion(std::uint64_t submissionId, const std::string& text);
+    bool ReconcilePendingQuestion(std::uint64_t submissionId, const std::string& runId);
+    void ShowLocalFailure(std::uint64_t submissionId, const std::string& message);
+    bool HasPendingQuestion(std::uint64_t submissionId) const;
     /// 完成一次已受理的提交（适配器/测试在回答结束时调用；不用定时器判完成）。
     void NotifySubmissionFinished(std::uint64_t submissionId, bool accepted,
                                   const wxString& explanation = {});

@@ -1,5 +1,7 @@
 """Production composition; evidence and model quotas are host-owned."""
 
+import os
+
 from ..clients.gateway import GatewayClient, GatewayConfig
 from ..context.gateway_report import GatewayReportSource
 from ..deepseek import DeepSeekProvider
@@ -101,8 +103,9 @@ def make_factory(gateway: GatewayConfig, *, anchors=(), evidence_origin='tool', 
         raise ValueError('invalid_gateway_evidence_config')
     try:
         provider = DeepSeekProvider.from_settings(usage_recorder=usage_recorder)
-    except ProviderError:
+    except ProviderError as error:
         provider = None
+        model_reason = getattr(error, 'settings_reason', 'model_unconfigured')
 
     def factory(binding, request, mode, reserve, *, plan=None, gateway_plan_hash=None):
         if binding.instance_id != gateway.instance_id or mode not in ('rule', 'deepseek'):
@@ -136,6 +139,10 @@ def make_factory(gateway: GatewayConfig, *, anchors=(), evidence_origin='tool', 
 
     factory.pattern_provider = pattern_provider
     factory.model_available = provider is not None
+    factory.model_source = (
+        os.environ.get('SIGFLOW_EDU_MODEL_CONFIG_SOURCE', 'environment')
+        if provider is not None else 'none')
+    factory.model_reason = 'configured' if provider is not None else model_reason
     factory.model_secrets = (provider.config.api_key,) if provider is not None else ()
     factory.model_provider = provider.PROVIDER if provider is not None else None
     factory.model_name = provider.config.model if provider is not None else None

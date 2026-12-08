@@ -232,6 +232,10 @@ class SharedTeachingAdapter:
             dict(id='card_evidence', status='checked' if cards else 'not_checked'),
             dict(id='verification_tool', status=state.get('verification', {}).get('job_state') or 'NotRun'),
             dict(id='functional_correctness', status='not_assessed')]
+        # Fixed diagnostic code only (e.g. model_auth_failed). The GUI needs it
+        # to explain why a rule card was returned instead of a model answer.
+        reason = state.get('reason')
+        result['reason'] = reason if type(reason) is str and reason else None
         self._safe(result)
         # Resolving fresh external evidence must not make a stale card visible
         # after concurrent cancellation, recovery or version advancement.
@@ -281,3 +285,82 @@ class SharedTeachingAdapter:
     def events(self,handle,after=0,limit=100,*,timeline=False):
         self._state(handle)
         return self.runtime.events(handle.teaching_session_id,handle.context.learner_id,after,limit,timeline=timeline)
+
+    # Internal journal status -> public u2.native-reference.v1 status.
+    _REFERENCE_STATUS = {
+        'idle': 'eligible', 'new_request_required': 'eligible',
+        'awaiting_confirmation': 'awaiting_confirmation', 'confirmed': 'confirmed',
+        'pending': 'pending', 'unavailable': 'unavailable',
+        'reconcile_required': 'reconciliation_required',
+    }
+
+    @staticmethod
+    def _public_challenge(challenge):
+        """Project the internal metadata challenge onto receipt_scope-v1."""
+        return dict(
+            challenge_id=challenge['challenge_id'], action_id=challenge['action_id'],
+            state_version=challenge['state_version'], expires_at_epoch=challenge['expires_at_epoch'],
+            receipt_scope=dict(
+                session_id=challenge['session_id'], project_id=challenge['project_id'],
+                revision=challenge['revision'], issue=challenge['issue_id'],
+                policy=challenge['policy'], level=challenge['level']))
+
+    def native_reference(self,handle,operation,payload):
+        """Translate the internal reference journal into the public L4 surface."""
+        state=self._state(handle)
+        sid,learner=handle.teaching_session_id,handle.context.learner_id
+        if operation=='status':
+            reference=state.get('reference') or dict(status='disabled')
+            internal=reference.get('status')
+            status=self._REFERENCE_STATUS.get(internal,'unavailable')
+            # A lost acknowledgement leaves the journal consuming; the host
+            # must reconcile before another body can be published.
+            if internal=='pending' and reference.get('reason')=='reference_unavailable':
+                status='reconciliation_required'
+            probe_failed=False
+            if status in ('confirmed','awaiting_confirmation'):
+                # Status polling is how a revoked or replaced material becomes
+                # visible; a probe failure returns no body or credential.
+                try:self.runtime.reference_probe(sid,learner)
+                except ValueError:
+                    status='unavailable';probe_failed=True
+            detail=dict(state_version=state['state_version'],status=status)
+            if status=='awaiting_confirmation':
+                detail['challenge']=self._public_challenge(reference['challenge'])
+            reason=reference.get('reason')
+            if type(reason) is str and reason:detail['reason']=reason
+            elif probe_failed:detail['reason']='reference_material_unavailable'
+            self._safe(detail)
+            return detail
+        if operation=='body':
+            expected=payload['expected_version']
+            body=self.runtime.reference_body(sid,learner,expected)
+            detail=dict(state_version=str(expected),revision=handle.context.revision,
+                reference_id=body['reference_id'],sha256=body['sha256'],
+                policy=body['policy'],content=body['content'])
+            self._safe(detail)
+            return detail
+        kind={'request':'reference_request','confirm':'reference_confirm',
+              'reconcile':'reference_reconcile'}.get(operation)
+        if kind is None:raise ValueError('invalid_request')
+        if kind=='reference_confirm':
+            # The confirmation must name the challenge's own action; a
+            # different id is a stale client view, not a new request.
+            challenge=(state.get('reference') or {}).get('challenge')
+            if challenge is not None and (
+                    challenge.get('challenge_id')!=payload['challenge_id']
+                    or challenge.get('action_id')!=payload['action_id']):
+                raise ValueError('reference_challenge_stale')
+        reference=({key:payload[key] for key in ('challenge_id','receipt_id')}
+                   if kind=='reference_confirm' else {})
+        result=self.runtime.action(sid,learner,kind,payload['action_id'],
+            payload['expected_version'],reference=reference)
+        return self._ack(handle,result)
+
+    def check_reference_publication(self,handle,expected_version):
+        """Fence a returned body against cancellation, actions and recovery."""
+        state=self._state(handle)
+        reference=state.get('reference') or {}
+        if (reference.get('status')!='confirmed'
+                or int(state['state_version'])!=int(expected_version)):
+            raise ValueError('reference_body_unavailable')

@@ -245,3 +245,19 @@ agent/
 | `report_review` 返回 503 | Gateway 未启动、token 失效或 Job 服务未接入；本次运行 `state=failed` 是预期行为 |
 | 教学请求总是 `degraded` | 未配置 `SIGFLOW_EDU_MODEL_API_KEY`；这是正常的无 Key 规则模式 |
 | 想确认没有路径泄露 | 跑 `agent/tests/run_all.py` 中的 `test_no_card_ever_leaks_a_path_or_a_token` |
+
+## Model API settings
+
+The Agent workspace dashboard stores the DeepSeek credential with the current
+user's Windows DPAPI protection and sends it to the sidecar once through the
+stdin bootstrap. Saving or clearing the setting restarts the sidecar so the new
+configuration takes effect. Dedicated environment variables
+(`SIGFLOW_EDU_MODEL_API_KEY` / `SIGFLOW_EDU_MODEL_NAME` / `SIGFLOW_EDU_MODEL_BASE_URL`)
+take precedence over the stored credential.
+
+`/api/v1/health` and `/api/v1/capabilities` retain `model.available` and add
+`configured`, `source`, and `connectivity`. Availability means a local
+configuration is present, not that the key or model ID was verified remotely;
+`connectivity` remains `unverified`. Model call failures are reported in the
+run's `omitted`/limitations with the failure class (401/403 authentication,
+429 rate limit, other 4xx rejection, 5xx service failure, timeout, unreachable).

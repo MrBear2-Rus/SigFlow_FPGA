@@ -99,6 +99,8 @@ class ModelStatus:
     provider: Optional[str]
     reason: str
     model: Optional[str] = None
+    source: str = 'none'
+    connectivity: str = 'unverified'
 
     def to_wire(self) -> dict[str, Any]:
         """Render the ``model`` object used by /health and /capabilities."""
@@ -110,12 +112,27 @@ class ModelStatus:
         if self.model is not None:
             result["model"] = self.model
         result["limits"] = dict(MODEL_LIMITS)
+        result.update(configured=self.available, source=self.source,
+                      connectivity=self.connectivity)
         return result
 
 
 MODEL_DISABLED_REASON: str = (
     "未配置模型 Key（SIGFLOW_EDU_MODEL_API_KEY），已降级为确定性规则讲解。"
 )
+
+def _http_error_reason(status: int) -> str:
+    """Name the failure class without ever echoing endpoint or credential text."""
+    if status in (401, 403):
+        return "模型鉴权失败（HTTP %d），已降级为规则讲解。" % status
+    if status == 429:
+        return "模型请求过于频繁（HTTP %d），已降级为规则讲解。" % status
+    if 400 <= status < 500:
+        return "模型请求被拒绝（HTTP %d），已降级为规则讲解。" % status
+    if status >= 500:
+        return "模型服务暂时不可用（HTTP %d），已降级为规则讲解。" % status
+    return "模型端点返回了无法识别的状态（HTTP %d），已降级为规则讲解。" % status
+
 
 def _safe_endpoint(url: str) -> bool:
     try:
@@ -132,7 +149,13 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def model_status() -> ModelStatus:
-    """Report whether an OpenAI-compatible model endpoint is configured."""
+    """Report whether an OpenAI-compatible model endpoint is configured.
+
+    The host resolves the credential (environment/DPAPI dashboard/embedded)
+    and sends it once through the sidecar bootstrap; this function only reads
+    the resulting environment.  It deliberately does not open a second
+    credential store.
+    """
     selected_provider = os.environ.get(PROVIDER_ENV, "").strip().lower()
     if selected_provider and selected_provider not in SUPPORTED_PROVIDERS:
         return ModelStatus(False, None, "model_provider_unavailable：未选择受支持的业务模型提供方，已降级为规则讲解。")
@@ -150,11 +173,13 @@ def model_status() -> ModelStatus:
     if selected_provider == "deepseek" and urlsplit(base_url).hostname not in {"api.deepseek.com"}:
         return ModelStatus(False, None, "model_provider_endpoint_mismatch：DeepSeek provider 必须使用 DeepSeek HTTPS 端点，已降级为规则讲解。")
     model = os.environ.get(MODEL_ENV, "").strip() or DEFAULT_MODEL
+    source = os.environ.get('SIGFLOW_EDU_MODEL_CONFIG_SOURCE', 'environment').strip() or 'environment'
     return ModelStatus(
         available=True,
         provider=urlsplit(base_url).hostname,
-        reason="模型端点已配置，可用于教学讲解。",
+        reason='模型已配置（来源：%s）；连通性未验证。' % source,
         model=model,
+        source=source,
     )
 
 
@@ -244,10 +269,9 @@ class ModelClient:
                 ) as response:
                     body = response.read(MAX_COMPLETION_BYTES + 1)
             except urllib.error.HTTPError as exc:
-                LOGGER.warning(
-                    "model endpoint returned status %d", int(getattr(exc, "code", 0) or 0)
-                )
-                return ModelAnswer(ok=False, reason="模型端点拒绝了本次请求，已降级为规则讲解。")
+                status = int(getattr(exc, "code", 0) or 0)
+                LOGGER.warning("model endpoint returned status %d", status)
+                return ModelAnswer(ok=False, reason=_http_error_reason(status))
             except (TimeoutError, socket.timeout):
                 LOGGER.warning("model endpoint timed out")
                 return ModelAnswer(ok=False, reason="模型请求超时，已降级为规则讲解。")

@@ -113,7 +113,10 @@ def connect_teaching_core(gateway_url: str, gateway_token: str,
         model_readiness = dict(available=factory.model_available,
             provider=factory.model_provider, model=factory.model_name,
             limits=dict(factory.model_limits),
-            reason="configured" if factory.model_available else "model_unconfigured_rule_fallback")
+            source=getattr(factory, 'model_source', 'none'),
+            connectivity='unverified',
+            reason=getattr(factory, 'model_reason',
+                'configured' if factory.model_available else 'model_unconfigured_rule_fallback'))
         course_readiness = dict(factory.course_readiness)
         coverage = tuple(public_matrix(course_readiness=course_readiness,
                                        prediction_available=factory.prediction_available))

@@ -1280,7 +1280,13 @@ bool ProjectV1Run(const Json::Value& data, vm::RunSnapshot& out, std::string& er
     }
     if (data["omitted"].isArray()) for (const auto& item : data["omitted"]) {
         const auto reason = String(item, "reason");
-        if (!reason.empty()) result.limitations.push_back(reason);
+        if (!reason.empty()) {
+            result.limitations.push_back(reason);
+            // 模型未使用时，把服务端给出的具体原因放到“本轮原因”，
+            // 不只藏在限制列表里；多条时保留第一条（服务端按固定顺序发出）。
+            if (result.reason.empty() && String(item, "kind") == "model_explanation")
+                result.reason = reason;
+        }
     }
     if (!courseRefs.empty()) {
         // 每个 run 一个一致的只读课程引用集合：没有课程正文、没有进度、没有跳转授权。
@@ -1300,6 +1306,9 @@ vm::CapabilitySet ProjectCapabilities(const Json::Value& data)
     vm::CapabilitySet result;
     result.protocol = String(data, "protocol");
     result.model = Flag(data["model"], "available", "reason");
+    // 配置来源/连通性是诊断字段，不参与 ready 判定；原样保留供状态栏显示。
+    result.model.source = String(data["model"], "source");
+    result.model.connectivity = String(data["model"], "connectivity");
     result.course = Flag(data["course"], "available", "reason");
     const auto& teaching = data["teaching"];
     if (teaching.isObject() && String(teaching, "schema_version") == "u1.u2-teaching.v1" &&
@@ -1438,6 +1447,20 @@ static void ProjectTeachingSupport(const Json::Value& data, vm::RunSnapshot& out
         out.record.summary += "\n当前为限量历史，较早或后续记录未全部显示。";
 }
 
+/// U2 teaching reason codes are fixed diagnostics, never free text. Unknown
+/// codes are dropped instead of being displayed.
+static std::string TeachingReasonText(const std::string& code)
+{
+    if (code == "model_auth_failed") return "模型鉴权失败（HTTP 401/403），已改用规则讲解。";
+    if (code == "model_timeout") return "模型请求超时，已改用规则讲解。";
+    if (code == "model_rate_limited") return "模型请求过于频繁（HTTP 429），已改用规则讲解。";
+    if (code == "model_unavailable") return "模型服务不可用，已改用规则讲解。";
+    if (code == "model_unconfigured") return "未配置模型，已改用规则讲解。";
+    if (code == "model_budget_exceeded") return "模型调用预算已用完，已改用规则讲解。";
+    if (code == "invalid_output") return "模型输出未通过教学约束，已改用规则讲解。";
+    return {};
+}
+
 bool ProjectTeachingRun(const Json::Value& data, vm::RunSnapshot& out, std::string& error)
 {
     if (!data.isObject() || String(data, "schema_version") != "u1.u2-teaching.v1" ||
@@ -1482,6 +1505,14 @@ bool ProjectTeachingRun(const Json::Value& data, vm::RunSnapshot& out, std::stri
         ? data["run"]["model_used"] : Json::Value(false);
     vm::RunSnapshot projected;
     if (!ProjectV1Run(compatible, projected, error)) return false;
+    // 报告教学把模型失败写成固定 code；只显示白名单内的中文原因。
+    const std::string reason = TeachingReasonText(String(data, "reason"));
+    if (!reason.empty()) {
+        projected.reason = reason;
+        if (std::find(projected.limitations.begin(), projected.limitations.end(), reason) ==
+            projected.limitations.end())
+            projected.limitations.push_back(reason);
+    }
     if (hasPlanCard) {
         // 计划卡必须属于这份 committed state：revision/state_version 不一致即整 run 拒绝。
         if (!projected.plan.present) {

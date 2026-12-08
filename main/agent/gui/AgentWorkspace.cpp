@@ -13,6 +13,7 @@
 #include <wx/utils.h>
 
 #include <algorithm>
+#include <string>
 #include <utility>
 
 namespace agent::gui {
@@ -513,9 +514,6 @@ int AgentWorkspace::FilterEvent(wxEvent& event)
     wxMouseEvent* mouse = nullptr;
     if (wheel) {
         mouse = &static_cast<wxMouseEvent&>(event);
-        if (mouse->GetWheelAxis() != wxMOUSE_WHEEL_VERTICAL || mouse->ShiftDown() ||
-            mouse->ControlDown() || mouse->AltDown() || mouse->GetWheelDelta() <= 0 ||
-            mouse->GetWheelRotation() == 0) return Event_Skip;
         if (source->IsShownOnScreen() && IsShownOnScreen()) {
             // MSW can deliver the wheel to the focused control rather than the
             // one under the pointer. Route by position before checking ownership.
@@ -523,6 +521,18 @@ int AgentWorkspace::FilterEvent(wxEvent& event)
             if (!underMouse || (underMouse != this && !IsDescendant(underMouse))) return Event_Skip;
             source = underMouse;
         }
+        if (source != this && !IsDescendant(source)) return Event_Skip;
+        if (mouse->ControlDown()) {
+            // Rich Edit zooms only the hovered text block, invalidating our
+            // shared typography and measured row height. Consume it before
+            // the native control handles WM_MOUSEWHEEL.
+            m_wheelRegion = nullptr;
+            m_wheelRemainder = 0;
+            return Event_Processed;
+        }
+        if (mouse->GetWheelAxis() != wxMOUSE_WHEEL_VERTICAL || mouse->ShiftDown() ||
+            mouse->AltDown() || mouse->GetWheelDelta() <= 0 ||
+            mouse->GetWheelRotation() == 0) return Event_Skip;
         direction = mouse->GetWheelRotation() > 0 ? -1 : 1;
     } else {
         auto& keyboard = static_cast<wxKeyEvent&>(event);
@@ -878,6 +888,58 @@ bool AgentWorkspace::SubmitQuestion(const wxString& text)
     return receipt.status == submit::ReceiptStatus::Accepted;
 }
 
+namespace {
+std::string PendingQuestionId(std::uint64_t submissionId)
+{
+    return "pending-question-" + std::to_string(submissionId);
+}
+}  // namespace
+
+void AgentWorkspace::ShowPendingQuestion(std::uint64_t submissionId, const std::string& text)
+{
+    if (m_destroying || submissionId == 0 || text.empty()) return;
+    const std::string id = PendingQuestionId(submissionId);
+    for (const auto& message : m_model.Messages())
+        if (message.messageId == id) return;  // 重入/重复回执不产生第二条
+    vm::MessageView question;
+    question.messageId = id;
+    question.role = "user";
+    question.text = text;
+    m_model.AppendLocalMessage(std::move(question));
+}
+
+bool AgentWorkspace::ReconcilePendingQuestion(std::uint64_t submissionId, const std::string& runId)
+{
+    if (m_destroying || submissionId == 0 || runId.empty()) return false;
+    // 乐观消息与正式 question-<runId> 是同一个事实：原地改身份，不先删再加，
+    // 既不闪烁也不改变阅读锚点。
+    return m_model.RenameLocalMessage(PendingQuestionId(submissionId),
+                                      "question-" + runId, runId) ==
+           vm::ApplyResult::Applied;
+}
+
+void AgentWorkspace::ShowLocalFailure(std::uint64_t submissionId, const std::string& message)
+{
+    if (m_destroying || message.empty()) return;
+    const std::string id = "local-error-" + std::to_string(submissionId);
+    for (const auto& existing : m_model.Messages())
+        if (existing.messageId == id) return;
+    vm::MessageView notice;
+    notice.messageId = id;
+    notice.role = "assistant";
+    notice.text = message;
+    m_model.AppendLocalMessage(std::move(notice));
+}
+
+bool AgentWorkspace::HasPendingQuestion(std::uint64_t submissionId) const
+{
+    if (submissionId == 0) return false;
+    const std::string id = PendingQuestionId(submissionId);
+    for (const auto& message : m_model.Messages())
+        if (message.messageId == id) return true;
+    return false;
+}
+
 void AgentWorkspace::NotifySubmissionFinished(std::uint64_t submissionId, bool accepted,
                                               const wxString& explanation)
 {
@@ -992,6 +1054,7 @@ void AgentWorkspace::SyncNavigation()
         // decoded with the system ANSI code page (0xC2B7 becomes "路" under GBK).
         segments.push_back(status.statusText + Text(" · ") + status.ruleMode + Text(" · ") +
                            status.modelUsed);
+        segments.push_back(status.modelConfig);
         segments.push_back(status.policy);
         segments.push_back(status.session);
         m_statusStrip->SetSegments(segments);

@@ -147,6 +147,7 @@ struct StatusProjection
     wxString statusText;   ///< 后端状态（未知显式「状态未知」）
     wxString ruleMode;     ///< 「规则模式」/「模型模式」/「模式未知」
     wxString modelUsed;    ///< 「model_used=true/false/未知」
+    wxString modelConfig;  ///< 「模型配置: encrypted_file · 未验证」等只读诊断
     wxString policy;       ///< 「policy 未知」或真实 policy
     wxString session;      ///< 「session 未绑定」或 session 短标识
     bool demo = false;     ///< 模型 demo 标记（唯一来源：AgentViewModel::DemoMode()）

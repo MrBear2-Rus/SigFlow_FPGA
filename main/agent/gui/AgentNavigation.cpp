@@ -1193,6 +1193,40 @@ wxString StatusLabel(vm::RunStatus status)
     return U8("状态未知");
 }
 
+wxString ModelSourceLabel(const std::string& source)
+{
+    if (source == "encrypted_file" || source == "stored") return U8("加密配置");
+    if (source == "environment") return U8("环境变量");
+    if (source == "bootstrap") return U8("启动配置");
+    if (source == "local_file") return U8("本地文件");
+    if (source == "embedded-dev") return U8("内嵌开发配置");
+    if (source.empty() || source == "none") return U8("已配置");
+    return wxString::FromUTF8(source.c_str());
+}
+
+wxString ModelConfigLabel(const vm::Capability& capability)
+{
+    // 只在状态栏放短诊断；完整原因仍由本轮限制/反馈行展示，绝不把长文本塞进状态栏。
+    if (capability.state == vm::Availability::Unknown) return U8("模型配置: 状态未知");
+    if (capability.IsReady()) {
+        wxString text = U8("模型配置: ") + ModelSourceLabel(capability.source) + U8(" · ");
+        text += capability.connectivity.empty() || capability.connectivity == "unverified"
+                    ? U8("连通性未验证")
+                    : wxString::FromUTF8(capability.connectivity.c_str());
+        return text;
+    }
+    const std::string& reason = capability.reason;
+    if (reason.find("鉴权") != std::string::npos || reason.find("401") != std::string::npos)
+        return U8("模型配置: 鉴权失败");
+    if (reason.find("超时") != std::string::npos) return U8("模型配置: 请求超时");
+    if (reason.find("不可达") != std::string::npos) return U8("模型配置: 端点不可达");
+    if (reason.find("未配置") != std::string::npos ||
+        reason.find("model_unconfigured") != std::string::npos ||
+        reason.find("none") != std::string::npos)
+        return U8("模型配置: 未配置");
+    return U8("模型配置: 不可用");
+}
+
 }  // namespace
 
 StatusProjection ProjectStatus(const vm::AgentViewModel& model)
@@ -1214,6 +1248,9 @@ StatusProjection ProjectStatus(const vm::AgentViewModel& model)
         projection.ruleMode = U8("模式未知");
         projection.modelUsed = U8("model_used=未知");
     }
+
+    projection.modelConfig =
+        ModelConfigLabel(model.Capabilities().Get(vm::CapabilityKey::Model));
 
     // policy 恒为显式未知：contracts/edu-agent/v1 的 run DTO **没有** policy 字段
     // （只有 ui-receipt 合同有），因此这里没有可信来源。原型 H388/H643 的
@@ -1241,7 +1278,8 @@ StatusProjection ProjectStatus(const vm::AgentViewModel& model)
 wxString ComposeStatusLine(const StatusProjection& status)
 {
     return status.statusText + U8(" · ") + status.ruleMode + U8(" · ") + status.modelUsed +
-           U8(" │ ") + status.policy + U8(" │ ") + status.session;
+           U8(" │ ") + status.modelConfig + U8(" │ ") + status.policy + U8(" │ ") +
+           status.session;
 }
 
 // ===========================================================================

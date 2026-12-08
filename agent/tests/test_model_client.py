@@ -60,6 +60,8 @@ def model_env(
     """Set (or clear) exactly the three model environment variables."""
     wanted = ((API_KEY_ENV, api_key), (BASE_URL_ENV, base_url), (MODEL_ENV, name))
     with mock.patch.dict(os.environ, {}, clear=False):
+        # These tests intentionally exercise environment-only/no-key behavior.
+        os.environ['SIGFLOW_EDU_LOCAL_MODEL_DISABLE'] = '1'
         for variable, value in wanted:
             if value is None:
                 os.environ.pop(variable, None)
@@ -352,6 +354,8 @@ class ModelResponsePolicyTests(ModelTestCase):
             answer = self.client().complete("i", "e")
         self.assertFalse(answer.ok)
         self.assertEqual(answer.text, "")
+        self.assertIn("鉴权失败", answer.reason)
+        self.assertIn("401", answer.reason)
         self.assertNotIn(API_KEY, answer.reason)
         self.assertNotIn(API_KEY, "\n".join(logs.output))
 

@@ -579,12 +579,29 @@ class SessionStore:
         if self._path is None:
             return
         self._path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = self._path.with_name(self._path.name + ".tmp")
-        temporary.write_text(
-            json.dumps(self._storage_payload_locked(), ensure_ascii=False, separators=(",", ":")),
-            encoding="utf-8",
+        # A per-process temporary name avoids two sidecars sharing this data
+        # directory (e.g. across a restart) racing on the same file.
+        temporary = self._path.with_name("%s.%d.tmp" % (self._path.name, os.getpid()))
+        payload = json.dumps(
+            self._storage_payload_locked(), ensure_ascii=False, separators=(",", ":")
         )
-        os.replace(str(temporary), str(self._path))
+        try:
+            for attempt in range(2):
+                try:
+                    temporary.write_text(payload, encoding="utf-8")
+                    os.replace(str(temporary), str(self._path))
+                    return
+                except PermissionError:
+                    if attempt:
+                        raise
+                    # Windows antivirus/indexers can hold the destination
+                    # briefly; one short retry avoids a spurious 503.
+                    time.sleep(0.1)
+        finally:
+            try:
+                temporary.unlink()
+            except OSError:
+                pass
 
     def read_events(
         self,
