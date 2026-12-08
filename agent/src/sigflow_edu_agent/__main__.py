@@ -252,19 +252,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         require_gateway_context=True,
     )
     teaching = None
+    status = config.model.status
+    LOGGER.info('model settings: source=%s available=%s connectivity=%s reason=%s',
+                status.source, status.available, status.connectivity, status.reason)
     if args.u2_teaching or args.u2_teaching_if_available:
         try:
             from .teaching_factory import compose
             teaching = compose(bootstrap)
             config.teaching = teaching
             config.secrets = tuple(config.secrets) + tuple(getattr(teaching.runtime.factory, 'model_secrets', ()))
-        except Exception:
+        except Exception as error:
             if args.u2_teaching:
                 if config.teaching_core is not None:
                     config.teaching_core.close()
                 sys.stderr.write('U2 teaching initialization failed; dependency or trusted configuration unavailable\n')
                 return EXIT_BOOTSTRAP_ERROR
-            LOGGER.warning('optional U2 teaching service is unavailable; base service remains available')
+            reason = 'teaching_dependency_unavailable' if isinstance(error, ImportError) else 'teaching_initialization_failed'
+            LOGGER.warning('optional U2 teaching service is unavailable; reason=%s; base service remains available', reason)
     state = EduAgentState(config)
     try:
         httpd = create_server(state)

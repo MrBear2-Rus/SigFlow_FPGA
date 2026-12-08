@@ -57,6 +57,8 @@ class TeachingServiceTests(unittest.TestCase):
         factory.course_enabled = getattr(self, 'course_provider', None) is not None
         self.u2store=DurableStore(self.directory/'u2.sqlite','instance')
         self.runtime=Runtime(self.u2store,'instance',factory,evidence_origin='fixture',
+                             reference_provider=getattr(self,'reference_provider',None),
+                             receipt_port=getattr(self,'receipt_port',None),
                              teaching_memory=getattr(self,'memory_port',None))
         self.bindings=BindingStore(self.directory/'bindings.sqlite','instance')
         def current(session):
@@ -64,7 +66,8 @@ class TeachingServiceTests(unittest.TestCase):
         def prepare(session,body):
             return dict(job_id=self.evidence.job_id,snapshot_id='snapshot',diagnostic_id='job-report',issue_id=body['issue_id'])
         adapter=lambda c,sid=None:SharedTeachingAdapter(self.runtime,lambda eid:self.evidence)
-        self.service=self.type(self.runtime,self.bindings,prepare,adapter,current)
+        options = {'reference_ui_token': self.reference_ui_token} if hasattr(self, 'reference_ui_token') else {}
+        self.service=self.type(self.runtime,self.bindings,prepare,adapter,current,**options)
 
     def close(self):
         self.service.close()

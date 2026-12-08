@@ -125,6 +125,11 @@ struct Capability
     Availability state = Availability::Unknown;
     std::string reason;
     std::string detail;
+    /// `/capabilities.model` 的配置来源（environment/encrypted_file/local_file/...）。
+    /// 只用于“运行中的 sidecar 是否加载了配置”的诊断，不参与能力判定。
+    std::string source;
+    /// 当前固定为 unverified：服务端不做网络预检。
+    std::string connectivity;
 
     /// /capabilities 的 `{name,ready,reason,plugin_version}`：ready 是 bool。
     static Capability FromReadyFlag(bool ready, std::string reason, std::string detail = {});
@@ -976,6 +981,11 @@ public:
     ApplyResult ApplyMessage(const RequestContext& ctx, MessageView message);
     /// 本地用户/助手消息（无网络身份；模型标 Origin::Live；Demo payload 拒收）。
     ApplyResult AppendLocalMessage(MessageView message);
+    /// 乐观提问的本地对账：成功拿到 run 后把临时消息改成正式 question-<runId>；
+    /// 失败/取消时删除临时消息（服务端从未确认它）。
+    ApplyResult RenameLocalMessage(const std::string& messageId, const std::string& newId,
+                                   const std::string& runId);
+    ApplyResult RemoveLocalMessage(const std::string& messageId);
 
     // ----- 取消（三种状态互不冒充）-----
     /// 本地丢弃：只表示"前端不再等待/不再显示这条结果"，后端可能仍在跑。

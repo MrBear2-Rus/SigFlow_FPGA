@@ -59,6 +59,21 @@ CoreGatewayClient::Response CoreGatewayClient::GetGrant(const std::string& grant
     return Request("GET", "/api/v1/grants/" + grantId, config_.agentToken);
 }
 
+CoreGatewayClient::Response CoreGatewayClient::IssueReferenceReceipt(
+    const std::string& projectId, const std::string& revision, const std::string& sessionId,
+    const std::string& issue, const std::string& policy, const std::string& challengeId,
+    const std::string& actionId, const std::string& stateVersion, std::uint64_t ttlSeconds) const {
+    if (config_.host != "127.0.0.1" || projectId.empty() ||
+        projectId.find_first_not_of("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_") != std::string::npos ||
+        ttlSeconds == 0 || ttlSeconds > 60)
+        return Response{false, 0, {}, "INVALID_CLIENT_CONFIG", "Invalid reference receipt scope"};
+    const Json body{{"session_id", sessionId}, {"issue", issue}, {"level", "l4"},
+                    {"revision", revision}, {"policy", policy}, {"challenge_id", challengeId},
+                    {"action_id", actionId}, {"state_version", stateVersion}, {"ttl_seconds", ttlSeconds}};
+    return Request("POST", "/api/v1/projects/" + projectId + "/ui-receipts",
+                   config_.uiToken, &body, {}, 3);
+}
+
 CoreGatewayClient::Response CoreGatewayClient::RevokeGrant(const std::string& grantId) const {
     return Request("POST", "/api/v1/grants/" + grantId + "/revoke", config_.uiToken,
                    nullptr);
@@ -100,7 +115,7 @@ CoreGatewayClient::Response CoreGatewayClient::CancelJob(const std::string& jobI
 
 CoreGatewayClient::Response CoreGatewayClient::Request(
     const char* method, const std::string& path, const std::string& token,
-    const Json* body, const std::string& idempotencyKey) const {
+    const Json* body, const std::string& idempotencyKey, int readTimeoutSeconds) const {
     Response result;
     if (config_.port <= 0 || config_.port > 65535 || token.empty()) {
         result.errorCode = "INVALID_CLIENT_CONFIG";
@@ -109,7 +124,7 @@ CoreGatewayClient::Response CoreGatewayClient::Request(
     }
     httplib::Client client(config_.host, config_.port);
     client.set_connection_timeout(2, 0);
-    client.set_read_timeout(30, 0);
+    client.set_read_timeout(readTimeoutSeconds, 0);
     client.set_write_timeout(2, 0);
     httplib::Headers headers{{"Authorization", "Bearer " + token}};
     if (!idempotencyKey.empty()) headers.emplace("Idempotency-Key", idempotencyKey);

@@ -151,6 +151,7 @@ private:
     std::string m_agentJobsProject;
     std::string m_agentJobsRevision;
     std::uint64_t m_agentCapabilitiesGeneration = 0;
+    std::uint64_t m_agentModelReportedGeneration = 0;
     std::chrono::steady_clock::time_point m_agentCapabilitiesNext{};
     std::string m_agentProjectId;
     bool m_agentContextPending = false;

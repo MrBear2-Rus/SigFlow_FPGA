@@ -1,12 +1,14 @@
 """Trusted U1 composition facade, with no parallel teaching workflow."""
 from dataclasses import asdict
 from functools import wraps
+from hmac import compare_digest
 from threading import Event
 
 from .errors import AgentError
 from .teaching_store import identifier,fingerprint
 
 SCHEMA='u1.u2-teaching.v1'
+REFERENCE_SCHEMA = 'u2.native-reference.v1'
 
 
 def public(operation):
@@ -16,13 +18,17 @@ def public(operation):
         except AgentError:raise
         except ValueError as exc:
             code=str(exc)
-            if code in ('scope_denied','action_denied','approval_denied','receipt_unavailable'):
+            if code in ('scope_denied','action_denied','approval_denied','receipt_unavailable',
+                        'reference_body_unavailable','reference_material_unavailable','receipt_scope_mismatch'):
                 name,status='POLICY_DENIED',403
             elif code in ('not_found','session_not_found'):name,status='NOT_FOUND',404
             elif code in ('cursor_expired','cursor_stale'):name,status='CURSOR_EXPIRED',410
-            elif code in ('session_limit','action_limit','budget_exceeded'):name,status='RESOURCE_EXHAUSTED',429
+            elif code in ('session_limit','action_limit','budget_exceeded','reference_budget_exceeded'):
+                name,status='RESOURCE_EXHAUSTED',429
             elif code in ('stale_state','action_conflict','project_busy','host_busy','operation_pending',
-                          'session_busy','recovery_required','recovery_not_available','shared_projection_stale'):
+                          'session_busy','recovery_required','recovery_not_available','shared_projection_stale',
+                          'reference_pending','reference_challenge_stale','reference_receipt_conflict',
+                          'reference_context_changed','reference_not_pending'):
                 name,status='IDEMPOTENCY_CONFLICT',409
             elif code in ('shared_evidence_unavailable','storage_error','store_closed','store_unavailable',
                           'state_corrupt','checkpoint_corrupt','host_closed'):
@@ -35,11 +41,40 @@ def public(operation):
 
 
 class TeachingService:
-    def __init__(self,runtime,bindings,prepare,adapter_factory,check_current,*,resource_closers=()):
+    def __init__(self,runtime,bindings,prepare,adapter_factory,check_current,*,resource_closers=(),
+                 reference_ui_token=None):
         self.runtime,self.bindings=runtime,bindings
         self.prepare,self.adapters,self.check_current=prepare,adapter_factory,check_current
         self._closed=Event()
         self._closers=tuple(resource_closers)
+        self._reference_ui_token = reference_ui_token
+
+    @property
+    def native_reference_enabled(self):
+        return self._reference_ui_token is not None and self.runtime.native_reference_configured
+
+    def authorize_reference(self, token):
+        if not compare_digest(token.encode('utf-8'), self._reference_ui_token.encode('ascii')):
+            raise AgentError('POLICY_DENIED', 'native reference authorization denied', http_status=403)
+
+    @public
+    def native_reference(self, rid, learner, operation, payload):
+        if not self.native_reference_enabled:
+            raise ValueError('not_found')
+        try:
+            record, handle, adapter = self._owned(rid, learner)
+        except ValueError as error:
+            if str(error) == 'scope_denied':
+                raise ValueError('not_found') from None
+            raise
+        if handle is None:
+            raise ValueError('operation_pending')
+        detail = adapter.native_reference(handle, operation, payload)
+        self._current(record['session'])
+        if operation == 'body':
+            adapter.check_reference_publication(handle, payload['expected_version'])
+        return dict(detail, schema_version=REFERENCE_SCHEMA, run_id=rid,
+                    session_id=record['session']['session_id'])
 
     def _available(self):
         if self._closed.is_set():raise ValueError('host_closed')

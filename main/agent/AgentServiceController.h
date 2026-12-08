@@ -48,6 +48,7 @@ public:
         std::string modelApiKey;
         std::string modelName;
         std::string modelBaseUrl;
+        bool nativeReferencePilot = false;
         std::string protocol = "edu.api.v1";
         unsigned int maxRestarts = 3;
         std::function<void(const Status&)> onStatus;
@@ -95,6 +96,7 @@ public:
         std::string modelApiKey;
         std::string modelName;
         std::string modelBaseUrl;
+        std::string nativeReferenceToken;
     };
     // 返回含结尾换行的一行 JSON；序列化器显式关闭缩进。
     static std::string SerializeBootstrapLine(const BootstrapFields& fields);
@@ -118,6 +120,7 @@ public:
     // The UI client uses the token generated for the currently verified
     // sidecar generation.  It is intentionally exposed only in memory.
     const std::string& uiToken() const { return config_.agentUiToken; }
+    const std::string& nativeReferenceToken() const { return nativeReferenceToken_; }
 
 private:
     class SidecarProcess;
@@ -143,6 +146,7 @@ private:
     bool receivedReady_ = false;
     int healthFailures_ = 0;
     std::string nonce_;
+    std::string nativeReferenceToken_;
     std::string stdoutBuffer_;
     std::string stderrTail_;
     // AD-02：ready 行只表示"进程起来了"，必须再用一次真实 health 校验才允许进入 Ready。

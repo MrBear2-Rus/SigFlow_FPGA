@@ -235,6 +235,7 @@ void AgentServiceController::Stop() {
     if (healthProbe_.valid()) healthProbe_.wait();
     KillCurrentProcess();
     nonce_.clear();
+    nativeReferenceToken_.clear();
     Publish(State::Stopped, "Agent sidecar stopped.");
 }
 
@@ -257,6 +258,7 @@ bool AgentServiceController::Launch() {
     // The Gateway token is scoped to this IDE's own lifetime; this token is scoped
     // to one concrete sidecar process and is only ever sent via its stdin bootstrap.
     config_.agentUiToken = RandomHex(64);
+    nativeReferenceToken_ = config_.nativeReferencePilot ? RandomHex(64) : std::string();
     receivedReady_ = false;
     healthFailures_ = 0;
     stdoutBuffer_.clear();
@@ -485,6 +487,8 @@ std::string AgentServiceController::SerializeBootstrapLine(const BootstrapFields
     payload["gateway_token"] = fields.gatewayToken;
     payload["ui_token"] = fields.uiToken;
     payload["data_directory"] = fields.dataDirectory;
+    if (!fields.nativeReferenceToken.empty())
+        payload["native_reference_token"] = fields.nativeReferenceToken;
     if (!fields.modelApiKey.empty()) {
         payload["model_config"]["api_key"] = fields.modelApiKey;
         payload["model_config"]["model"] = fields.modelName;
@@ -526,5 +530,6 @@ std::string AgentServiceController::BootstrapPayload() const {
     fields.modelApiKey = config_.modelApiKey;
     fields.modelName = config_.modelName;
     fields.modelBaseUrl = config_.modelBaseUrl;
+    fields.nativeReferenceToken = nativeReferenceToken_;
     return SerializeBootstrapLine(fields);
 }

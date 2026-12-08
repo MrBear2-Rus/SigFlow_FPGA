@@ -73,11 +73,13 @@ class CredentialTests(unittest.TestCase):
                 patch('sigflow_teaching_core.credentials.load_config') as load:
             self.assertEqual(DeepSeekProvider.from_settings().config.model,'env-model')
             load.assert_not_called()
+        saved = DeepSeekConfig('saved-fake-key', 'saved-model')
         with patch.dict(os.environ,{'DEEPSEEK_MODEL':'partial'},clear=True), \
-                patch('sigflow_teaching_core.credentials.load_config') as load:
-            with self.assertRaises(ProviderError):
-                DeepSeekProvider.from_settings()
-            load.assert_not_called()
+                patch('sigflow_teaching_core.credentials.load_config', return_value=saved) as load:
+            provider = DeepSeekProvider.from_settings()
+            self.assertEqual(provider.config, saved)
+            self.assertEqual(provider.settings_reason, 'incomplete_environment_saved_fallback')
+            load.assert_called_once_with()
 
     def test_saved_config_is_used_without_environment_credentials(self):
         config=DeepSeekConfig('saved-key','saved-model')

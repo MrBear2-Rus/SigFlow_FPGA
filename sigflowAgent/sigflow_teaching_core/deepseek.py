@@ -39,6 +39,8 @@ class DeepSeekConfig:
     max_tokens: int = 1024
 
     def __post_init__(self):
+        if isinstance(self.base_url, str):
+            object.__setattr__(self, 'base_url', self.base_url.rstrip('/'))
         if not isinstance(self.api_key, str) or not self.api_key.strip():
             raise ProviderError('model_unconfigured')
         if any(ord(c) < 33 or ord(c) > 126 for c in self.api_key) or len(self.api_key) > 512:
@@ -112,26 +114,16 @@ class DeepSeekProvider:
 
     @classmethod
     def from_settings(cls):
-        selected = os.environ.get('SIGFLOW_EDU_MODEL_PROVIDER', '').strip().lower()
-        unified = any(key in os.environ for key in (
-            'SIGFLOW_EDU_MODEL_API_KEY', 'SIGFLOW_EDU_MODEL_BASE_URL', 'SIGFLOW_EDU_MODEL_NAME'))
-        if selected and selected != cls.PROVIDER:
-            # OpenCode/Codex provider settings are never implicitly treated as
-            # business teaching credentials.  A caller must select DeepSeek
-            # explicitly and provide the dedicated edu variables.
-            raise ProviderError('model_unconfigured')
-        if unified or selected:
-            return cls.from_env(unified=True)
-        if any(key in os.environ for key in ('DEEPSEEK_API_KEY','DEEPSEEK_MODEL','DEEPSEEK_BASE_URL')):
-            return cls.from_env()
-        from .credentials import load_config,CredentialError
-        try:
-            config=load_config()
-        except CredentialError:
-            raise ProviderError('model_unconfigured') from None
-        if config is None:
-            raise ProviderError('model_unconfigured')
-        return cls(config)
+        from .model_settings import resolve_deepseek
+        resolved = resolve_deepseek()
+        if resolved.config is None:
+            error = ProviderError('model_unconfigured')
+            error.settings_reason = resolved.reason
+            raise error
+        provider = cls(resolved.config)
+        provider.settings_source = resolved.source
+        provider.settings_reason = resolved.reason
+        return provider
 
     @property
     def limits(self):

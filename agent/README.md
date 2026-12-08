@@ -243,3 +243,37 @@ agent/
 | `report_review` 返回 503 | Gateway 未启动、token 失效或 Job 服务未接入；本次运行 `state=failed` 是预期行为 |
 | 教学请求总是 `degraded` | 未配置 `SIGFLOW_EDU_MODEL_API_KEY`；这是正常的无 Key 规则模式 |
 | 想确认没有路径泄露 | 跑 `agent/tests/run_all.py` 中的 `test_no_card_ever_leaks_a_path_or_a_token` |
+
+
+## Shared DeepSeek configuration
+
+When the optional `sigflow-teaching-core` package is available, base explanations
+and U2 teaching use the same DeepSeek settings resolver. Configure once with
+`sigflowAgent\bin\sigflow-deepseek.cmd configure`, then restart the SigFlow host.
+The saved credentials remain encrypted with current-user Windows DPAPI; no new
+plaintext file is created. File location and `SIGFLOW_DEEPSEEK_CONFIG` are unchanged.
+
+Complete dedicated environment credentials take precedence: API key plus model
+name are required; the official base URL is optional. Incomplete environment
+groups fall back to the complete saved configuration, without combining fields,
+and report `incomplete_environment_saved_fallback`. Invalid complete credentials
+or an explicit different provider never silently fall back to saved DeepSeek
+credentials. Existing standalone OpenAI-compatible environment defaults remain
+supported. `SIGFLOW_EDU_LOCAL_MODEL_DISABLE` prevents reading local credentials.
+
+Canonical DeepSeek URLs accept trailing slashes. The official endpoint allowlist
+is retained. Existing explicitly selected legacy development JSON/bootstrap
+configuration accepts additional metadata and reports its source, but encrypted
+storage is the recommended configuration path.
+
+`/api/v1/health` and `/api/v1/capabilities` retain `model.available` and add
+`configured`, `source`, and `connectivity`. Availability means local configuration
+is present, not that the key or model ID was verified remotely. `connectivity`
+remains `unverified`. The existing GUI reason text reports the source and this
+limitation. U2 capabilities separately report `model_source`, `model_reason`, and
+`model_connectivity`; these do not replace per-run `model_used` evidence.
+
+The CLI `status` reports source and local configuration only. The CLI `test`
+performs a real model request and can consume API quota. Neither configuration
+resolution nor status checking makes an API request. Changing settings currently
+requires restarting the host.

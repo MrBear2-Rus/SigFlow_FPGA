@@ -715,6 +715,13 @@ int main() {
                   parsed.value("instance_id", std::string()) == fields.instanceId &&
                   parsed.value("data_directory", std::string()) == fields.dataDirectory,
               "host bootstrap carries every field the sidecar requires");
+        Check(parsedOk && !parsed.contains("native_reference_token"),
+              "default bootstrap omits the native reference channel");
+        fields.nativeReferenceToken = std::string(64, 'e');
+        const auto native = eda::Json::parse(AgentServiceController::SerializeBootstrapLine(fields));
+        Check(native.value("native_reference_token", std::string()) == fields.nativeReferenceToken &&
+                  native.value("ui_token", std::string()) == fields.uiToken,
+              "opted-in native reference token is separately conveyed by bootstrap");
         // 真实控制器在 Launch 前 nonce 为空，这里顺带确认该状态下也仍是单行。
         AgentServiceController::Config probeConfig;
         probeConfig.instanceId = "inst-ad01-pre";

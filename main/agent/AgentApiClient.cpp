@@ -123,6 +123,7 @@ TeachingSessionController::Result PollTeachingState(
         }
         if (!response.ok() || !response.envelope["data"].isObject()) {
             result.state = TeachingSessionController::Result::State::Failed;
+            result.httpStatus = response.httpStatus;
             result.errorCode = response.errorCode.empty() ? "INVALID_RESPONSE" : response.errorCode;
             result.errorMessage = response.errorMessage;
             return result;
@@ -392,9 +393,39 @@ AgentApiClient::Response AgentApiClient::CancelTeachingRun(
     return Request("POST", "/api/v1/u2/runs/" + runId + "/cancel", &body, learnerId);
 }
 
+AgentApiClient::Response AgentApiClient::NativeReference(
+    ReferenceOperation operation, const std::string& runId, const std::string& learnerId,
+    const std::string& version, const std::string& actionId, const std::string& challengeId,
+    const std::string& receiptId) const {
+    const Response invalid{false, 0, {}, "INVALID_CLIENT_CONFIG", "Invalid reference request"};
+    const auto& token = config_.nativeReferenceToken;
+    if (config_.host != "127.0.0.1" || token.size() != 64 ||
+        token.find_first_not_of("0123456789abcdef") != std::string::npos ||
+        !SafeId(runId) || !SafeId(learnerId)) return invalid;
+    const std::string prefix = "/api/v1/u2/runs/" + runId + "/reference";
+    if (operation == ReferenceOperation::Status)
+        return Request("GET", prefix, nullptr, learnerId, {}, 3, true);
+    if (!CanonicalU2Version(version)) return invalid;
+    Json::Value body(Json::objectValue);
+    body["expected_version"] = version;
+    if (operation == ReferenceOperation::Body)
+        return Request("POST", prefix + "/body", &body, learnerId, {}, 3, true);
+    if (!SafeId(actionId)) return invalid;
+    body["action_id"] = actionId;
+    if (operation == ReferenceOperation::Apply)
+        return Request("POST", prefix + "/request", &body, learnerId, {}, 3, true);
+    if (operation == ReferenceOperation::Reconcile)
+        return Request("POST", prefix + "/reconcile", &body, learnerId, {}, 3, true);
+    if (!SafeId(challengeId) || !SafeId(receiptId)) return invalid;
+    body["challenge_id"] = challengeId;
+    body["receipt_id"] = receiptId;
+    return Request("POST", prefix + "/confirm", &body, learnerId, {}, 3, true);
+}
+
 AgentApiClient::Response AgentApiClient::Request(const char* method, const std::string& path,
                                                  const Json::Value* body, const std::string& learnerId,
-                                                 const std::string& idempotencyKey, int readTimeoutSeconds) const {
+                                                 const std::string& idempotencyKey, int readTimeoutSeconds,
+                                                 bool nativeReference) const {
     Response result;
     if (config_.port <= 0 || config_.port > 65535 || config_.token.empty()) {
         result.errorCode = "INVALID_CLIENT_CONFIG";
@@ -414,6 +445,7 @@ AgentApiClient::Response AgentApiClient::Request(const char* method, const std::
     }
     if (!learnerId.empty()) headers.emplace("X-Learner-ID", learnerId);
     if (!idempotencyKey.empty()) headers.emplace("Idempotency-Key", idempotencyKey);
+    if (nativeReference) headers.emplace("X-SigFlow-Reference-UI", config_.nativeReferenceToken);
     httplib::Result response;
     if (std::string(method) == "GET") {
         response = client.Get(path.c_str(), headers);
@@ -429,6 +461,9 @@ AgentApiClient::Response AgentApiClient::Request(const char* method, const std::
         return result;
     }
     result.transportOk = true;
+    if (nativeReference && path.ends_with("/body") && response->status == 200 &&
+        response->get_header_value("Cache-Control") != "no-store")
+        return Response{true, response->status, {}, "INVALID_RESPONSE", "Invalid reference response"};
     return ParseResponse(response->status, response->body);
 }
 
@@ -505,6 +540,7 @@ bool TeachingSessionController::Start(std::shared_ptr<const AgentApiClient> clie
                                     client->config().instanceId ||
                 StringField(health.envelope["data"], "protocol") != client->config().protocol) {
                 result.state = Result::State::Failed;
+                result.httpStatus = health.httpStatus;
                 result.errorCode = health.errorCode.empty() ? "INVALID_RESPONSE" : health.errorCode;
                 result.errorMessage = health.errorMessage;
                 return result;
@@ -527,6 +563,7 @@ bool TeachingSessionController::Start(std::shared_ptr<const AgentApiClient> clie
                     request.projectId, request.revision, request.learnerId, UniqueKey("session"));
                 if (!session.ok() || !session.envelope["data"].isObject()) {
                     result.state = Result::State::Failed;
+                    result.httpStatus = session.httpStatus;
                     result.errorCode = session.errorCode.empty() ? "INVALID_RESPONSE" : session.errorCode;
                     result.errorMessage = session.errorMessage;
                     return result;
@@ -546,6 +583,7 @@ bool TeachingSessionController::Start(std::shared_ptr<const AgentApiClient> clie
                         ? "deepseek" : "rule");
                 if (!run.ok() || !run.envelope["data"].isObject()) {
                     result.state = Result::State::Failed;
+                    result.httpStatus = run.httpStatus;
                     result.errorCode = run.errorCode.empty() ? "INVALID_RESPONSE" : run.errorCode;
                     result.errorMessage = run.errorMessage;
                     return result;
@@ -565,6 +603,7 @@ bool TeachingSessionController::Start(std::shared_ptr<const AgentApiClient> clie
                 session = client->CreateSession(request.projectId, request.revision);
             if (!session.ok() || !session.envelope["data"].isObject()) {
                 result.state = Result::State::Failed;
+                result.httpStatus = session.httpStatus;
                 result.errorCode = session.errorCode.empty() ? "INVALID_RESPONSE" : session.errorCode;
                 result.errorMessage = session.errorMessage;
                 return result;
@@ -583,6 +622,7 @@ bool TeachingSessionController::Start(std::shared_ptr<const AgentApiClient> clie
                                                 request.selection);
             if (!run.ok() || !run.envelope["data"].isObject()) {
                 result.state = Result::State::Failed;
+                result.httpStatus = run.httpStatus;
                 result.errorCode = run.errorCode.empty() ? "INVALID_RESPONSE" : run.errorCode;
                 result.errorMessage = run.errorMessage;
                 return result;
@@ -734,6 +774,7 @@ bool TeachingSessionController::StartPostAction(const std::string& kind,
                 !ack.envelope["data"]["accepted"].isBool() ||
                 !ack.envelope["data"]["accepted"].asBool()) {
                 result.state = Result::State::Failed;
+                result.httpStatus = ack.httpStatus;
                 result.errorCode = ack.errorCode.empty() ? "INVALID_RESPONSE" : ack.errorCode;
                 result.errorMessage = ack.errorMessage;
                 return result;
@@ -772,6 +813,7 @@ bool TeachingSessionController::TeachingAction(const std::string& action) {
             if (!ack.ok() || !ack.envelope["data"].isObject() || !ack.envelope["data"]["accepted"].isBool() ||
                 !ack.envelope["data"]["accepted"].asBool()) {
                 result.state = Result::State::Failed;
+                result.httpStatus = ack.httpStatus;
                 result.errorCode = ack.errorCode.empty() ? "INVALID_RESPONSE" : ack.errorCode;
                 result.errorMessage = ack.errorMessage;
                 return result;

@@ -3299,6 +3299,9 @@ void MainFrame::SyncAgentWorkspace()
                     m_agentSelection, request.projectId, request.revision);
                 if (!m_teachingSession->Start(m_agentApiClient, m_agentClientGeneration, std::move(request)))
                     return Receipt{ReceiptStatus::Busy, "上一条请求尚未结束。"};
+                // 已受理：先把问题显示在对话里；结果到达时再原地对账成正式
+                // question-<runId>，失败时保留问题并追加可见错误。
+                m_agentWorkspace->ShowPendingQuestion(intent.submissionId, intent.text);
                 m_agentWorkspace->SetWorkflowActions(false, false, false, false, {});
                 m_agentPendingSubmission = intent.submissionId;
                 m_agentPendingProject = intent.context.projectId;
@@ -3415,6 +3418,22 @@ void MainFrame::PollAgentCapabilities()
             m_agentSidecar->ready() && response.ok() &&
             response.envelope["data"].isObject()) {
             m_agentCapabilities = response.envelope["data"];
+            if (m_terminalCtrl != nullptr &&
+                m_agentModelReportedGeneration != m_agentCapabilitiesGeneration) {
+                const Json::Value& model = m_agentCapabilities["model"];
+                if (model.isObject()) {
+                    m_agentModelReportedGeneration = m_agentCapabilitiesGeneration;
+                    // 只记录来源/连通性/原因，绝不打印密钥或请求正文。
+                    m_terminalCtrl->PrintOutput(wxString::Format(
+                        "[edu-agent] model settings: configured=%s source=%s model=%s "
+                        "connectivity=%s reason=%s\n",
+                        model.get("configured", false).asBool() ? "true" : "false",
+                        wxString::FromUTF8(model.get("source", "").asString().c_str()),
+                        wxString::FromUTF8(model.get("model", "").asString().c_str()),
+                        wxString::FromUTF8(model.get("connectivity", "").asString().c_str()),
+                        wxString::FromUTF8(model.get("reason", "").asString().c_str())));
+                }
+            }
         }
         m_agentCapabilitiesNext = std::chrono::steady_clock::now() + std::chrono::seconds(5);
     }
@@ -3426,6 +3445,68 @@ void MainFrame::PollAgentCapabilities()
         m_agentCapabilitiesProbe = std::async(std::launch::async, [client] { return client->Capabilities(); });
     }
 }
+
+namespace {
+
+/// Translate a controller error code into a learner-facing sentence. Unknown
+/// codes keep the backend message verbatim; no invented cause is added.
+std::string AgentFailureText(const TeachingSessionController::Result& result)
+{
+    const std::string& code = result.errorCode;
+    std::string text;
+    if (code == "CAPABILITY_UNAVAILABLE") text = "当前服务未启用报告教学扩展。";
+    else if (code == "GATEWAY_UNAVAILABLE") text = "EDA Gateway 不可用，无法核对当前工程证据。";
+    else if (code == "STALE_REVISION") text = "工程版本已变化，请保存并同步后重试。";
+    else if (code == "NOT_FOUND") text = "没有找到对应的工程、报告或会话。";
+    else if (code == "POLICY_DENIED") text = "该操作被策略拒绝。";
+    else if (code == "INVALID_CLIENT_CONFIG") text = "本地请求参数不合法：" + result.errorMessage;
+    else if (code == "INVALID_RESPONSE") text = "服务返回了不兼容的数据，已拒绝显示。";
+    else if (code == "SERVICE_UNAVAILABLE") text = "教学服务暂时不可用。";
+    else if (code == "IDEMPOTENCY_CONFLICT") text = "状态正在更新，请稍后重试。";
+    else if (code == "StartRequiresRetry") text = "教学启动未完成，请重试。";
+    else if (!result.errorMessage.empty()) text = result.errorMessage;
+    else if (!code.empty()) text = code;
+    else text = "教学服务没有返回可用结果。";
+    if (result.httpStatus >= 400) {
+        text += "（HTTP " + std::to_string(result.httpStatus) + "）";
+    }
+    return text;
+}
+
+/// Prefer the run's own omitted model reason; fall back to the capabilities
+/// snapshot. This is what explains "为什么只有规则卡".
+std::string RunModelReason(const Json::Value& data, const Json::Value& capabilities)
+{
+    if (data["omitted"].isArray()) for (const auto& item : data["omitted"]) {
+        if (item.isObject() && item.get("kind", "").asString() == "model_explanation") {
+            const std::string reason = item.get("reason", "").asString();
+            if (!reason.empty()) return reason;
+        }
+    }
+    const Json::Value& model = capabilities["model"];
+    if (!model.isObject()) return {};
+    std::string reason = model.get("reason", "").asString();
+    const std::string source = model.get("source", "").asString();
+    if (!reason.empty() && !source.empty()) {
+        reason += "（来源：" + source + "）";
+    }
+    return reason;
+}
+
+/// U2 teaching reasons are fixed codes; map only the known ones.
+std::string TeachingReasonText(const std::string& code)
+{
+    if (code == "model_auth_failed") return "模型鉴权失败（HTTP 401/403），已改用规则讲解。";
+    if (code == "model_timeout") return "模型请求超时，已改用规则讲解。";
+    if (code == "model_rate_limited") return "模型请求过于频繁（HTTP 429），已改用规则讲解。";
+    if (code == "model_unavailable") return "模型服务不可用，已改用规则讲解。";
+    if (code == "model_unconfigured") return "未配置模型，已改用规则讲解。";
+    if (code == "model_budget_exceeded") return "模型调用预算已用完，已改用规则讲解。";
+    if (code == "invalid_output") return "模型输出未通过教学约束，已改用规则讲解。";
+    return {};
+}
+
+}  // namespace
 
 void MainFrame::HandleAgentResult(const TeachingSessionController::Result& result)
 {
@@ -3456,6 +3537,8 @@ void MainFrame::HandleAgentResult(const TeachingSessionController::Result& resul
     m_agentPendingSubmission = 0;
     m_agentWorkspace->SetExternalBusy(false);
     if (!result.teaching && result.state == TeachingSessionController::Result::State::Cancelled) {
+        // 已提出的问题不删除；补一条本地说明，避免看起来像“发出去了但没反应”。
+        m_agentWorkspace->ShowLocalFailure(submission, "已停止等待；后端可能仍在处理。");
         m_agentWorkspace->NotifySubmissionFinished(submission, false,
             wxString::FromUTF8("已停止等待；后端可能仍在处理。"));
         return;
@@ -3469,10 +3552,15 @@ void MainFrame::HandleAgentResult(const TeachingSessionController::Result& resul
         return;
     }
     if (result.state == TeachingSessionController::Result::State::Failed) {
-        std::string message = result.errorMessage.empty() ? result.errorCode : result.errorMessage;
-        if (message.empty()) message = "教学服务没有返回可用结果。";
-        if (submission && m_agentWorkspace->Model().Draft().empty() && !result.question.empty())
+        const std::string message = AgentFailureText(result);
+        // 没有可信状态时，问题仍留在对话里，并补一条可见的失败原因；
+        // 只有未展示过问题（例如非 GUI 入口）才把问题放回草稿，避免重复。
+        if (submission && !result.data.isObject()) {
+            m_agentWorkspace->ShowLocalFailure(submission, "请求未完成：" + message);
+        } else if (submission && m_agentWorkspace->Model().Draft().empty() &&
+                   !result.question.empty() && !m_agentWorkspace->HasPendingQuestion(submission)) {
             m_agentWorkspace->Model().SetDraft(result.question);
+        }
         if (submission) m_agentWorkspace->NotifySubmissionFinished(submission, false,
             wxString::FromUTF8(message.c_str()));
         else m_agentWorkspace->SetWorkflowFeedback(wxString::FromUTF8(message.c_str()));
@@ -3490,8 +3578,12 @@ void MainFrame::HandleAgentResult(const TeachingSessionController::Result& resul
     std::string error;
     if (!(result.teaching ? agent::gui::ProjectTeachingRun(result.data, snapshot, error)
                           : agent::gui::ProjectV1Run(result.data, snapshot, error))) {
-        if (submission) m_agentWorkspace->NotifySubmissionFinished(submission, false, wxString::FromUTF8(error.c_str()));
-        else m_agentWorkspace->SetWorkflowFeedback(wxString::FromUTF8(error.c_str()));
+        if (submission) {
+            m_agentWorkspace->ShowLocalFailure(submission, "结果未通过显示校验：" + error);
+            m_agentWorkspace->NotifySubmissionFinished(submission, false, wxString::FromUTF8(error.c_str()));
+        } else {
+            m_agentWorkspace->SetWorkflowFeedback(wxString::FromUTF8(error.c_str()));
+        }
         return;
     }
     auto& model = m_agentWorkspace->Model();
@@ -3514,24 +3606,35 @@ void MainFrame::HandleAgentResult(const TeachingSessionController::Result& resul
         }
         if (!model.BindSession(result.projectId, result.revision, result.generation, result.sessionId) ||
             !model.BeginRun(result.sessionId, result.runId, level)) {
-            if (submission) m_agentWorkspace->NotifySubmissionFinished(submission, false,
-                wxString::FromUTF8("无法绑定当前教学会话。"));
-            else m_agentWorkspace->SetWorkflowFeedback(wxString::FromUTF8("无法绑定当前教学会话。"));
+            if (submission) {
+                m_agentWorkspace->ShowLocalFailure(submission, "无法绑定当前教学会话。");
+                m_agentWorkspace->NotifySubmissionFinished(submission, false,
+                    wxString::FromUTF8("无法绑定当前教学会话。"));
+            } else {
+                m_agentWorkspace->SetWorkflowFeedback(wxString::FromUTF8("无法绑定当前教学会话。"));
+            }
             return;
         }
-        agent::gui::vm::MessageView question;
-        question.messageId = "question-" + result.runId;
-        question.role = "user";
-        question.text = result.question.empty() ? m_agentPendingQuestion : result.question;
-        question.runId = result.runId;
-        model.AppendLocalMessage(std::move(question));
+        // 乐观消息已显示时只对账，不重复追加；老入口没有乐观消息才回退到追加。
+        if (!m_agentWorkspace->ReconcilePendingQuestion(submission, result.runId)) {
+            agent::gui::vm::MessageView question;
+            question.messageId = "question-" + result.runId;
+            question.role = "user";
+            question.text = result.question.empty() ? m_agentPendingQuestion : result.question;
+            question.runId = result.runId;
+            model.AppendLocalMessage(std::move(question));
+        }
     }
     const auto frozen = model.Inflight();
     const auto applied = frozen ? model.ApplyRunResult(*frozen, snapshot) : agent::gui::vm::ApplyResult::Rejected;
     if (applied != agent::gui::vm::ApplyResult::Applied && applied != agent::gui::vm::ApplyResult::Duplicated) {
-        if (submission) m_agentWorkspace->NotifySubmissionFinished(submission, false,
-            wxString::FromUTF8("教学结果未通过当前会话校验。"));
-        else m_agentWorkspace->SetWorkflowFeedback(wxString::FromUTF8("教学状态未通过当前会话校验。"));
+        if (submission) {
+            m_agentWorkspace->ShowLocalFailure(submission, "结果未通过当前会话校验，已拒绝显示。");
+            m_agentWorkspace->NotifySubmissionFinished(submission, false,
+                wxString::FromUTF8("教学结果未通过当前会话校验。"));
+        } else {
+            m_agentWorkspace->SetWorkflowFeedback(wxString::FromUTF8("教学状态未通过当前会话校验。"));
+        }
         return;
     }
     if (result.teaching) {
@@ -3547,16 +3650,29 @@ void MainFrame::HandleAgentResult(const TeachingSessionController::Result& resul
         m_agentWorkspace->SetRecoveryActions(recovery.refreshEvidenceVisible,
             recovery.recoverVisible,
             wxString::FromUTF8(recovery.recoverReason.c_str()));
-        const wxString feedback = terminal ? wxString::FromUTF8("教学流程已结束。") :
+        wxString feedback = terminal ? wxString::FromUTF8("教学流程已结束。") :
             waiting ? wxString::FromUTF8("请查看提示，可继续下一步或完成学习。") :
                       wxString::FromUTF8("教学流程仍在进行，可刷新或取消。" );
+        const std::string rawReason = result.data["reason"].isString()
+            ? result.data["reason"].asString() : std::string();
+        const std::string reason = TeachingReasonText(rawReason);
+        if (!reason.empty()) {
+            const std::string suffix = (terminal ? std::string(" ") : std::string()) + reason;
+            feedback += wxString::FromUTF8(suffix.c_str());
+        }
         if (submission) m_agentWorkspace->NotifySubmissionFinished(submission, true, feedback);
         else m_agentWorkspace->SetWorkflowFeedback(feedback);
     } else if (submission) {
         m_agentWorkspace->SetRecoveryActions(false, false, wxString());
+        const bool degraded = result.state == TeachingSessionController::Result::State::Degraded;
+        std::string feedback = "讲解已生成，请查看证据与限制。";
+        if (degraded) {
+            const std::string reason = RunModelReason(result.data, result.capabilities);
+            feedback = reason.empty() ? "当前为规则讲解；模型未回答你的具体问题。"
+                                      : "当前为规则讲解：" + reason;
+        }
         m_agentWorkspace->NotifySubmissionFinished(submission, true,
-            wxString::FromUTF8(result.state == TeachingSessionController::Result::State::Degraded
-                ? "当前为规则讲解；模型未回答你的具体问题。" : "讲解已生成，请查看证据与限制。"));
+            wxString::FromUTF8(feedback.c_str()));
     } else {
         m_agentWorkspace->SetRecoveryActions(false, false, wxString());
     }

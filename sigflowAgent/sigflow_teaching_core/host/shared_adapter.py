@@ -232,6 +232,10 @@ class SharedTeachingAdapter:
             dict(id='card_evidence', status='checked' if cards else 'not_checked'),
             dict(id='verification_tool', status=state.get('verification', {}).get('job_state') or 'NotRun'),
             dict(id='functional_correctness', status='not_assessed')]
+        # Fixed diagnostic code only (e.g. model_auth_failed). The GUI needs it
+        # to explain why a rule card was returned instead of a model answer.
+        reason = state.get('reason')
+        result['reason'] = reason if type(reason) is str and reason else None
         self._safe(result)
         # Resolving fresh external evidence must not make a stale card visible
         # after concurrent cancellation, recovery or version advancement.

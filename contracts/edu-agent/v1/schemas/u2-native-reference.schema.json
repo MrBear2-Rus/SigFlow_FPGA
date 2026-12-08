@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "edu-agent/v1/schemas/u2-native-reference.schema.json",
+  "title": "U2 native reference extension",
+  "description": "Opt-in capability and payload shapes for /api/v1/u2/runs/{run_id}/reference. Validate the definition for the specific operation. Authentication, current bindings, signed-64-bit limits and UTF-8 byte limits are enforced by the service.",
+  "oneOf": [
+    {"$ref": "#/$defs/capability"},
+    {"$ref": "#/$defs/request"},
+    {"$ref": "#/$defs/confirm"},
+    {"$ref": "#/$defs/bodyRequest"},
+    {"$ref": "#/$defs/state"},
+    {"$ref": "#/$defs/actionResult"},
+    {"$ref": "#/$defs/body"}
+  ],
+  "$defs": {
+    "schemaVersion": {"type": "string", "const": "u2.native-reference.v1"},
+    "identifier": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"},
+    "externalSession": {"type": "string", "pattern": "^sess-[1-9][0-9]{0,18}(?![\\s\\S])"},
+    "externalRun": {"type": "string", "pattern": "^run-[1-9][0-9]{0,18}(?![\\s\\S])"},
+    "decimal": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})(?![\\s\\S])"},
+    "challengeId": {"type": "string", "pattern": "^[a-f0-9]{32}(?![\\s\\S])"},
+    "receiptId": {"type": "string", "pattern": "^ui-receipt-[1-9][0-9]{0,19}(?![\\s\\S])"},
+    "policy": {"type": "string", "const": "u2-reviewed-reference.v1"},
+    "reason": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}(?![\\s\\S])",
+      "description": "Fixed service reason code."
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "available"],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/schemaVersion"},
+        "available": {"type": "boolean", "const": true}
+      }
+    },
+    "request": {
+      "description": "POST /request or /reconcile",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action_id", "expected_version"],
+      "properties": {
+        "action_id": {"$ref": "#/$defs/identifier"},
+        "expected_version": {"$ref": "#/$defs/decimal"}
+      }
+    },
+    "confirm": {
+      "description": "POST /confirm",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action_id", "expected_version", "challenge_id", "receipt_id"],
+      "properties": {
+        "action_id": {"$ref": "#/$defs/identifier"},
+        "expected_version": {"$ref": "#/$defs/decimal"},
+        "challenge_id": {"$ref": "#/$defs/challengeId"},
+        "receipt_id": {"$ref": "#/$defs/receiptId"}
+      }
+    },
+    "bodyRequest": {
+      "description": "POST /body",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expected_version"],
+      "properties": {
+        "expected_version": {"$ref": "#/$defs/decimal"}
+      }
+    },
+    "state": {
+      "description": "GET /reference success data",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema_version", "session_id", "run_id", "state_version", "status", "challenge"],
+          "properties": {
+            "schema_version": {"$ref": "#/$defs/schemaVersion"},
+            "session_id": {"$ref": "#/$defs/externalSession"},
+            "run_id": {"$ref": "#/$defs/externalRun"},
+            "state_version": {"$ref": "#/$defs/decimal"},
+            "status": {"type": "string", "const": "awaiting_confirmation"},
+            "reason": {"$ref": "#/$defs/reason"},
+            "challenge": {"$ref": "#/$defs/challenge"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema_version", "session_id", "run_id", "state_version", "status"],
+          "properties": {
+            "schema_version": {"$ref": "#/$defs/schemaVersion"},
+            "session_id": {"$ref": "#/$defs/externalSession"},
+            "run_id": {"$ref": "#/$defs/externalRun"},
+            "state_version": {"$ref": "#/$defs/decimal"},
+            "status": {"enum": ["unavailable", "eligible", "pending", "confirmed", "reconciliation_required"]},
+            "reason": {"$ref": "#/$defs/reason"}
+          }
+        }
+      ]
+    },
+    "challenge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["challenge_id", "action_id", "state_version", "expires_at_epoch", "receipt_scope"],
+      "properties": {
+        "challenge_id": {"$ref": "#/$defs/challengeId"},
+        "action_id": {"$ref": "#/$defs/identifier"},
+        "state_version": {"$ref": "#/$defs/decimal"},
+        "expires_at_epoch": {"$ref": "#/$defs/decimal"},
+        "receipt_scope": {"$ref": "#/$defs/receiptScope"}
+      }
+    },
+    "receiptScope": {
+      "description": "The receipt is bound to the internal U2 session ID.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["session_id", "project_id", "revision", "issue", "policy", "level"],
+      "properties": {
+        "session_id": {"$ref": "#/$defs/identifier"},
+        "project_id": {"$ref": "#/$defs/identifier"},
+        "revision": {"$ref": "#/$defs/identifier"},
+        "issue": {"$ref": "#/$defs/identifier"},
+        "policy": {"$ref": "#/$defs/policy"},
+        "level": {"type": "string", "const": "l4"}
+      }
+    },
+    "actionResult": {
+      "description": "POST /request, /confirm or /reconcile success data",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "session_id", "run_id", "accepted", "pending", "replay"],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/schemaVersion"},
+        "session_id": {"$ref": "#/$defs/externalSession"},
+        "run_id": {"$ref": "#/$defs/externalRun"},
+        "accepted": {"type": "boolean"},
+        "pending": {"type": "boolean"},
+        "replay": {"type": "boolean"}
+      }
+    },
+    "body": {
+      "description": "POST /body success data. The response is sent with Cache-Control: no-store.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "session_id", "run_id", "state_version",
+        "reference_id", "sha256", "policy", "revision", "content"
+      ],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/schemaVersion"},
+        "session_id": {"$ref": "#/$defs/externalSession"},
+        "run_id": {"$ref": "#/$defs/externalRun"},
+        "state_version": {"$ref": "#/$defs/decimal"},
+        "reference_id": {"$ref": "#/$defs/identifier"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+        "policy": {"$ref": "#/$defs/policy"},
+        "revision": {"$ref": "#/$defs/identifier"},
+        "content": {"type": "string", "minLength": 1, "maxLength": 32768}
+      }
+    }
+  }
+}

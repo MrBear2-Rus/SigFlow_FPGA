@@ -41,12 +41,16 @@ def main(argv=None):
                 key=getpass.getpass('DeepSeek API Key (hidden): ')
             save_config(DeepSeekConfig(key,args.model))
             print(json.dumps(dict(saved=True,storage='windows-current-user-dpapi',
-                environment_override=any(k in os.environ for k in ('DEEPSEEK_API_KEY','DEEPSEEK_MODEL','DEEPSEEK_BASE_URL')))))
+                environment_override=any(all(os.environ.get(k, '').strip() for k in group)
+                    for group in (('DEEPSEEK_API_KEY','DEEPSEEK_MODEL'),
+                                  ('SIGFLOW_EDU_MODEL_API_KEY','SIGFLOW_EDU_MODEL_NAME'))))))
             return 0
         provider=DeepSeekProvider.from_settings()
         if args.command=='status':
-            source='environment' if any(k in os.environ for k in ('DEEPSEEK_API_KEY','DEEPSEEK_MODEL','DEEPSEEK_BASE_URL')) else 'encrypted_file'
-            _output(dict(configured=True,model=provider.config.model,source=source),provider.config.api_key)
+            _output(dict(configured=True,model=provider.config.model,
+                source=getattr(provider, "settings_source", "explicit_config"),
+                reason=getattr(provider, "settings_reason", "configured"),
+                connectivity='unverified'),provider.config.api_key)
             return 0
         context=CardContext('如何核对这个教学示例中的存储行为？',1,FixtureSource().collect('demo','r1'))
         value=provider.generate(context)  # Exactly one request; failure never becomes a rule fallback.

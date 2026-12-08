@@ -83,6 +83,8 @@ class ModelStatus:
     provider: Optional[str]
     reason: str
     model: Optional[str] = None
+    source: str = 'none'
+    connectivity: str = 'unverified'
 
     def to_wire(self) -> dict[str, Any]:
         """Render the ``model`` object used by /health and /capabilities."""
@@ -94,12 +96,27 @@ class ModelStatus:
         if self.model is not None:
             result["model"] = self.model
         result["limits"] = dict(MODEL_LIMITS)
+        result.update(configured=self.available, source=self.source,
+                      connectivity=self.connectivity)
         return result
 
 
 MODEL_DISABLED_REASON: str = (
     "未配置模型 Key（SIGFLOW_EDU_MODEL_API_KEY），已降级为确定性规则讲解。"
 )
+
+def _http_error_reason(status: int) -> str:
+    """Name the failure class without ever echoing endpoint or credential text."""
+    if status in (401, 403):
+        return "模型鉴权失败（HTTP %d），已降级为规则讲解。" % status
+    if status == 429:
+        return "模型请求过于频繁（HTTP %d），已降级为规则讲解。" % status
+    if 400 <= status < 500:
+        return "模型请求被拒绝（HTTP %d），已降级为规则讲解。" % status
+    if status >= 500:
+        return "模型服务暂时不可用（HTTP %d），已降级为规则讲解。" % status
+    return "模型端点返回了无法识别的状态（HTTP %d），已降级为规则讲解。" % status
+
 
 def _safe_endpoint(url: str) -> bool:
     try:
@@ -115,8 +132,34 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def model_status() -> ModelStatus:
+def _shared_settings():
+    selected = os.environ.get(PROVIDER_ENV, '').strip().lower()
+    # Preserve standalone OpenAI-compatible defaults and explicit provider choice.
+    try:
+        deepseek_endpoint = urlsplit(os.environ.get(BASE_URL_ENV, '')).hostname == 'api.deepseek.com'
+    except ValueError:
+        deepseek_endpoint = False
+    if selected not in ('', 'deepseek') or (not selected and os.environ.get(API_KEY_ENV) and not deepseek_endpoint):
+        return None
+    try:
+        from sigflow_teaching_core.model_settings import resolve_deepseek
+    except ImportError:
+        return None  # The base package remains usable without optional U2.
+    return resolve_deepseek()
+
+
+def model_status(*, _resolved=None, _lookup=True) -> ModelStatus:
     """Report whether an OpenAI-compatible model endpoint is configured."""
+    resolved = _shared_settings() if _lookup else _resolved
+    if resolved is not None:
+        if resolved.config is not None:
+            detail = ('已配置' if resolved.reason == 'configured'
+                      else '已配置（%s）' % resolved.reason)
+            reason = '模型%s；配置来源：%s；连通性未验证。' % (detail, resolved.source)
+            return ModelStatus(True, 'api.deepseek.com', reason,
+                               resolved.config.model, resolved.source)
+        return ModelStatus(False, None, resolved.reason + '；已降级为规则讲解。',
+                           source=resolved.source)
     selected_provider = os.environ.get(PROVIDER_ENV, "").strip().lower()
     if selected_provider and selected_provider not in SUPPORTED_PROVIDERS:
         return ModelStatus(False, None, "model_provider_unavailable：未选择受支持的业务模型提供方，已降级为规则讲解。")
@@ -139,6 +182,7 @@ def model_status() -> ModelStatus:
         provider=urlsplit(base_url).hostname,
         reason="模型端点已配置，可用于教学讲解。",
         model=model,
+        source='environment',
     )
 
 
@@ -160,12 +204,17 @@ class ModelClient:
         *,
         secrets: tuple[str, ...] = (),
     ) -> None:
-        self._status = status or model_status()
+        resolved = _shared_settings() if status is None else None
+        self._status = status or model_status(_resolved=resolved, _lookup=False)
         self._api_key = os.environ.get(API_KEY_ENV, "").strip()
         self._base_url = (
             os.environ.get(BASE_URL_ENV, "").strip() or DEFAULT_BASE_URL
         ).rstrip("/")
         self._model = os.environ.get(MODEL_ENV, "").strip() or DEFAULT_MODEL
+        if resolved is not None and resolved.config is not None:
+            self._api_key = resolved.config.api_key
+            self._base_url = resolved.config.base_url
+            self._model = resolved.config.model
         self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
         # The sidecar bootstrap secrets are never sent to the model.  Retain
         # them only as an output guard in case an endpoint echoes or invents a
@@ -221,10 +270,9 @@ class ModelClient:
             ) as response:
                 body = response.read(MAX_COMPLETION_BYTES + 1)
         except urllib.error.HTTPError as exc:
-            LOGGER.warning(
-                "model endpoint returned status %d", int(getattr(exc, "code", 0) or 0)
-            )
-            return ModelAnswer(ok=False, reason="模型端点拒绝了本次请求，已降级为规则讲解。")
+            status = int(getattr(exc, "code", 0) or 0)
+            LOGGER.warning("model endpoint returned status %d", status)
+            return ModelAnswer(ok=False, reason=_http_error_reason(status))
         except (TimeoutError, socket.timeout):
             LOGGER.warning("model endpoint timed out")
             return ModelAnswer(ok=False, reason="模型请求超时，已降级为规则讲解。")

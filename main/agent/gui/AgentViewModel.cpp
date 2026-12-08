@@ -3030,6 +3030,36 @@ ApplyResult AgentViewModel::AppendLocalMessage(MessageView message)
     return ApplyResult::Applied;
 }
 
+ApplyResult AgentViewModel::RenameLocalMessage(const std::string& messageId,
+                                               const std::string& newId,
+                                               const std::string& runId)
+{
+    if (!EnsureOwnerThread("RenameLocalMessage")) return ApplyResult::WrongThread;
+    if (messageId.empty() || newId.empty()) return ApplyResult::Rejected;
+    const auto found = std::find_if(m_messages.begin(), m_messages.end(),
+        [&](const MessageView& message) { return message.messageId == messageId; });
+    if (found == m_messages.end()) return ApplyResult::Rejected;
+    // 只改显示身份；文本/来源/限制保持提交时冻结的内容。
+    found->messageId = newId;
+    found->runId = runId;
+    m_lastRejectReason.clear();
+    Notify();
+    return ApplyResult::Applied;
+}
+
+ApplyResult AgentViewModel::RemoveLocalMessage(const std::string& messageId)
+{
+    if (!EnsureOwnerThread("RemoveLocalMessage")) return ApplyResult::WrongThread;
+    if (messageId.empty()) return ApplyResult::Rejected;
+    const auto removed = std::remove_if(m_messages.begin(), m_messages.end(),
+        [&](const MessageView& message) { return message.messageId == messageId; });
+    if (removed == m_messages.end()) return ApplyResult::Rejected;
+    m_messages.erase(removed, m_messages.end());
+    m_lastRejectReason.clear();
+    Notify();
+    return ApplyResult::Applied;
+}
+
 void AgentViewModel::RebuildEvidence()
 {
     m_evidence.clear();
