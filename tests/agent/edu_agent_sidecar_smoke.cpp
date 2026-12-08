@@ -651,6 +651,16 @@ wxIMPLEMENT_APP_NO_MAIN(SidecarTestApp);
 
 int main() {
     namespace fs = std::filesystem;
+    // This test pins the *no-model* degradation path. A developer machine may
+    // already hold an encrypted or explicit DeepSeek configuration, so isolate
+    // the child sidecar from it instead of asserting against ambient state.
+    wxSetEnv(wxString("SIGFLOW_EDU_LOCAL_MODEL_DISABLE"), wxString("1"));
+    for (const char* name : {"SIGFLOW_EDU_MODEL_PROVIDER", "SIGFLOW_EDU_MODEL_API_KEY",
+                             "SIGFLOW_EDU_MODEL_BASE_URL", "SIGFLOW_EDU_MODEL_NAME",
+                             "SIGFLOW_EDU_LOCAL_MODEL_CONFIG", "DEEPSEEK_API_KEY",
+                             "DEEPSEEK_MODEL", "DEEPSEEK_BASE_URL"}) {
+        wxUnsetEnv(wxString(name));
+    }
     const fs::path repoRoot = fs::path(SIGFLOW_REPO_ROOT);
     const fs::path sourceDirectory = repoRoot / "agent" / "src";
     if (!fs::is_regular_file(sourceDirectory / "sigflow_edu_agent" / "__main__.py")) {

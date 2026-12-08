@@ -1193,16 +1193,22 @@ wxString StatusLabel(vm::RunStatus status)
     return U8("状态未知");
 }
 
+wxString ModelSourceLabel(const std::string& source)
+{
+    if (source == "encrypted_file") return U8("加密配置");
+    if (source == "environment") return U8("环境变量");
+    if (source == "local_file") return U8("本地文件");
+    if (source.empty() || source == "none") return U8("已配置");
+    return wxString::FromUTF8(source.c_str());
+}
+
 wxString ModelConfigLabel(const vm::Capability& capability)
 {
     // 只在状态栏放短诊断；完整原因仍由本轮限制/反馈行展示，绝不把长文本塞进状态栏。
     if (capability.state == vm::Availability::Unknown) return U8("模型配置: 状态未知");
     if (capability.IsReady()) {
-        wxString text = U8("模型配置: ");
-        text += capability.source.empty() ? U8("已配置")
-                                         : wxString::FromUTF8(capability.source.c_str());
-        text += U8(" · ");
-        text += capability.connectivity.empty()
+        wxString text = U8("模型配置: ") + ModelSourceLabel(capability.source) + U8(" · ");
+        text += capability.connectivity.empty() || capability.connectivity == "unverified"
                     ? U8("连通性未验证")
                     : wxString::FromUTF8(capability.connectivity.c_str());
         return text;

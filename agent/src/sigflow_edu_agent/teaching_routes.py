@@ -71,7 +71,7 @@ def _dispatch_reference(handler, service, method, match):
         return False
     tokens = handler.headers.get_all('X-SigFlow-Reference-UI', [])
     if not tokens:
-        raise AgentError('AUTH_REQUIRED', 'native reference authorization required', http_status=401)
+        raise AgentError('UNAUTHENTICATED', 'native reference authorization required', http_status=401)
     if len(tokens) != 1 or '?' in handler.path:
         raise AgentError('INVALID_ARGUMENT', 'invalid native reference request', http_status=400)
     service.authorize_reference(tokens[0])

@@ -8,6 +8,7 @@ state and read-only checkpoints; student requests are represented only by hash.
 from contextlib import contextmanager
 import hashlib
 import json
+import logging
 import os
 from pathlib import Path
 import re
@@ -23,6 +24,7 @@ MAX_ACTIONS = 256
 MAX_EVENTS = 1000
 MAX_CHECKPOINT_BYTES = 128 * 1024
 MAX_JSON_BYTES = 128 * 1024
+LOGGER = logging.getLogger(__name__)
 MAX_VERSION = 2**63 - 2
 TERMINAL = frozenset(('Completed', 'Cancelled', 'Failed', 'BudgetExceeded'))
 STATUSES = TERMINAL | frozenset(('Running', 'WaitingStudent', 'WaitingEvidence',
@@ -169,7 +171,10 @@ class DurableStore:
         except StoreError:
             self.close()
             raise
-        except (OSError, sqlite3.Error, ValueError, TypeError):
+        except (OSError, sqlite3.Error, ValueError, TypeError) as exc:
+            # Keep the original class/message as local diagnostics; the public
+            # contract stays the fixed store_locked/storage_error code.
+            LOGGER.exception('store initialization failed: %s', type(exc).__name__)
             self.close()
             raise StoreError('storage_error') from None
 

@@ -359,6 +359,7 @@ class EduAgentRequestHandler(BaseHTTPRequestHandler):
             self._respond_error(error)
         except OSError:
             self._drain_unread_body()
+            LOGGER.exception("handler persistence or transport failure")
             self._fail("SERVICE_UNAVAILABLE", "local persistence or transport unavailable", 503, True)
         except Exception as exc:  # pragma: no cover - defensive boundary
             self._drain_unread_body()
@@ -462,8 +463,13 @@ class EduAgentRequestHandler(BaseHTTPRequestHandler):
 
     # -- body helpers -----------------------------------------------------
 
-    def _read_json_body(self) -> Mapping[str, Any]:
-        """Read, size-check, parse and type-check a JSON object body."""
+    def _read_json_body(self, *, unique_members: bool = False) -> Mapping[str, Any]:
+        """Read, size-check, parse and type-check a JSON object body.
+
+        ``unique_members`` rejects duplicate object keys instead of letting the
+        last value win, which keeps signed/critical reference payloads
+        unambiguous.
+        """
         if self.headers.get("Transfer-Encoding"):
             raise AgentError("INVALID_ARGUMENT", "Transfer-Encoding is unsupported", http_status=400)
         if len(self.headers.get_all("Content-Length", [])) > 1:
@@ -495,7 +501,21 @@ class EduAgentRequestHandler(BaseHTTPRequestHandler):
         if not body:
             return {}
         try:
-            decoded = json.loads(body.decode("utf-8"), parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+            if unique_members:
+                def _pairs(items):
+                    result = {}
+                    for key, value in items:
+                        if key in result:
+                            raise ValueError("duplicate JSON member")
+                        result[key] = value
+                    return result
+                decoded = json.loads(
+                    body.decode("utf-8"),
+                    object_pairs_hook=_pairs,
+                    parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)),
+                )
+            else:
+                decoded = json.loads(body.decode("utf-8"), parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
         except (ValueError, UnicodeDecodeError, RecursionError):
             raise AgentError("INVALID_ARGUMENT", "request body is not valid JSON", http_status=400)
         if not isinstance(decoded, Mapping):

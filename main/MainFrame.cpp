@@ -3467,9 +3467,18 @@ std::string AgentFailureText(const TeachingSessionController::Result& result)
     else if (!result.errorMessage.empty()) text = result.errorMessage;
     else if (!code.empty()) text = code;
     else text = "教学服务没有返回可用结果。";
-    if (result.httpStatus >= 400) {
-        text += "（HTTP " + std::to_string(result.httpStatus) + "）";
+    // Keep the backend's own detail: it distinguishes persistence/transport,
+    // privacy-boundary and teaching-core failures that share HTTP 503.
+    if (!result.errorMessage.empty() && text.find(result.errorMessage) == std::string::npos) {
+        text += "：后端说明：" + result.errorMessage;
     }
+    std::string meta;
+    if (!result.errorCode.empty()) meta = result.errorCode;
+    if (result.httpStatus >= 400) {
+        if (!meta.empty()) meta += "，";
+        meta += "HTTP " + std::to_string(result.httpStatus);
+    }
+    if (!meta.empty()) text += "（" + meta + "）";
     return text;
 }
 

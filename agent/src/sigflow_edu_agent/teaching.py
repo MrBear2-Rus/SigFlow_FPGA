@@ -1,4 +1,5 @@
 """Trusted U1 composition facade, with no parallel teaching workflow."""
+import logging
 from dataclasses import asdict
 from functools import wraps
 from hmac import compare_digest
@@ -6,6 +7,8 @@ from threading import Event
 
 from .errors import AgentError
 from .teaching_store import identifier,fingerprint
+
+LOGGER = logging.getLogger(__name__)
 
 SCHEMA='u1.u2-teaching.v1'
 REFERENCE_SCHEMA = 'u2.native-reference.v1'
@@ -34,8 +37,10 @@ def public(operation):
                           'state_corrupt','checkpoint_corrupt','host_closed'):
                 name,status='SERVICE_UNAVAILABLE',503
             else:name,status='INVALID_ARGUMENT',400
+            LOGGER.warning("teaching operation rejected: %s", name)
             raise AgentError(name,'teaching operation rejected',http_status=status) from None
         except Exception:
+            LOGGER.exception("teaching operation failed")
             raise AgentError('SERVICE_UNAVAILABLE','teaching service unavailable',http_status=503) from None
     return call
 
@@ -63,6 +68,12 @@ class TeachingService:
             raise ValueError('not_found')
         try:
             record, handle, adapter = self._owned(rid, learner)
+        except AgentError as error:
+            # The native reference surface never reveals whether a run exists
+            # for another learner; collapse policy denial to not_found.
+            if error.http_status == 403:
+                raise ValueError('not_found') from None
+            raise
         except ValueError as error:
             if str(error) == 'scope_denied':
                 raise ValueError('not_found') from None

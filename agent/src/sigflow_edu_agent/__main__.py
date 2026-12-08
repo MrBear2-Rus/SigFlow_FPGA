@@ -268,7 +268,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 sys.stderr.write('U2 teaching initialization failed; dependency or trusted configuration unavailable\n')
                 return EXIT_BOOTSTRAP_ERROR
             reason = 'teaching_dependency_unavailable' if isinstance(error, ImportError) else 'teaching_initialization_failed'
-            LOGGER.warning('optional U2 teaching service is unavailable; reason=%s; base service remains available', reason)
+            LOGGER.exception('optional U2 teaching service is unavailable; reason=%s; base service remains available', reason)
     state = EduAgentState(config)
     try:
         httpd = create_server(state)
