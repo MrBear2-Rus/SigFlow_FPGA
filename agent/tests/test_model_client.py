@@ -463,21 +463,33 @@ class SafeTeachingAnswerTests(unittest.TestCase):
                 self.assertIn("敏感凭据", answer.reason)
         self.assertTrue(contains_credential("sk-abcdefghijklmnopqrstuvwx"))
 
-    def test_code_markers_degrade_at_every_teaching_level(self) -> None:
+    def test_pure_code_is_rejected_at_every_teaching_level(self) -> None:
         markers = (
             "修好后应该写成：\n```verilog\nmodule m; endmodule\n```",
-            "把 endmodule 前面的逻辑改掉。",
-            "在 always @(*) 里补一个 else。",
-            "改成 always_comb 块。",
-            "改成 always_ff 块。",
+            "```verilog\nmodule m; endmodule\n```",
         )
         for level in ("L1", "L2", "L3", "L4"):
             for marker in markers:
                 with self.subTest(level=level, marker=marker[:24]):
                     answer = safe_teaching_answer(ModelAnswer(ok=True, text=marker), level)
                     self.assertFalse(answer.ok)
-                    self.assertIn("教学级别", answer.reason)
+                    self.assertIn("代码形式", answer.reason)
                     self.assertEqual(answer.text, "")
+
+    def test_code_token_hints_survive_minimal_cleaning(self) -> None:
+        hints = (
+            "把 endmodule 前面的逻辑改掉。",
+            "在 always @(*) 里补一个 else。",
+            "改成 always_comb 块。",
+            "改成 always_ff 块。",
+        )
+        for level in ("L1", "L2", "L3", "L4"):
+            for hint in hints:
+                with self.subTest(level=level, hint=hint[:24]):
+                    answer = safe_teaching_answer(ModelAnswer(ok=True, text=hint), level)
+                    self.assertTrue(answer.ok, answer.reason)
+                    token = "always" if "always" in hint else "endmodule"
+                    self.assertIn(token, answer.text)
 
     def test_plain_prose_is_accepted_and_stripped(self) -> None:
         answer = safe_teaching_answer(

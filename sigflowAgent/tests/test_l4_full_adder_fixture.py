@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from fixtures.l4_full_adder.run import ISSUE_ID, synthetic_provider
+from sigflow_teaching_core.host.acceptance_support import RunFailure
 from sigflow_teaching_core.runtime.gateway_session import SessionBinding
 
 
@@ -29,9 +30,9 @@ class L4FullAdderFixtureTests(unittest.TestCase):
                           replace(binding, issue_id='different-issue')):
                 with self.subTest(binding=other), self.assertRaisesRegex(ValueError, 'reference_material_unavailable'):
                     provider(other)
-            with self.assertRaises(ValueError):
+            with self.assertRaises(RunFailure):
                 synthetic_provider(directory / 'corrected', fault | {'corrected': True})
-            with self.assertRaises(ValueError):
+            with self.assertRaises(RunFailure):
                 synthetic_provider(directory / 'unverified', fault | {'real_verilator': False})
 
 

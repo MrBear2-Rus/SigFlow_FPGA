@@ -97,6 +97,11 @@ def build_parser() -> argparse.ArgumentParser:
         default=0,
         help="TEST-ONLY delay in milliseconds before emitting the ready line",
     )
+    parser.add_argument(
+        "--selftest-no-gateway-context",
+        action="store_true",
+        help="TEST-ONLY: use fixture selection without requiring a live Gateway context",
+    )
     return parser
 
 
@@ -252,7 +257,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         # Production teaching actions must be based on the Gateway's current
         # project/revision/capability/evidence view; fixture servers can opt
         # out explicitly when testing the standalone rule surface.
-        require_gateway_context=True,
+        require_gateway_context=not args.selftest_no_gateway_context,
     )
     teaching = None
     status = config.model.status

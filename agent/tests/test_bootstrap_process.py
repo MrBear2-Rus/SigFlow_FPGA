@@ -316,7 +316,9 @@ class HappyPathTests(SidecarTestCase):
         self.stop(second, second_ready["port"])
 
     def test_stdout_stays_silent_after_ready(self) -> None:
-        sidecar = self.start()
+        # This test exercises the ready/stdout boundary without a Gateway; the
+        # production bootstrap still requires live Gateway context.
+        sidecar = self.start(extra_args=("--selftest-no-gateway-context",))
         raw = sidecar.ready_line()
         self.assertIsNotNone(raw)
         assert raw is not None

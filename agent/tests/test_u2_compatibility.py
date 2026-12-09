@@ -52,7 +52,11 @@ import importlib.abc, runpy, sys, unittest
 mode, target = sys.argv[1:]
 class NoU2(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
-        if fullname == 'sigflow_u2' or fullname.startswith('sigflow_u2.'):
+        # The optional composition package has been renamed; block both the
+        # legacy name and the current one so this test still simulates a base
+        # U1 install from a checkout that happens to contain sigflowAgent.
+        if fullname in ('sigflow_u2', 'sigflow_teaching_core') or fullname.startswith(
+                ('sigflow_u2.', 'sigflow_teaching_core.')):
             raise ModuleNotFoundError('optional U2 is absent', name=fullname)
 if mode == 'missing':
     sys.meta_path.insert(0, NoU2())

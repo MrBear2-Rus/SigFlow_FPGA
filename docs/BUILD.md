@@ -85,6 +85,12 @@ cmake --build build-gcc --target sigflow --parallel
 - Windows 的设置和启动日志分别写入 `%LOCALAPPDATA%\Sigflow\settings.ini` 与 `%LOCALAPPDATA%\Sigflow\sigflow.log`；不要求对安装目录或 `HKCU\Software\Sigflow\Sigflow` 有写权限。首次切换到文件配置时会只读迁移可访问的旧注册表最近项目；若旧键不可访问，会尝试从旧 `sigflow.log` 恢复最近项目。
 - 本地开发构建未签名，下载或首次运行时可能出现 SmartScreen 的“Windows 已保护你的电脑”。正式对外发布需用可信代码签名证书签名发布产物并逐步建立发行信誉；项目当前构建流程尚未配置签名，不应把开发构建当成已签名发行版。
 
+### Windows 完整性标签（沙箱构建）
+
+如果构建目录来自 Codex/沙箱环境，生成的 `sigflow.exe` 可能带有 **Low mandatory integrity label**。Windows 会把该标签应用到新进程的 token，导致即使从 Explorer 启动也以 Low integrity 运行；此时 sidecar 无法写 `%LOCALAPPDATA%`，创建教学会话会以 `PermissionError` 失败并返回 503。
+
+Windows 构建在链接后会自动执行 `icacls <exe> /setintegritylevel Medium`（见 `cmake/WindowsIntegrity.cmake`），失败仅打印提示、不阻断构建。若手动复制 exe 到其他目录，可对该副本重复执行同一命令。
+
 ### 插件化（P0/P1）后的构建产物
 
 `cmake` 除主程序外，还会构建核心库与官方插件（`InnerPlugin/`）：

@@ -703,7 +703,7 @@ class ModelOutputPolicyTests(unittest.TestCase):
             "L2",
         )
         self.assertFalse(answer.ok)
-        self.assertIn("教学级别", answer.reason)
+        self.assertIn("代码形式", answer.reason)
 
     def test_rejects_model_answer_with_absolute_path(self) -> None:
         answer = safe_teaching_answer(

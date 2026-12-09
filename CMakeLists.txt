@@ -596,6 +596,15 @@ if(WIN32)
         add_dependencies(sigflow_runtime ${SIGFLOW_RUNTIME_DEPENDENCIES})
     endif()
     add_dependencies(sigflow sigflow_runtime)
+    # Sandboxed builds can leave a Low mandatory integrity label on the EXE;
+    # Windows then starts it at Low integrity even from Explorer, and the
+    # sidecar cannot write AppData (teaching requests fail with 503).  Reset
+    # the label after each Windows link; the helper treats icacls errors as
+    # non-fatal so normal/restricted machines still build.
+    add_custom_command(TARGET sigflow POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:sigflow>"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/WindowsIntegrity.cmake"
+        COMMENT "Resetting the sigflow.exe Windows integrity label")
 endif()
 
 # ---------------------------------------------------------------------------
