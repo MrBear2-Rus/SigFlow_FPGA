@@ -9,7 +9,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(SIGFLOW_MAIN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/main")
 set(SIGFLOW_3RD_DIR "${CMAKE_CURRENT_SOURCE_DIR}/3rd")
-set(SIGFLOW_PLUGIN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/plugin_sdk")
 # wxWidgets：预编译根（回退用）与本地源码（推荐）
 set(SIGFLOW_WX_ROOT "${SIGFLOW_3RD_DIR}/wxWidgets-3.2.9" CACHE PATH
     "Prebuilt wxWidgets root (fallback)")
@@ -46,29 +45,8 @@ endfunction()
 option(SIGFLOW_USE_LOCAL_WX
     "Build wxWidgets from SIGFLOW_WX_SRC (local, or FetchContent fallback)" ON)
 
-# wxWidgets 源码：本地优先；缺失且允许拉取时 FetchContent（3.28/4.x 兼容写法）。
-set(SIGFLOW_WX_FETCH_TAG "v3.2.9" CACHE STRING "wxWidgets git tag for FetchContent fallback")
-set(SIGFLOW_WX_FETCH_REPO "https://github.com/wxWidgets/wxWidgets.git" CACHE STRING
-    "wxWidgets git repository for FetchContent fallback")
-
 # ---------------------------------------------------------------------------
-# wxWidgets 源码获取：FetchContent（取代"系统库 / 预编译库"）
-#
-# 规则：
-#   1) SIGFLOW_WX_SRC 里已有源码（例如 3rd/wxWidgets-src）→ 直接用，不下载；
-#   2) 否则 SIGFLOW_FETCH_WX=ON（默认）→ FetchContent 下载到构建树，并把
-#      SIGFLOW_WX_SRC 指向它 → 于是下面的 SIGFLOW_WX_LOCAL 分支照常生效；
-#   3) 否则（显式关掉下载）→ 回退到原来的"预编译/系统 wx"分支，向后兼容。
-#
-# 两个关键实现细节：
-#   * 这里只用 FetchContent 把源码【取下来】，真正的 add_subdirectory 仍由下面
-#     原有的 SIGFLOW_WX_LOCAL 分支负责 —— 否则同一个 wx 会被加入两次（目标重名）。
-#     CMake 4 已移除单参 FetchContent_Populate()，因此用 SOURCE_SUBDIR 指向一个
-#     不存在的子目录，实现"只下载、不 add_subdirectory"。
-#   * 本块必须放在 SIGFLOW_WX_LOCAL 判定【之前】，否则它仍会是 OFF，下载完也用不上。
-#
-# 离线/内网：-DSIGFLOW_FETCH_WX=OFF 关闭下载；或
-#           -DFETCHCONTENT_SOURCE_DIR_SIGFLOW_WX=<已解压的 wx 源码目录> 直接喂源码。
+# wxWidgets 源码获取（单一 FetchContent 策略：本地源码优先 → tarball 拉取 → 预编译/系统兜底）
 # ---------------------------------------------------------------------------
 option(SIGFLOW_FETCH_WX
     "Fetch wxWidgets source via FetchContent when no local source tree is present" ON)
@@ -77,37 +55,27 @@ set(SIGFLOW_WX_TAG "v3.2.9" CACHE STRING
 set(SIGFLOW_WX_URL
     "https://codeload.github.com/wxWidgets/wxWidgets/tar.gz/refs/tags/${SIGFLOW_WX_TAG}"
     CACHE STRING "wxWidgets 源码包 URL")
-# wx 的 src/generic/bmpsvg.cpp 需要 3rdparty/nanosvg/src/{nanosvg.h,nanosvgrast.h}，
-# 而 codeload 的 tarball 不含 git 子模块内容。这里额外取一份 nanosvg 源码补进去，
-# 避免依赖 `git submodule update`（也不需要 GitHub API，codeload 直连即可）。
 set(SIGFLOW_NANOSVG_URL
     "https://codeload.github.com/memononen/nanosvg/tar.gz/refs/heads/master"
     CACHE STRING "nanosvg 源码包 URL（用于补齐 wx 的 3rdparty/nanosvg）")
 
-if(SIGFLOW_USE_LOCAL_WX AND SIGFLOW_FETCH_WX AND NOT EXISTS "${SIGFLOW_WX_SRC}/CMakeLists.txt")
+if(SIGFLOW_USE_LOCAL_WX AND SIGFLOW_FETCH_WX AND SIGFLOW_ALLOW_FETCH AND NOT EXISTS "${SIGFLOW_WX_SRC}/CMakeLists.txt")
     include(FetchContent)
+    set(_wx_url "${SIGFLOW_WX_URL}")
+    eda_mirror_url(_wx_url)
     message(STATUS "wxWidgets: 本地无源码，改用 FetchContent 下载 ${SIGFLOW_WX_TAG}")
     FetchContent_Declare(sigflow_wx
-        URL           "${SIGFLOW_WX_URL}"
-        SOURCE_SUBDIR "_sigflow_fetch_only_"   # 不存在的子目录 = 只下载不构建
+        URL           "${_wx_url}"
+        SOURCE_SUBDIR "_sigflow_fetch_only_"
     )
     FetchContent_MakeAvailable(sigflow_wx)
     if(EXISTS "${sigflow_wx_SOURCE_DIR}/CMakeLists.txt")
-        # 用普通变量覆盖同名 CACHE 项：普通变量优先级更高，且会传递给子目录
         set(SIGFLOW_WX_SRC "${sigflow_wx_SOURCE_DIR}")
         message(STATUS "wxWidgets: 源码就绪 -> ${SIGFLOW_WX_SRC}")
-
-        # ---- 补齐 wx 需要的 3rdparty/nanosvg ----
-        # bmpsvg.cpp 的守卫是：
-        #   #if defined(wxHAS_SVG) && !wxUSE_NANOSVG_EXTERNAL
-        #       #if !__has_include("../../3rdparty/nanosvg/src/nanosvg.h")
-        #           #error You need to run "git submodule update --init 3rdparty/nanosvg".
-        # tarball 不含子模块 → 必须自己放进去，否则 wxcore 编不过。
-        # 需要两个头：nanosvg.h（解析）与 nanosvgrast.h（栅格化）。
         if(NOT EXISTS "${SIGFLOW_WX_SRC}/3rdparty/nanosvg/src/nanosvg.h")
             FetchContent_Declare(sigflow_nanosvg
                 URL           "${SIGFLOW_NANOSVG_URL}"
-                SOURCE_SUBDIR "_sigflow_fetch_only_"   # 只下载不构建
+                SOURCE_SUBDIR "_sigflow_fetch_only_"
             )
             FetchContent_MakeAvailable(sigflow_nanosvg)
             if(EXISTS "${sigflow_nanosvg_SOURCE_DIR}/src/nanosvg.h")
@@ -118,14 +86,8 @@ if(SIGFLOW_USE_LOCAL_WX AND SIGFLOW_FETCH_WX AND NOT EXISTS "${SIGFLOW_WX_SRC}/C
                      DESTINATION "${SIGFLOW_WX_SRC}/3rdparty/nanosvg/src")
                 message(STATUS "wxWidgets: 已补齐 3rdparty/nanosvg（nanosvg.h + nanosvgrast.h）")
             else()
-                message(WARNING
-                    "wxWidgets: 未能取得 nanosvg 源码，wxcore 编译会报 "
-                    "#error You need to run \"git submodule update --init 3rdparty/nanosvg\"。\n"
-                    "  可手动放置到 ${SIGFLOW_WX_SRC}/3rdparty/nanosvg/src/ ，"
-                    "或改用 -DSIGFLOW_FETCH_WX=OFF -DSIGFLOW_USE_LOCAL_WX=OFF（系统 wx）。")
+                message(WARNING "wxWidgets: 未能取得 nanosvg 源码，wxcore 编译可能失败。")
             endif()
-        else()
-            message(STATUS "wxWidgets: 3rdparty/nanosvg 已存在，跳过补齐")
         endif()
     else()
         message(WARNING "wxWidgets: FetchContent 未取得源码，将回退到预编译/系统 wx")
@@ -134,29 +96,10 @@ endif()
 
 if(SIGFLOW_USE_LOCAL_WX AND EXISTS "${SIGFLOW_WX_SRC}/CMakeLists.txt")
     set(SIGFLOW_WX_LOCAL ON)
-    set(SIGFLOW_WX_FETCHED OFF)
-elseif(SIGFLOW_USE_LOCAL_WX AND SIGFLOW_ALLOW_FETCH AND NOT WIN32)
-    # 麒麟/Linux：本地源码缺失时自动拉取 wx 源码（绕开发行版沙箱的运行时路径问题）。
-    include(FetchContent)
-    set(_wx_repo "${SIGFLOW_WX_FETCH_REPO}")
-    eda_mirror_url(_wx_repo)
-    message(STATUS "wxWidgets: local source missing, fetching ${_wx_repo}@${SIGFLOW_WX_FETCH_TAG}")
-    FetchContent_Declare(wxWidgets
-        GIT_REPOSITORY "${_wx_repo}"
-        GIT_TAG "${SIGFLOW_WX_FETCH_TAG}"
-        GIT_SHALLOW TRUE)
-    FetchContent_MakeAvailable(wxWidgets)
-    if(EXISTS "${wxWidgets_SOURCE_DIR}/CMakeLists.txt")
-        set(SIGFLOW_WX_SRC "${wxWidgets_SOURCE_DIR}" CACHE PATH "" FORCE)
-        set(SIGFLOW_WX_LOCAL ON)
-        set(SIGFLOW_WX_FETCHED ON)
-    else()
-        set(SIGFLOW_WX_LOCAL OFF)
-    endif()
 else()
     set(SIGFLOW_WX_LOCAL OFF)
-    set(SIGFLOW_WX_FETCHED OFF)
 endif()
+set(SIGFLOW_WX_FETCHED OFF)
 
 # ---------------------------------------------------------------------------
 # 本项目只支持 CMake + GCC：
@@ -274,8 +217,6 @@ set(SIGFLOW_MAIN_SOURCES
     "${SIGFLOW_MAIN_DIR}/agent/gui/AgentSelectionContext.cpp"
     # 报告选择的过滤/展示模型（纯 C++；终态 Job 白名单只有一份，MainFrame 只负责渲染）
     "${SIGFLOW_MAIN_DIR}/agent/gui/AgentReportSelection.cpp"
-    "${SIGFLOW_MAIN_DIR}/AsyncAnalysisCenter.cpp"
-    "${SIGFLOW_MAIN_DIR}/BuildProgressBar.cpp"
     "${SIGFLOW_MAIN_DIR}/CanvasElement.cpp"
     "${SIGFLOW_MAIN_DIR}/CanvasEventHandler.cpp"
     "${SIGFLOW_MAIN_DIR}/CanvasModel.cpp"
@@ -286,16 +227,7 @@ set(SIGFLOW_MAIN_SOURCES
     "${SIGFLOW_MAIN_DIR}/Composer.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/CaptureDecoder.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/CaptureRunService.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/DiagnosticCatalog.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/MonitorService.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/MonitorScheduler.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/MonitorIncidentService.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/MonitorBackpressure.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/MonitorSummary.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/TraceBridgeBuildPreflight.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/TraceBridgeRecovery.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/TraceBridgeCaptureWizard.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/TraceBridgeTemplateCatalog.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/DeviceControl.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/ProbePlanner.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/ProbePlanningService.cpp"
@@ -311,18 +243,10 @@ set(SIGFLOW_MAIN_SOURCES
     "${SIGFLOW_MAIN_DIR}/debug/DebugNetlistValidator.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/DebugOverlayBuilder.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/DebugProtocol.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/JtagDebugProtocol.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/JtagCaptureAdapter.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/DebugSession.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/FtdiTransport.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/PipeTransport.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/ReplayScenario.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/RootCauseGraph.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/RootCauseEvidenceReport.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/RootCauseDynamicEvidence.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/InstrumentationImpact.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/InstrumentationInstanceAudit.cpp"
-    "${SIGFLOW_MAIN_DIR}/debug/InstrumentationBaseline.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/SerialPortEnumerator.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/SerialTransport.cpp"
     "${SIGFLOW_MAIN_DIR}/debug/TraceBridgeWindow.cpp"
@@ -351,16 +275,16 @@ set(SIGFLOW_MAIN_SOURCES
     "${SIGFLOW_MAIN_DIR}/jobs/JobService.cpp"
     "${SIGFLOW_MAIN_DIR}/jobs/PlatformProcess.cpp"
     "${SIGFLOW_MAIN_DIR}/jobs/Sha256.cpp"
-    "${SIGFLOW_MAIN_DIR}/jobs/ToolJobs.cpp"
     "${SIGFLOW_MAIN_DIR}/MainFrame.cpp"
+    "${SIGFLOW_MAIN_DIR}/MainFrameAgent.cpp"
+    "${SIGFLOW_MAIN_DIR}/MainFrameFpga.cpp"
+    "${SIGFLOW_MAIN_DIR}/MainFrameSim.cpp"
+    "${SIGFLOW_MAIN_DIR}/MainFrameTraceBridge.cpp"
     "${SIGFLOW_MAIN_DIR}/MainMenuBar.cpp"
-    "${SIGFLOW_MAIN_DIR}/parse_progress.cpp"
-    "${SIGFLOW_MAIN_DIR}/platform/DynamicLibrary.cpp"
     "${SIGFLOW_MAIN_DIR}/platform/LocalPipe.cpp"
     "${SIGFLOW_MAIN_DIR}/platform/SerialEnumerator.cpp"
     "${SIGFLOW_MAIN_DIR}/platform/SerialPort.cpp"
     "${SIGFLOW_MAIN_DIR}/platform/SimToolchain.cpp"
-    "${SIGFLOW_MAIN_DIR}/PluginManager.cpp"
     "${SIGFLOW_MAIN_DIR}/ProjectStartWindow.cpp"
     "${SIGFLOW_MAIN_DIR}/ProjectTreePanel.cpp"
     "${SIGFLOW_MAIN_DIR}/PropertyPanelBuilder.cpp"
@@ -385,7 +309,6 @@ set(SIGFLOW_MAIN_SOURCES
     "${SIGFLOW_MAIN_DIR}/trace/TraceSidecarIndex.cpp"
     "${SIGFLOW_MAIN_DIR}/trace/TraceTypes.cpp"
     "${SIGFLOW_MAIN_DIR}/trace/VcdLazyTraceSource.cpp"
-    "${SIGFLOW_MAIN_DIR}/trace/WaveformBackendTraceSource.cpp"
     "${SIGFLOW_MAIN_DIR}/TreeSitterLinter.cpp"
     "${SIGFLOW_MAIN_DIR}/ui/UiDockArt.cpp"
     "${SIGFLOW_MAIN_DIR}/ui/UiLayoutState.cpp"
@@ -408,7 +331,6 @@ set(SIGFLOW_MAIN_SOURCES
     "${SIGFLOW_MAIN_DIR}/wave/WaveformTextLayer.cpp"
     "${SIGFLOW_MAIN_DIR}/wave/WaveformView.cpp"
     "${SIGFLOW_MAIN_DIR}/wave/WavePatternSearch.cpp"
-    "${SIGFLOW_MAIN_DIR}/wave/WavePerformanceProbe.cpp"
     "${SIGFLOW_MAIN_DIR}/wave/WaveSession.cpp"
     "${SIGFLOW_MAIN_DIR}/wave/WaveUartLane.cpp"
     "${SIGFLOW_MAIN_DIR}/wave/WaveProtocolDecoder.cpp"
@@ -418,8 +340,6 @@ set(SIGFLOW_MAIN_SOURCES
 
 set(SIGFLOW_THIRD_PARTY_SOURCES
     "${SIGFLOW_3RD_DIR}/json/jsoncpp.cpp"
-    "${SIGFLOW_3RD_DIR}/tree-sitter-verilog/src/parser.c"
-    "${SIGFLOW_3RD_DIR}/tree-sitter/lib/src/lib.c"
     "${SIGFLOW_3RD_DIR}/vcd/vcd.cpp"
 )
 
@@ -464,7 +384,6 @@ endif()
 
 target_include_directories(sigflow PRIVATE
     "${SIGFLOW_MAIN_DIR}"
-    "${SIGFLOW_PLUGIN_DIR}"
     "${SIGFLOW_3RD_DIR}"
     "${SIGFLOW_3RD_DIR}/vcd"
     "${SIGFLOW_3RD_DIR}/tree-sitter/lib/include"
@@ -641,7 +560,6 @@ add_subdirectory(InnerPlugin/eda-sim-verilator)
 add_subdirectory(InnerPlugin/eda-target-tangnano9k)
 add_subdirectory(InnerPlugin/eda-cst-gowin-cst)
 add_subdirectory(InnerPlugin/eda-wave-vcd)
-add_subdirectory(InnerPlugin/eda-lib-basic)
 
 option(SIGFLOW_BUILD_U2_INTEGRATION "Build the headless U2 real closed-loop host" OFF)
 if(SIGFLOW_BUILD_U2_INTEGRATION)
@@ -692,7 +610,6 @@ foreach(_eda_dep
         eda-target-tangnano9k
         eda-cst-gowin-cst
         eda-wave-vcd
-        eda-lib-basic
         eda-sim-verilator)
     if(TARGET ${_eda_dep})
         link_libraries(${_eda_dep})
@@ -711,42 +628,11 @@ target_sources(sigflow PRIVATE
     main/virtual/VirtualUartPanel.cpp
     main/virtual/VirtualCaptureArtifacts.cpp
     main/virtual/VirtualTeachingPanel.cpp
-    main/virtual/FaultInjectionPanel.cpp)
-# P1-1：迁移期 main/ 的 wx 适配层调用插件；后续 P1-8 由 IJobService 取代。
-target_include_directories(sigflow PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/InnerPlugin/eda-synth-yosys/include")
-target_link_libraries(sigflow PRIVATE eda-synth-yosys)
-# P1-2：迁移期 main/ 的 nextpnr 日志/报告 wx 适配层调用插件。
-target_include_directories(sigflow PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/InnerPlugin/eda-pnr-nextpnr/include")
-target_link_libraries(sigflow PRIVATE eda-pnr-nextpnr)
-# P1-3：迁移期 main/ 的 pack 记账 wx 适配层调用插件。
-target_include_directories(sigflow PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/InnerPlugin/eda-pack-gowin/include")
-target_link_libraries(sigflow PRIVATE eda-pack-gowin)
-# P1-5：迁移期 main/ 的目标 profile 解析调用插件。
-target_include_directories(sigflow PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/InnerPlugin/eda-target-tangnano9k/include")
-target_link_libraries(sigflow PRIVATE eda-target-tangnano9k)
-# P1-6：迁移期 main/ 的约束模型/校验 wx 适配层调用插件。
-target_include_directories(sigflow PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/InnerPlugin/eda-cst-gowin-cst/include")
-target_link_libraries(sigflow PRIVATE eda-cst-gowin-cst)
-# P1-4：迁移期 main/ 的仿真模型/生成器 wx 适配层调用插件。
-target_include_directories(sigflow PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/InnerPlugin/eda-sim-verilator/include")
-target_link_libraries(sigflow PRIVATE eda-sim-verilator)
-# P1-8：插件注册锚点（eda_plugin_force_link_*）需要所有官方插件库参与链接，
-# 否则静态自注册 TU 被链接器丢弃，RegisterBuiltins 为空。
-target_include_directories(sigflow PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/InnerPlugin/eda-program-openfpgaloader/include")
-target_link_libraries(sigflow PRIVATE eda-program-openfpgaloader)
-target_include_directories(sigflow PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/InnerPlugin/eda-wave-vcd/include")
-target_link_libraries(sigflow PRIVATE eda-wave-vcd)
-target_include_directories(sigflow PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/InnerPlugin/eda-lib-basic/include")
-target_link_libraries(sigflow PRIVATE eda-lib-basic)
+    main/virtual/FaultInjectionPanel.cpp
+    main/verification/VerificationCenterPanel.cpp
+    main/verification/VerificationArtifacts.cpp)
+target_link_libraries(sigflow PRIVATE sigflow_tree_sitter)
+# 注：官方插件库的 include 与链接已由上方全局 include_directories/link_libraries 统一提供，此处不再重复。
 # 教育版 Agent（SIGFLOW_BUILD_EDU_AGENT=ON 时链接 EDA Gateway）。
 # AgentServiceController is compiled even when the optional gateway is disabled.
 target_include_directories(sigflow PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/3rd/httplib")
@@ -772,11 +658,7 @@ if(TARGET eda_agent_gateway)
         "${SIGFLOW_MAIN_DIR}/agent/gui/AgentControls.cpp"
         "${SIGFLOW_MAIN_DIR}/agent/gui/AgentTokens.cpp")
 endif()
-# P1-5：目标 profile / 引脚库 JSON 随可执行文件分发。
-add_custom_command(TARGET sigflow POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_CURRENT_SOURCE_DIR}/main/fpga/target-profiles"
-        "$<TARGET_FILE_DIR:sigflow>/target-profiles")
+# P1-5：目标 profile / 引脚库 JSON 与虚拟板注册表随构建分发。
 add_custom_target(sigflow_virtual_registry
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/registry"
@@ -825,6 +707,345 @@ if(WIN32 AND TARGET eda_agent_gateway AND SIGFLOW_BUILD_TESTS AND SIGFLOW_BUILD_
     add_test(NAME edu_native_reading_smoke
         COMMAND edu_native_reading_runner "$<TARGET_FILE:edu_native_reading_smoke>")
     set_tests_properties(edu_native_reading_smoke PROPERTIES TIMEOUT 30)
+endif()
+
+# AGUI-T02 独立试片目标（sigflow_agent_gui_probe）已于 Phase 0 移除。
+
+# ---------------------------------------------------------------------------
+# AGUI：独立测试 target 的 Windows 运行时自洽
+#
+# 只构建测试 target（不构建 sigflow）时，build 根目录可能还没有 wx/MinGW 运行库；
+# 因此把本 target 真正依赖的 DLL 复制到**该产物自己的目录**，让 fresh build 只
+# build 一个测试也能启动。移植性：非 Windows 直接返回；wx 走 target/预编译两条既有
+# 分支，不引入新的查找规则。
+# ---------------------------------------------------------------------------
+function(agui_copy_runtime_dlls target)
+    if(NOT WIN32)
+        return()
+    endif()
+
+    if(SIGFLOW_WX_LOCAL)
+        foreach(_agui_dep IN ITEMS core base)
+            if(TARGET "wx::${_agui_dep}")
+                add_custom_command(TARGET ${target} POST_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "$<TARGET_FILE:wx::${_agui_dep}>"
+                        "$<TARGET_FILE_DIR:${target}>/")
+            endif()
+        endforeach()
+    else()
+        # 预编译分支：沿用 sigflow 已有的 SIGFLOW_WX_DLLS 清单（可能为空）
+        foreach(_agui_wx_dll IN LISTS SIGFLOW_WX_DLLS)
+            add_custom_command(TARGET ${target} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${_agui_wx_dll}" "$<TARGET_FILE_DIR:${target}>/")
+        endforeach()
+    endif()
+
+    if(MINGW_ROOT)
+        foreach(_agui_mingw IN ITEMS
+            libgcc_s_seh-1.dll
+            libstdc++-6.dll
+            libwinpthread-1.dll)
+            if(EXISTS "${MINGW_ROOT}/bin/${_agui_mingw}")
+                add_custom_command(TARGET ${target} POST_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "${MINGW_ROOT}/bin/${_agui_mingw}"
+                        "$<TARGET_FILE_DIR:${target}>/")
+            endif()
+        endforeach()
+    endif()
+endfunction()
+
+# ---------------------------------------------------------------------------
+# AGUI-T03：Agent 状态 ViewModel 纯逻辑测试（无 wxWidgets、无网络）
+#
+#   * 目标只编译 main/agent/gui/AgentViewModel.cpp + 纯 C++ 测试，不进入 sigflow；
+#   * 覆盖重复/乱序事件、旧 generation/revision/session/run、未知状态与能力、
+#     大数十进制版本、等级快照、demo/live 隔离、订阅释放、共享草稿等行为；
+#   * 由 SIGFLOW_BUILD_TESTS 控制（与既有测试一致，默认 ON）。
+# ---------------------------------------------------------------------------
+if(SIGFLOW_BUILD_TESTS)
+    add_executable(agent_view_model_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent/agent_view_model_smoke.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentViewModel.cpp")
+    target_include_directories(agent_view_model_smoke PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+        "${SIGFLOW_MAIN_DIR}")
+    if(WIN32)
+        target_compile_definitions(agent_view_model_smoke PRIVATE
+            WIN32 _WINDOWS NOPCH UNICODE _UNICODE)
+    endif()
+    # 独立目录 + 自洽运行库：fresh build 只 build 本 target 也能启动。
+    # PRE_LINK 重建目录：即使有人在 configure 之后删掉 agent_tests，链接也不会失败。
+    set_target_properties(agent_view_model_smoke PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests")
+    add_custom_command(TARGET agent_view_model_smoke PRE_LINK
+        COMMAND ${CMAKE_COMMAND} -E make_directory
+            "$<TARGET_FILE_DIR:agent_view_model_smoke>")
+    agui_copy_runtime_dlls(agent_view_model_smoke)
+    add_test(NAME agent_view_model_smoke COMMAND $<TARGET_FILE:agent_view_model_smoke>)
+    set_tests_properties(agent_view_model_smoke PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests"
+        TIMEOUT 120)
+
+    # N4：证据 ref 的结构化投影复用选择证据的 opaque ID 口径（单一真源）。
+    add_executable(agent_wire_projection_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent/agent_wire_projection_smoke.cpp"
+        "${SIGFLOW_MAIN_DIR}/agent/gui/AgentWireProjection.cpp"
+        "${SIGFLOW_MAIN_DIR}/agent/gui/AgentViewModel.cpp"
+        "${SIGFLOW_MAIN_DIR}/agent/gui/AgentSelectionContext.cpp"
+        "${SIGFLOW_3RD_DIR}/json/jsoncpp.cpp")
+    target_include_directories(agent_wire_projection_smoke PRIVATE
+        "${SIGFLOW_MAIN_DIR}" "${SIGFLOW_3RD_DIR}")
+    set_target_properties(agent_wire_projection_smoke PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests")
+    add_custom_command(TARGET agent_wire_projection_smoke PRE_LINK
+        COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:agent_wire_projection_smoke>")
+    agui_copy_runtime_dlls(agent_wire_projection_smoke)
+    add_test(NAME agent_wire_projection_smoke COMMAND $<TARGET_FILE:agent_wire_projection_smoke>)
+endif()
+
+# ---------------------------------------------------------------------------
+# AGUI-T04：Agent Token 门面的真实链接与单位换算检查（需要 wx；控制台程序）
+#
+#   * 独立 target 链接 AgentTokens.cpp + UiTheme.cpp，证明门面 API 真能编进产物；
+#   * 检查只做「单一来源 / 组件映射可解析 / px→point 公式 / px→DIP 与行高口径 /
+#     字体构造 / 主题订阅」这些有意义的关系，不复述常量；
+#   * 不写用户配置（不调用 UiTheme::SetMode）。
+# ---------------------------------------------------------------------------
+if(SIGFLOW_BUILD_TESTS)
+    add_executable(agent_tokens_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent/agent_tokens_smoke.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentTokens.cpp"
+        "${SIGFLOW_MAIN_DIR}/ui/UiTheme.cpp")
+    target_include_directories(agent_tokens_smoke PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+        "${SIGFLOW_MAIN_DIR}")
+    if(WIN32)
+        target_compile_definitions(agent_tokens_smoke PRIVATE
+            WIN32
+            _WINDOWS
+            NOPCH
+            WXUSINGDLL
+            __WXMSW__
+            UNICODE
+            _UNICODE
+            wxUSE_DPI_AWARE_MANIFEST=2)
+    endif()
+    if(SIGFLOW_WX_LOCAL)
+        target_link_libraries(agent_tokens_smoke PRIVATE wx::core wx::base)
+    elseif(WIN32)
+        target_include_directories(agent_tokens_smoke PRIVATE
+            "${SIGFLOW_WX_INCLUDE_DIR}"
+            "${SIGFLOW_WX_CONFIG_DIR}")
+        target_link_libraries(agent_tokens_smoke PRIVATE
+            "${SIGFLOW_WX_CORE_LIBRARY}"
+            "${SIGFLOW_WX_BASE_LIBRARY}")
+    else()
+        target_link_libraries(agent_tokens_smoke PRIVATE
+            ${wxWidgets_LIBRARIES}
+            Threads::Threads
+            ${CMAKE_DL_LIBS})
+    endif()
+    set_target_properties(agent_tokens_smoke PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests")
+    add_custom_command(TARGET agent_tokens_smoke PRE_LINK
+        COMMAND ${CMAKE_COMMAND} -E make_directory
+            "$<TARGET_FILE_DIR:agent_tokens_smoke>")
+    agui_copy_runtime_dlls(agent_tokens_smoke)
+    add_test(NAME agent_tokens_smoke COMMAND $<TARGET_FILE:agent_tokens_smoke>)
+    set_tests_properties(agent_tokens_smoke PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests"
+        TIMEOUT 120)
+endif()
+
+# ---------------------------------------------------------------------------
+# AGUI-T05/T06：可复用原生控件 + 图标资源（独立开发入口与测试）
+#
+#   * agui_components：AgentControls / AgentIcons / AgentTokens + 既有 UiTheme/
+#     UiLayoutState/UiRegionHost 的静态库，只在测试/gallery 使用，**不进入 sigflow**；
+#   * agent_controls_smoke / agent_icons_smoke：两个组件的真实构建与程序事件自查；
+#   * sigflow_agent_gui_gallery：可交互对照入口（默认 OFF），--smoke 离线自查、
+#     --snapshot <png> 由程序自身保存客户区截图。
+# ---------------------------------------------------------------------------
+option(SIGFLOW_BUILD_AGENT_GUI_GALLERY
+       "Build the standalone Agent component/icon gallery (AGUI-T05/T06)" OFF)
+
+if(SIGFLOW_BUILD_TESTS OR SIGFLOW_BUILD_AGENT_GUI_GALLERY)
+    add_library(agui_components STATIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentWorkspace.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentWorkspaceHost.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentNavigation.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentLearningPath.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentLayoutPolicy.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentRichText.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentConversation.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentSupport.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentSubmit.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentComposer.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentFormCoordinator.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentViewModel.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentControls.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentIcons.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentTokens.cpp"
+        "${SIGFLOW_MAIN_DIR}/ui/UiTheme.cpp"
+        "${SIGFLOW_MAIN_DIR}/ui/UiLayoutState.cpp"
+        "${SIGFLOW_MAIN_DIR}/ui/UiRegionHost.cpp")
+    target_include_directories(agui_components PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+        "${SIGFLOW_MAIN_DIR}")
+    if(WIN32)
+        target_compile_definitions(agui_components PUBLIC
+            WIN32
+            _WINDOWS
+            NOPCH
+            WXUSINGDLL
+            __WXMSW__
+            UNICODE
+            _UNICODE
+            wxUSE_DPI_AWARE_MANIFEST=2)
+    endif()
+    if(SIGFLOW_WX_LOCAL)
+        target_link_libraries(agui_components PUBLIC wx::core wx::base)
+    elseif(WIN32)
+        target_include_directories(agui_components PUBLIC
+            "${SIGFLOW_WX_INCLUDE_DIR}"
+            "${SIGFLOW_WX_CONFIG_DIR}")
+        target_link_libraries(agui_components PUBLIC
+            "${SIGFLOW_WX_CORE_LIBRARY}"
+            "${SIGFLOW_WX_BASE_LIBRARY}")
+    else()
+        target_link_libraries(agui_components PUBLIC
+            ${wxWidgets_LIBRARIES}
+            Threads::Threads
+            ${CMAKE_DL_LIBS})
+    endif()
+    if(WIN32)
+        # wxGraphicsContext(GDI+) 与本项目既有控件依赖的系统库
+        target_link_libraries(agui_components PUBLIC
+            gdiplus msimg32 comctl32 ole32 oleaut32 uuid rpcrt4 shlwapi)
+    endif()
+endif()
+
+if(SIGFLOW_BUILD_TESTS)
+    # AGUI-T12: the restricted rich-text parser is a pure module (no wxWidgets), so
+    # its test links only that translation unit instead of the component library.
+    add_executable(agent_rich_text_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentRichText.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent/agent_rich_text_smoke.cpp")
+    target_include_directories(agent_rich_text_smoke PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+        "${SIGFLOW_MAIN_DIR}")
+    set_target_properties(agent_rich_text_smoke PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests")
+    add_custom_command(TARGET agent_rich_text_smoke PRE_LINK
+        COMMAND ${CMAKE_COMMAND} -E make_directory
+            "$<TARGET_FILE_DIR:agent_rich_text_smoke>")
+    add_test(NAME agent_rich_text_smoke COMMAND $<TARGET_FILE:agent_rich_text_smoke>)
+    set_tests_properties(agent_rich_text_smoke PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests"
+        TIMEOUT 120)
+
+    # AGUI-T13: the submission protocol/state machine is pure C++ too (no wxWidgets),
+    # so its test links only that translation unit.
+    add_executable(agent_submit_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentSubmit.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent/agent_submit_smoke.cpp")
+    target_include_directories(agent_submit_smoke PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+        "${SIGFLOW_MAIN_DIR}")
+    set_target_properties(agent_submit_smoke PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests")
+    add_custom_command(TARGET agent_submit_smoke PRE_LINK
+        COMMAND ${CMAKE_COMMAND} -E make_directory
+            "$<TARGET_FILE_DIR:agent_submit_smoke>")
+    add_test(NAME agent_submit_smoke COMMAND $<TARGET_FILE:agent_submit_smoke>)
+    set_tests_properties(agent_submit_smoke PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests"
+        TIMEOUT 120)
+
+    # 选择证据（P0）：纯 C++ 投影，覆盖 64 KiB/UTF-8 边界、跨工程/跨 revision、
+    # 路径与非法 ID 不泄露、dirty 缓冲不得冒充磁盘 source_ref。
+    add_executable(agent_selection_context_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentSelectionContext.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent/agent_selection_context_smoke.cpp")
+    target_include_directories(agent_selection_context_smoke PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+        "${SIGFLOW_MAIN_DIR}")
+    set_target_properties(agent_selection_context_smoke PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests")
+    add_custom_command(TARGET agent_selection_context_smoke PRE_LINK
+        COMMAND ${CMAKE_COMMAND} -E make_directory
+            "$<TARGET_FILE_DIR:agent_selection_context_smoke>")
+    add_test(NAME agent_selection_context_smoke
+             COMMAND $<TARGET_FILE:agent_selection_context_smoke>)
+    set_tests_properties(agent_selection_context_smoke PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests"
+        TIMEOUT 120)
+
+    # 报告选择：终态 Job（成功/失败/超时/取消/拒绝）的过滤与展示文案。
+    # 纯 C++ + header-only nlohmann（无 wxWidgets、无 HTTP、无文件），与 sigflow 用同一份
+    # AgentReportSelection.cpp；运行中/Unknown/跨 revision/不支持能力/非法 ID 都必须被排除。
+    add_executable(agent_report_selection_smoke
+        "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentReportSelection.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent/agent_report_selection_smoke.cpp")
+    target_include_directories(agent_report_selection_smoke PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+        "${SIGFLOW_MAIN_DIR}"
+        "${SIGFLOW_3RD_DIR}")
+    set_target_properties(agent_report_selection_smoke PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests")
+    add_custom_command(TARGET agent_report_selection_smoke PRE_LINK
+        COMMAND ${CMAKE_COMMAND} -E make_directory
+            "$<TARGET_FILE_DIR:agent_report_selection_smoke>")
+    add_test(NAME agent_report_selection_smoke
+             COMMAND $<TARGET_FILE:agent_report_selection_smoke>)
+    set_tests_properties(agent_report_selection_smoke PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests"
+        TIMEOUT 120)
+
+    foreach(_agui_test IN ITEMS agent_controls_smoke agent_icons_smoke
+                                agent_workspace_host_smoke agent_workspace_smoke
+                                agent_form_coordinator_smoke agent_navigation_smoke
+                                agent_learning_path_smoke agent_layout_policy_smoke
+                                agent_layout_smoke agent_conversation_smoke
+                                agent_composer_smoke agent_support_smoke)
+        add_executable(${_agui_test}
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent/${_agui_test}.cpp")
+        target_link_libraries(${_agui_test} PRIVATE agui_components)
+        set_target_properties(${_agui_test} PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests")
+        add_custom_command(TARGET ${_agui_test} PRE_LINK
+            COMMAND ${CMAKE_COMMAND} -E make_directory
+                "$<TARGET_FILE_DIR:${_agui_test}>")
+        agui_copy_runtime_dlls(${_agui_test})
+        add_test(NAME ${_agui_test} COMMAND $<TARGET_FILE:${_agui_test}>)
+        set_tests_properties(${_agui_test} PROPERTIES
+            WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/agent_tests"
+            TIMEOUT 120)
+    endforeach()
+endif()
+
+if(SIGFLOW_BUILD_AGENT_GUI_GALLERY)
+    add_executable(sigflow_agent_gui_gallery
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent/AgentComponentGalleryMain.cpp")
+    target_link_libraries(sigflow_agent_gui_gallery PRIVATE agui_components)
+    set_target_properties(sigflow_agent_gui_gallery PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+    add_custom_command(TARGET sigflow_agent_gui_gallery PRE_LINK
+        COMMAND ${CMAKE_COMMAND} -E make_directory
+            "$<TARGET_FILE_DIR:sigflow_agent_gui_gallery>")
+    agui_copy_runtime_dlls(sigflow_agent_gui_gallery)
+    message(STATUS "[agui-t05/t06] 组件与图标 gallery 已加入: sigflow_agent_gui_gallery")
+
+    if(SIGFLOW_BUILD_TESTS)
+        add_test(NAME sigflow_agent_gui_gallery_smoke
+                 COMMAND $<TARGET_FILE:sigflow_agent_gui_gallery> --smoke)
+        set_tests_properties(sigflow_agent_gui_gallery_smoke PROPERTIES
+            WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+            TIMEOUT 120)
+    endif()
 endif()
 
 # ---------------------------------------------------------------------------
@@ -913,91 +1134,563 @@ endif()
 set(SIGFLOW_EDITION "dev" CACHE STRING "产品版本：edu | pro | dev（同一代码库、双构建目标）")
 set_property(CACHE SIGFLOW_EDITION PROPERTY STRINGS edu pro dev)
 target_compile_definitions(sigflow PRIVATE SIGFLOW_EDITION="${SIGFLOW_EDITION}")
+message(STATUS "[edition] ${SIGFLOW_EDITION}")
 
-# DeepSeek 插件默认"能装就装"：
-#   Windows —— wxWebRequest 用自带 WinHTTP，直接默认 ON；
-#   Linux   —— 需要 libcurl（wxWebRequest 的 curl 后端）且 wx 确实启用了它。
-# 下面同时把"到底缺哪一项"记下来，未装配时打印出来，便于排查。
-set(_sigflow_wx_setup "")
-set(_sigflow_wx_webrequest "unknown")
 
-if(WIN32)
-    set(_sigflow_deepseek_default ON)
-else()
-    find_package(CURL QUIET)
 
-    # 定位 wx/setup.h：系统 wx（include 目录 + wx-config）+ 本地源码构建（构建目录）
-    set(_sigflow_wx_dirs "")
-    if(DEFINED wxWidgets_INCLUDE_DIRS)
-        list(APPEND _sigflow_wx_dirs ${wxWidgets_INCLUDE_DIRS})
-    endif()
-    find_program(_sigflow_wx_config NAMES wx-config)
-    if(_sigflow_wx_config)
-        execute_process(COMMAND ${_sigflow_wx_config} --cxxflags
-                        OUTPUT_VARIABLE _sigflow_wxflags ERROR_QUIET)
-        string(REGEX MATCHALL "-I[^ \t\r\n]+" _sigflow_wxincs "${_sigflow_wxflags}")
-        foreach(_inc ${_sigflow_wxincs})
-            string(SUBSTRING "${_inc}" 2 -1 _p)
-            list(APPEND _sigflow_wx_dirs "${_p}")
-        endforeach()
-    endif()
-    file(GLOB _sigflow_wxgen "${CMAKE_BINARY_DIR}/wxWidgets/lib/wx/include/*/wx/setup.h")
-    list(APPEND _sigflow_wx_dirs ${_sigflow_wxgen})
+# ---------------------------------------------------------------- rtlviewer
+# Standalone RTL schematic viewer: load a .v, synthesize with the bundled yosys,
+# draw the netlist as a schematic.  See Lab_Bear2/RTL_Viewer_Bear2/src/main.cpp and
+# docs/quartus-rtl-viewer/README.md.
+add_subdirectory(
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/rtl-engine"
+    "${CMAKE_CURRENT_BINARY_DIR}/rtl-engine-embedded")
 
-    foreach(_dir ${_sigflow_wx_dirs})
-        set(_candidate "${_dir}")
-        if(NOT _candidate MATCHES "setup\\.h$")
-            set(_candidate "${_dir}/wx/setup.h")
-        endif()
-        if(EXISTS "${_candidate}")
-            set(_sigflow_wx_setup "${_candidate}")
-            break()
-        endif()
-    endforeach()
+# The identity codec and the SHA-256 helper are the lowest layer: the session
+# engine and the U2 modules both need them, so they live in their own library and
+# neither of the two above has to depend on the other.
+add_library(graph-edit-identity STATIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/identity.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/rtl-sync/src/source_map.cpp")
+target_include_directories(graph-edit-identity PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/rtl-sync/src"
+    "${SIGFLOW_3RD_DIR}")
+target_compile_features(graph-edit-identity PUBLIC cxx_std_20)
 
-    if(_sigflow_wx_setup)
-        file(STRINGS "${_sigflow_wx_setup}" _wr_line REGEX "^#define[ \t]+wxUSE_WEBREQUEST[ \t]+")
-        if(_wr_line MATCHES "wxUSE_WEBREQUEST[ \t]+1")
-            set(_sigflow_wx_webrequest "1")
-        else()
-            set(_sigflow_wx_webrequest "0")
-        endif()
-    endif()
+add_library(graph-edit-core STATIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/engine.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/project.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/frontend.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/graph.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/graph_verify.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/layout.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/draft.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/support.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/session_store.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/transaction.cpp")
+target_include_directories(graph-edit-core PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/rtl-sync/src"
+    "${SIGFLOW_3RD_DIR}")
+target_compile_features(graph-edit-core PUBLIC cxx_std_20)
+target_link_libraries(graph-edit-core PUBLIC graph-edit-identity graph-edit-u2)
+target_link_libraries(graph-edit-core PRIVATE sigflow_rtl_engine)
 
-    if(CURL_FOUND AND _sigflow_wx_webrequest STREQUAL "1")
-        set(_sigflow_deepseek_default ON)
+add_executable(rtlviewer WIN32
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/src/view_kit.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/src/main.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/src/RtlWorkbenchPanel.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/src/sg_editor.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/src/sg_editor_frame.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/src/sg_library_panel.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/src/sg_port_inspector.cpp")
+target_link_libraries(rtlviewer PRIVATE graph-edit-core graph-edit-u2 eda_rtl_project eda_rtl_sim)
+target_compile_definitions(rtlviewer PRIVATE RTLVIEWER_ENABLE_WORKBENCH=1)
+
+# Performance U9.2: optional wxGL path for RTL Viewer. Off by default and selected there only
+# when SGRAPH_PERF_BACKEND=1, because its wxGraphicsContext path remains the verified default.
+# Verilog Atlas is a separate target and uses SgGlCanvas as its primary graph path with a CPU
+# software fallback; see src/sg_gl_canvas.h for shared backend limits.
+option(SIGFLOW_RTL_VIEWER_WXGL
+       "Build the wxGL graph rendering prototype (performance U9.2)" OFF)
+if(SIGFLOW_RTL_VIEWER_WXGL)
+    target_sources(rtlviewer PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/src/sg_gl_canvas.cpp")
+    # The frame code has to know whether the prototype exists before it can offer it at run time;
+    # without this macro the viewer would carry a dead "SGRAPH_PERF_BACKEND=gl" branch that only
+    # fails at link time.
+    target_compile_definitions(rtlviewer PRIVATE SIGFLOW_RTL_VIEWER_WXGL=1)
+    # wxGLCanvas lives in wx's own GL library, not in wxcore: without this the prototype
+    # compiles and then fails to link on wxGLCanvas::SwapBuffers and friends.
+    if(TARGET wx::gl)
+        target_link_libraries(rtlviewer PRIVATE wx::gl)
+    elseif(TARGET wxgl)
+        target_link_libraries(rtlviewer PRIVATE wxgl)
     else()
-        set(_sigflow_deepseek_default OFF)
+        message(WARNING
+            "[u9.2] SIGFLOW_RTL_VIEWER_WXGL=ON but no wx GL library target is available "
+            "(wx::gl / wxgl). The prototype will not link; either configure wxWidgets "
+            "with wxUSE_GLCANVAS=ON, or leave this option OFF.")
     endif()
+    if(WIN32)
+        target_link_libraries(rtlviewer PRIVATE opengl32)
+    endif()
+    message(STATUS "[u9.2] wxGL rendering prototype compiled in "
+                   "(select it at run time with SGRAPH_PERF_BACKEND=1)")
 endif()
 
-option(SIGFLOW_BUILD_DEEPSEEK_PLUGIN
-       "构建 DeepSeek AI 助手插件（跨平台 MODULE；需要 wx 启用 wxUSE_WEBREQUEST）"
-       ${_sigflow_deepseek_default})
-if(SIGFLOW_BUILD_DEEPSEEK_PLUGIN)
-    add_subdirectory(Plugin_DeepSeek)
-    message(STATUS "[edition] ${SIGFLOW_EDITION} + DeepSeek 插件已装配")
-else()
-    if(WIN32)
-        set(_deepseek_reason "已手动关闭（-DSIGFLOW_BUILD_DEEPSEEK_PLUGIN=OFF）")
-    elseif(NOT CURL_FOUND)
-        set(_deepseek_reason
-            "未找到 libcurl 开发文件（curl-config / CURLConfig.cmake）；"
-            "Ubuntu: sudo apt install libcurl4-openssl-dev，Arch: sudo pacman -S curl")
-    elseif(_sigflow_wx_webrequest STREQUAL "0")
-        set(_deepseek_reason
-            "当前 wx 未启用 wxWebRequest（${_sigflow_wx_setup}）；需带 libcurl 重新构建 wx")
-    elseif(_sigflow_wx_webrequest STREQUAL "unknown")
-        set(_deepseek_reason
-            "无法定位 wx/setup.h，无法判定 wxWebRequest（可 -DSIGFLOW_BUILD_DEEPSEEK_PLUGIN=ON 试编）")
-    elseif(_sigflow_wx_webrequest STREQUAL "1")
-        set(_deepseek_reason
-            "缓存中记录为 OFF（当前环境其实已具备条件）：用 "
-            "-U SIGFLOW_BUILD_DEEPSEEK_PLUGIN 清除后重新配置，或 -DSIGFLOW_BUILD_DEEPSEEK_PLUGIN=ON")
-    else()
-        set(_deepseek_reason
-            "未知（curl=${CURL_FOUND}, wxUSE_WEBREQUEST=${_sigflow_wx_webrequest}, "
-            "setup=${_sigflow_wx_setup}）")
+# Verilog Project Atlas is a separate read-only project understanding workbench.  It
+# consumes the same versioned JSON context as the loopback Agent API and reuses the
+# wxGL batching/text-atlas renderer as a backend, with a wx software fallback.
+option(SIGFLOW_VERILOG_ATLAS "Build the Verilog Project Atlas desktop application" ON)
+if(SIGFLOW_VERILOG_ATLAS AND WIN32 AND TARGET wx::core AND TARGET wx::base)
+    add_library(atlas-scene STATIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9p_scene.cpp")
+    target_include_directories(atlas-scene PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/include"
+        "${SIGFLOW_3RD_DIR}")
+    target_compile_features(atlas-scene PUBLIC cxx_std_20)
+
+    add_executable(verilog-atlas WIN32
+        "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/Verilog_Project_Atlas/native/atlas_app.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/src/sg_gl_canvas.cpp")
+    target_include_directories(verilog-atlas PRIVATE
+        "${SIGFLOW_3RD_DIR}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/include"
+        "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/src")
+    target_compile_features(verilog-atlas PRIVATE cxx_std_20)
+    option(SIGFLOW_ATLAS_DEBUG_SYMBOLS "Keep symbols in the Atlas executable for runtime diagnostics" ON)
+    if(MINGW AND SIGFLOW_ATLAS_DEBUG_SYMBOLS)
+        target_compile_options(verilog-atlas PRIVATE -g)
+        target_link_options(verilog-atlas PRIVATE -g)
     endif()
-    message(STATUS "[edition] ${SIGFLOW_EDITION}（DeepSeek 插件未装配：${_deepseek_reason}）")
+    target_compile_definitions(verilog-atlas PRIVATE
+        ATLAS_ROOT_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/Verilog_Project_Atlas\"
+        NOMINMAX)
+    target_link_libraries(verilog-atlas PRIVATE atlas-scene wx::core wx::base)
+    if(TARGET wx::gl)
+        target_link_libraries(verilog-atlas PRIVATE wx::gl)
+    elseif(TARGET wxgl)
+        target_link_libraries(verilog-atlas PRIVATE wxgl)
+    else()
+        message(FATAL_ERROR "Verilog Atlas needs wxWidgets built with wxUSE_GLCANVAS=ON")
+    endif()
+    if(WIN32)
+        target_link_libraries(verilog-atlas PRIVATE opengl32)
+        foreach(_atlas_wx_runtime core base gl)
+            if(TARGET "wx::${_atlas_wx_runtime}")
+                add_custom_command(TARGET verilog-atlas POST_BUILD
+                    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                        "$<TARGET_FILE:wx::${_atlas_wx_runtime}>"
+                        "$<TARGET_FILE_DIR:verilog-atlas>/")
+            endif()
+        endforeach()
+    endif()
+elseif(SIGFLOW_VERILOG_ATLAS AND NOT WIN32)
+    message(STATUS "Verilog Atlas is currently Windows-only because it reuses the WGL-backed SigFlow wxGL canvas")
+endif()
+
+add_executable(rtlviewer-atomic-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/src/atomic_replace_test.cpp")
+
+# ------------------------------------------------- graph-edit migration acceptance
+# graph-edit-cli is the scripted JSON driver used by the Python/C++ differential
+# corpus (tools/graph-edit-cpp/tests/differential). It is NOT part of the product
+# runtime: the viewer links graph-edit-core in-process and never spawns Python.
+add_executable(graph-edit-cli
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/cli.cpp")
+target_link_libraries(graph-edit-cli PRIVATE graph-edit-core)
+
+# perf/session_bench measures the engine calls the viewer makes (Open, State,
+# Apply, Undo, Redo) without the CLI envelope, which would dominate the timing.
+add_executable(session-bench
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/perf/session_bench.cpp")
+target_link_libraries(session-bench PRIVATE graph-edit-core)
+
+add_executable(graph-edit-codec-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/codec_test.cpp")
+target_link_libraries(graph-edit-codec-test PRIVATE graph-edit-core)
+
+add_executable(graph-edit-transaction-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/transaction_test.cpp")
+target_link_libraries(graph-edit-transaction-test PRIVATE graph-edit-core)
+
+add_executable(graph-edit-snapshot-probe
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/snapshot_probe.cpp")
+target_link_libraries(graph-edit-snapshot-probe PRIVATE graph-edit-core)
+
+add_executable(graph-edit-frontend-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/frontend_test.cpp")
+target_link_libraries(graph-edit-frontend-test PRIVATE graph-edit-core)
+add_test(NAME graph-edit-u1-frontend COMMAND graph-edit-frontend-test)
+
+# ------------------------------------------------------- U2 layered IR / identity
+# U2.1-U2.7 live in one static library so the viewer, the CLI and every
+# acceptance driver share a single implementation of the six layer contracts,
+# the type/value rules, the behavioural model, object identity, revisions, the
+# cross-layer invariants and the component library contract.
+#
+# graph-edit-u2 depends on graph-edit-core only for the existing identity codec
+# and the SHA-256 helper; it deliberately adds no Yosys, wx or network surface.
+add_library(graph-edit-u2 STATIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_layers.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_types.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_behavior.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_identity.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_store.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_invariants.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_component.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_session.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_library.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_behavior_scope.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_analysis_storage.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_source.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_analysis.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_candidate.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_textpatch.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_verify.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_post.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_emit.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_fragment.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_paste.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_import.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_provenance.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_resolve.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_expr.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_incremental.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_template.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/analysis_cli.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_fsm.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_delta.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_intended.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_pipeline.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_reference.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_replay.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_equiv.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_verify_facade.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_lower.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_events.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_evidence.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_bits.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_query.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_select.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_provcheck.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_hierarchy.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_capability.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_behaviour_guard.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_contract.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_paste_apply.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_extract.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_library_ops.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_registry.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_reference_object.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_cross_project.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u6_buffers.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u6_build_queue.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u6_merge.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u6_rebase.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u7_patchplan.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u7_localpatch.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u7_region.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u7_structure.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u7_multiconfig.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u7_groups.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u7_reparse.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u7_emit.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u8_status.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u8_reference.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u8_preserve.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u8_sequential.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u8_fourstate.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u8_manifest.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u8_negative.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u8_component_proof.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9_transaction.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9_wal.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9_recovery.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9_faults.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9_deps.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9_cache.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9_perf.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9_library.cpp"
+    # Performance U9.1-U9.3 (a different numbering space from the U9 write-path items
+    # above): staged trace, background scheduler and publish gate, scene index, and the
+    # incremental synthesis/provenance policy.  See
+    # docs/architecture/rtl-editing-ir/upgrade/U9_1_U9_3_PERFORMANCE_PLAN.md.
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9p_trace.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9p_scheduler.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9p_scene.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9p_incremental.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9p_worker.cpp"
+    # Block addressed graphs (U2 item B): a graph cut into content addressed
+    # blocks so a publish only encodes the blocks that moved.
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_graph_blocks.cpp"
+    # Port Inspector (U6): the read-only fact sheet the port panel and every
+    # pre-edit validation are built on.
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_port_facts.cpp"
+    # Port Inspector (U6 P2): the edit-grade declaration span, which the scanner
+    # alone cannot give (untrimmed, comments inside, body-style names misread).
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_port_decl.cpp"
+    # Port Inspector (U6 P3): the rename plan over those spans, applied through
+    # the audited span patcher so a failed edit leaves every file untouched.
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_port_edit.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u2_port_panel.cpp")
+target_include_directories(graph-edit-u2 PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/include")
+target_compile_features(graph-edit-u2 PUBLIC cxx_std_20)
+target_link_libraries(graph-edit-u2 PUBLIC graph-edit-identity graph-edit-core)
+
+# One acceptance driver per U2 item. Each prints PASS/FAIL per check plus a
+# single SUMMARY line and returns non-zero when anything failed.
+set(SIGFLOW_U2_TESTS
+    # Layout hot path: column rank, edge derivation, previous-layout reuse.
+    layout_test
+    graph_verify_test
+    u2_layers_test
+    u2_types_test
+    u2_behavior_test
+    u2_identity_test
+    u2_store_test
+    graph_blocks_test
+    digest_identity_test
+    prune_test
+    undo_redo_test
+    split_definition_test
+    structural_ops_test
+    port_facts_test
+    port_decl_test
+    port_edit_test
+    port_rename_candidate_test
+    port_commit_test
+    port_panel_test
+    u2_invariants_test
+    u2_component_test
+    u2_library_test
+    u2_analysis_test
+    u2_source_test
+    u2_candidate_test
+    u2_textpatch_test
+    u2_verify_test
+    u2_post_test
+    u2_emit_test
+    u2_fragment_test
+    u2_paste_test
+    u2_import_test
+    u2_provenance_test
+    u2_resolve_test
+    u2_expr_test
+    u2_incremental_test
+    u2_template_test
+    u2_analysis_cli_test
+    u2_fsm_test
+    u2_delta_test
+    u2_intended_test
+    u2_pipeline_test
+    u2_reference_test
+    u2_replay_test
+    u2_equiv_test
+    u2_verify_facade_test
+    u2_lower_test
+    u2_events_test
+    u2_evidence_test
+    u2_bits_test
+    u2_query_test
+    u2_select_test
+    u2_provcheck_test
+    u2_control_test
+    u2_combopt_test
+    u2_hierarchy_test
+    u2_proclower_test
+    u2_capability_test
+    u2_behaviour_guard_test
+    u2_contract_test
+    u2_draft_experience_test
+    u2_paste_apply_test
+    u2_paste_op_test
+    u2_structure_family_test
+    u2_logic_family_test
+    u2_sequential_family_test
+    u2_extract_test
+    u2_library_ops_test
+    u2_registry_test
+    u2_reference_object_test
+    u2_bind_port_test
+    u2_cross_project_test
+    u6_buffers_test
+    u6_build_queue_test
+    u6_merge_test
+    u6_rebase_test
+    u6_sync_scenarios_test
+    u7_patchplan_test
+    u7_localpatch_test
+    u7_region_test
+    u7_structure_test
+    u7_multiconfig_test
+    u7_groups_test
+    u7_reparse_test
+    u7_emit_test
+    u8_status_test
+    u8_reference_test
+    u8_preserve_test
+    u8_sequential_test
+    u8_fourstate_test
+    u8_manifest_test
+    u8_negative_test
+    u8_component_proof_test
+    u9_transaction_test
+    u9_wal_test
+    u9_recovery_test
+    u9_fault_matrix_test
+    u9_deps_test
+    u9_cache_test
+    u9_perf_test
+    u9_library_test
+    # Performance U9.1-U9.3 acceptance drivers.
+    u9p_trace_test
+    u9p_scheduler_test
+    u9p_scene_test
+    u9p_incremental_test
+    u9p_worker_test)
+set(SIGFLOW_U2_TEST_TARGETS "")
+
+foreach(_u2_test IN LISTS SIGFLOW_U2_TESTS)
+    set(_u2_target "graph-edit-${_u2_test}")
+    add_executable(${_u2_target}
+        "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/${_u2_test}.cpp")
+    target_include_directories(${_u2_target} PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests")
+    target_link_libraries(${_u2_target} PRIVATE graph-edit-u2)
+    if(_u2_test STREQUAL "u2_library_test" OR _u2_test STREQUAL "u2_import_test")
+        target_compile_definitions(${_u2_target} PRIVATE
+            U2_BASIC_LIBRARY_PATH="${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/library/sigflow.basic.json")
+    endif()
+    if(SIGFLOW_BUILD_TESTS)
+        add_test(NAME ${_u2_target} COMMAND ${_u2_target})
+    endif()
+    list(APPEND SIGFLOW_U2_TEST_TARGETS ${_u2_target})
+endforeach()
+
+# End-to-end session path: FreezeProject -> frontend -> layered bundle ->
+# immutable revision -> reopen -> edit -> reference invalidation. It needs the
+# real frontend, so it is registered next to the other U2 drivers rather than in
+# the standalone U2 corpus.
+add_executable(graph-edit-u2_session_e2e_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/u2_session_e2e_test.cpp")
+target_include_directories(graph-edit-u2_session_e2e_test PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests")
+target_link_libraries(graph-edit-u2_session_e2e_test PRIVATE graph-edit-u2 graph-edit-core)
+list(APPEND SIGFLOW_U2_TEST_TARGETS graph-edit-u2_session_e2e_test)
+if(SIGFLOW_BUILD_TESTS)
+    add_test(NAME graph-edit-u2_session_e2e_test COMMAND graph-edit-u2_session_e2e_test)
+endif()
+
+# Independent oracle: the embedded Yosys frontend and optimiser constant-fold the
+# same expressions, so the U2 type/value rules are checked against Verilog rather
+# than against a second hand-written evaluator.
+add_executable(graph-edit-u2_yosys_reference_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/u2_yosys_reference_test.cpp")
+target_include_directories(graph-edit-u2_yosys_reference_test PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests")
+target_link_libraries(graph-edit-u2_yosys_reference_test PRIVATE graph-edit-u2 graph-edit-core)
+
+# U2.7 end to end: a project that ships component-library.json is locked to that
+# library, the lock is mirrored content addressed, persisted instances are
+# validated against it, and a drift or missing library is refused.
+add_executable(graph-edit-u2_component_library_e2e_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/u2_component_library_e2e_test.cpp")
+target_include_directories(graph-edit-u2_component_library_e2e_test PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests")
+target_compile_definitions(graph-edit-u2_component_library_e2e_test PRIVATE
+    U2_BASIC_LIBRARY_PATH="${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/library/sigflow.basic.json")
+target_link_libraries(graph-edit-u2_component_library_e2e_test PRIVATE graph-edit-u2 graph-edit-core)
+
+# U2.3 on real multi-module RTL: scoped identity, no-guess facts, semantic layer
+# and versioning, with an independent Yosys structural cross-check.
+add_executable(graph-edit-u2_behavior_scope_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/u2_behavior_scope_test.cpp")
+target_include_directories(graph-edit-u2_behavior_scope_test PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests")
+target_link_libraries(graph-edit-u2_behavior_scope_test PRIVATE graph-edit-u2 graph-edit-core)
+
+# Cross-process single writer: a real child process owns the work directory.
+add_executable(graph-edit-u2_writer_lease_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/u2_writer_lease_test.cpp")
+target_include_directories(graph-edit-u2_writer_lease_test PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests")
+target_link_libraries(graph-edit-u2_writer_lease_test PRIVATE graph-edit-u2 graph-edit-core)
+target_link_libraries(graph-edit-u2_control_test PRIVATE graph-edit-u2 graph-edit-core)
+target_link_libraries(graph-edit-u2_combopt_test PRIVATE graph-edit-u2 graph-edit-core)
+target_link_libraries(graph-edit-u2_hierarchy_test PRIVATE graph-edit-u2 graph-edit-core)
+target_link_libraries(graph-edit-u2_proclower_test PRIVATE graph-edit-u2 graph-edit-core)
+target_link_libraries(graph-edit-u2_draft_experience_test PRIVATE graph-edit-u2 graph-edit-core)
+
+# U5.2: the gesture state machine is header-only so it can be tested without wx.
+add_executable(graph-edit-u5_gesture_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/u5_gesture_test.cpp")
+target_include_directories(graph-edit-u5_gesture_test PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/src")
+
+list(APPEND SIGFLOW_U2_TEST_TARGETS graph-edit-u2_writer_lease_test)
+if(SIGFLOW_BUILD_TESTS)
+    add_test(NAME graph-edit-u2_writer_lease_test COMMAND graph-edit-u2_writer_lease_test)
+endif()
+list(APPEND SIGFLOW_U2_TEST_TARGETS graph-edit-u2_behavior_scope_test)
+if(SIGFLOW_BUILD_TESTS)
+    add_test(NAME graph-edit-u2_behavior_scope_test COMMAND graph-edit-u2_behavior_scope_test)
+endif()
+list(APPEND SIGFLOW_U2_TEST_TARGETS graph-edit-u2_component_library_e2e_test)
+if(SIGFLOW_BUILD_TESTS)
+    add_test(NAME graph-edit-u2_component_library_e2e_test COMMAND graph-edit-u2_component_library_e2e_test)
+endif()
+list(APPEND SIGFLOW_U2_TEST_TARGETS graph-edit-u2_yosys_reference_test)
+if(SIGFLOW_BUILD_TESTS)
+    add_test(NAME graph-edit-u2_yosys_reference_test COMMAND graph-edit-u2_yosys_reference_test)
+endif()
+
+# The acceptance drivers load sigflow_rtl_engine at run time; without this copy
+# they would exercise a stale DLL from a previous build.
+if(WIN32)
+    foreach(_graph_edit_tool graph-edit-cli graph-edit-snapshot-probe graph-edit-transaction-test graph-edit-codec-test graph-edit-frontend-test ${SIGFLOW_U2_TEST_TARGETS})
+        add_custom_command(TARGET ${_graph_edit_tool} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "$<TARGET_FILE:sigflow_rtl_engine>" "$<TARGET_FILE_DIR:${_graph_edit_tool}>/")
+    endforeach()
+endif()
+
+target_include_directories(rtlviewer PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/src"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/rtl-engine"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/rtl-sync/src"
+    "${SIGFLOW_3RD_DIR}")
+
+if(WIN32)
+    target_compile_definitions(rtlviewer PRIVATE
+        WIN32 _WINDOWS NOPCH WXUSINGDLL __WXMSW__ UNICODE _UNICODE
+        wxUSE_DPI_AWARE_MANIFEST=2)
+endif()
+
+if(SIGFLOW_WX_LOCAL)
+    target_link_libraries(rtlviewer PRIVATE wx::core wx::base)
+elseif(WIN32)
+    target_include_directories(rtlviewer PRIVATE
+        "${SIGFLOW_WX_INCLUDE_DIR}" "${SIGFLOW_WX_CONFIG_DIR}")
+    target_link_libraries(rtlviewer PRIVATE
+        "${SIGFLOW_WX_CORE_LIBRARY}" "${SIGFLOW_WX_BASE_LIBRARY}")
+else()
+    target_link_libraries(rtlviewer PRIVATE ${wxWidgets_LIBRARIES})
+endif()
+
+if(WIN32 AND SIGFLOW_WX_LOCAL)
+    add_custom_command(TARGET rtlviewer POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$<TARGET_FILE:wx::core>" "$<TARGET_FILE_DIR:rtlviewer>/"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$<TARGET_FILE:wx::base>" "$<TARGET_FILE_DIR:rtlviewer>/")
+endif()
+
+if(WIN32)
+    add_custom_command(TARGET rtlviewer POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$<TARGET_FILE:sigflow_rtl_engine>" "$<TARGET_FILE_DIR:rtlviewer>/")
+    add_custom_command(TARGET sigflow POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "$<TARGET_FILE:sigflow_rtl_engine>" "$<TARGET_FILE_DIR:sigflow>/")
+endif()
+target_include_directories(sigflow PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/rtl-engine"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/src/eda-platform")
+target_link_libraries(sigflow PRIVATE sigflow_rtl_engine)
+
+# U2.3 on real RTL: the frozen frontend parses the fixture and the AST importer
+# derives the process/storage model, which is then checked by the U2.3 rules.
+add_executable(graph-edit-u2_behavior_ast_test
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/u2_behavior_ast_test.cpp")
+target_include_directories(graph-edit-u2_behavior_ast_test PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests")
+target_link_libraries(graph-edit-u2_behavior_ast_test PRIVATE graph-edit-u2 graph-edit-core)
+list(APPEND SIGFLOW_U2_TEST_TARGETS graph-edit-u2_behavior_ast_test)
+if(SIGFLOW_BUILD_TESTS)
+    add_test(NAME graph-edit-u2_behavior_ast_test COMMAND graph-edit-u2_behavior_ast_test)
 endif()

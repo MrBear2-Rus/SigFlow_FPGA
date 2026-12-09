@@ -142,12 +142,6 @@ private:
     void OnRefreshPorts(wxCommandEvent&);
     void OnSelfTest(wxCommandEvent&);
     void OnPlanProbes(wxCommandEvent&);
-    void OnOpenCaptureWizard(wxCommandEvent&);
-    void OnShowRecoveryPlan(wxCommandEvent&);
-    void OnShowTemplateHelp(wxCommandEvent&);
-    void OnOpenMonitorSummary(wxCommandEvent&);
-    void OnOpenImpactReport(wxCommandEvent&);
-    void OnOpenEvidenceReport(wxCommandEvent&);
     void OnStartCapture(wxCommandEvent&);
     void OnBuildDebugBitstream(wxCommandEvent&);
     void OnBuildProgramCapture(wxCommandEvent&);
@@ -224,12 +218,6 @@ private:
     wxButton* startCaptureButton_ = nullptr;
     wxButton* buildDebugButton_ = nullptr;
     wxButton* buildProgramCaptureButton_ = nullptr;
-    wxButton* captureWizardButton_ = nullptr;
-    wxButton* recoveryPlanButton_ = nullptr;
-    wxButton* templateHelpButton_ = nullptr;
-    wxButton* monitorSummaryButton_ = nullptr;
-    wxButton* impactReportButton_ = nullptr;
-    wxButton* evidenceReportButton_ = nullptr;
     wxButton* pauseCaptureButton_ = nullptr;
     wxButton* cancelCaptureButton_ = nullptr;
     wxButton* captureWindowsButton_ = nullptr;

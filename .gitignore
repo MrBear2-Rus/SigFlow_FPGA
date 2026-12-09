@@ -35,3 +35,13 @@ __pycache__/
 # Claude Code 本地AI会话缓存，禁止提交
 .claude/
 /.work/
+/.workbuddy/
+/.superpowers/
+/.artifacts/
+/tmp/
+/pip-*/
+/tests/verification/project/
+*.obj
+/*.log
+/main/*.log
+

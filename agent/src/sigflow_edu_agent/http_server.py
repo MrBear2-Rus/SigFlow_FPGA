@@ -34,7 +34,6 @@ from typing import Any, Mapping, Optional
 from urllib.parse import parse_qs, urlsplit
 
 from .dispatch import RunDispatcher, RunRequest
-from .core_bridge import TeachingCoreRuntime
 from .errors import (
     AgentError,
     failure_envelope,
@@ -108,7 +107,6 @@ class ServerConfig:
     # TEST-ONLY（见 `--selftest-fail`）：让 /health 故意报坏，用来验证宿主
     # "ready 之后必须再通过一次 health 才允许就绪"的门控。生产环境恒为 None。
     health_fault: Optional[str] = None
-    teaching_core: Optional[TeachingCoreRuntime] = None
     # Production bootstrap checks current Gateway context before teaching.
     require_gateway_context: bool = False
     # Explicit opt-in extension; configured only by trusted bootstrap.
@@ -128,7 +126,6 @@ class EduAgentState:
             "http://127.0.0.1", "", secrets=config.secrets
         )
         self.dispatcher = RunDispatcher(gateway=gateway, model=model)
-        self.teaching_core = config.teaching_core
         self._counter_lock = threading.Lock()
         self._request_counter = 0
 
@@ -145,16 +142,12 @@ class EduAgentState:
         return "req-%d" % value, "trace-%d" % value
 
     def close(self) -> None:
-        """Release the optional production teaching core during shutdown."""
+        """Release runtime stores during shutdown."""
         try:
             self.sessions.close()
         finally:
-            try:
-                if self.teaching_core is not None:
-                    self.teaching_core.close()
-            finally:
-                if self.config.teaching is not None:
-                    self.config.teaching.close()
+            if self.config.teaching is not None:
+                self.config.teaching.close()
 
 
 class EduAgentServer(ThreadingHTTPServer):
@@ -670,23 +663,7 @@ class EduAgentRequestHandler(BaseHTTPRequestHandler):
             {"id": "eda.patch", "status": "unavailable", "enabled": False,
              "requires": ["reviewed_patch", "native_confirmation", "rollback"]},
         ]
-        core = self.state.teaching_core
-        if core and core.available:
-            course = next(item for item in coverage if item["id"] == "edu.course.rag")
-            readiness = core.course_readiness
-            course.update(
-                status=readiness.get("retrieval", "unavailable"),
-                enabled=readiness.get("database") in ("ready", "fixture"),
-                reason=readiness.get("reason", "course_unavailable"),
-                scope="teaching_core",
-            )
-            prediction = next(item for item in coverage if item["id"] == "edu.prediction")
-            prediction_state = next((item for item in core.capability_coverage
-                                     if item.get("id") == "edu.prediction"), None)
-            if isinstance(prediction_state, Mapping):
-                prediction.update({key: prediction_state[key]
-                                   for key in ("status", "enabled", "reason")
-                                   if key in prediction_state}, scope="teaching_core")
+        has_teaching = self.state.config.teaching is not None
         self._respond_data(
             HTTPStatus.OK,
             {
@@ -702,12 +679,12 @@ class EduAgentRequestHandler(BaseHTTPRequestHandler):
                     "reason": "edu.api.v1 不提供课程库，course_refs 恒为空数组。",
                 },
                 "teaching_core": {
-                    "available": bool(core and core.available),
-                    "version": core.package_version if core and core.available else None,
-                    "reason": core.reason if core else "optional_core_not_configured",
-                    "model": core.model_readiness if core and core.available else None,
-                    "course": core.course_readiness if core and core.available else None,
-                    "capability_coverage": list(core.capability_coverage) if core and core.available else [],
+                    "available": has_teaching,
+                    "version": None,
+                    "reason": "ready" if has_teaching else "optional_core_not_configured",
+                    "model": None,
+                    "course": None,
+                    "capability_coverage": [],
                 },
                 "capability_coverage": coverage,
                 "execution": {

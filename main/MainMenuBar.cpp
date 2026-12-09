@@ -179,21 +179,18 @@ MainMenuBar::MainMenuBar(MainFrame* owner)
     m_helpMenu(nullptr),
     m_helpBackendsMenu(nullptr)
 {
-    /* 1. 创建并追加六大菜单 */
-    wxMenu* fileMenu = CreateFileMenu();   // 先拿到指针
+    /* 1. 创建并追加真实顶层菜单（File / Simulate / FPGA / Window / Help） */
+    wxMenu* fileMenu = CreateFileMenu();
     Append(fileMenu, wxT("&File"));
-    Append(CreateEditMenu(), wxT("&Edit"));
-    Append(CreateProjectMenu(), wxT("&Project"));
     Append(CreateSimulateMenu(), wxT("&Simulate"));
     Append(CreateFpgaMenu(), wxT("&FPGA"));
-    RebuildWindowMenu();  
     Append(CreateHelpMenu(), wxT("&Help"));
 
     /* 2. 最近文件列表挂在 File 菜单上 */
-    m_fileHistory.UseMenu(fileMenu);          // 直接用指针，不再 FindItem
+    m_fileHistory.UseMenu(fileMenu);
     m_fileHistory.Load(*wxConfig::Get());
 
-    /* 3. 首次重建 Window 菜单 */
+    /* 3. 构建并插入 Window 菜单（位于 Help 之前） */
     RebuildWindowMenu();
 }
 
@@ -252,13 +249,6 @@ wxMenu* MainMenuBar::CreateFileMenu()
 
     menu->Append(idSaveAsNode, "Save as .node", "Save nodes to .node file");
     menu->Append(idSaveAsNet, "Save as .net", "Save network to .net file");
-
-    menu->AppendSeparator();
-    menu->Append(idExportImage, "Export Image...", "Export canvas to PNG/JPEG");
-    menu->Append(wxID_PRINT, "&Print...\tCtrl+P", "Print circuit");
-
-    menu->AppendSeparator();
-    menu->Append(wxID_PREFERENCES, "Preferences...", "Open settings");
 
     menu->AppendSeparator();
     menu->Append(wxID_EXIT, "E&xit\tCtrl+Q", "Quit application");
@@ -345,35 +335,6 @@ wxMenu* MainMenuBar::CreateSimulateMenu()
     m->Append(wxID_HIGHEST + 221, wxT("Run Simulation\tF6"), wxT("运行仿真并生成波形"));
     m->Append(wxID_HIGHEST + 222, wxT("Clean Simulation Cache"), wxT("清理仿真编译缓存"));
     m->Append(wxID_HIGHEST + 223, wxT("Cancel Simulation\tShift+F5"), wxT("终止当前仿真作业（杀进程树）"));
-    m->AppendSeparator();
-
-    m->AppendCheckItem(wxID_HIGHEST + 200, "Simulation Enabled\tCtrl+E");
-    m->Append(wxID_HIGHEST + 201, "Reset Simulation\tCtrl+R");
-    m->Append(wxID_HIGHEST + 202, "Step Simulation\tCtrl+I");
-    m->AppendSeparator();
-
-    /* 状态跳转子菜单 */
-    wxMenu* gotoMenu = new wxMenu;
-    gotoMenu->Append(wxID_HIGHEST + 203, "Go Out To State");
-    gotoMenu->Append(wxID_HIGHEST + 204, "Go In To State");
-    m->AppendSubMenu(gotoMenu, "Go To State");
-    m->AppendSeparator();
-
-    /* 时钟控制 */
-    m->Append(wxID_HIGHEST + 205, "Tick Once\tCtrl+T");
-    m->AppendCheckItem(wxID_HIGHEST + 206, "Ticks Enabled\tCtrl+K");
-    wxMenu* freqMenu = new wxMenu;
-    freqMenu->Append(wxID_HIGHEST + 207, "1 Hz");
-    freqMenu->Append(wxID_HIGHEST + 208, "2 Hz");
-    freqMenu->Append(wxID_HIGHEST + 209, "4 Hz");
-    freqMenu->Append(wxID_HIGHEST + 210, "8 Hz");
-    freqMenu->Append(wxID_HIGHEST + 211, "16 Hz");
-    freqMenu->Append(wxID_HIGHEST + 212, "32 Hz");
-    m->AppendSubMenu(freqMenu, "Tick Frequency");
-    m->AppendSeparator();
-
-    /* 日志 */
-    m->Append(wxID_HIGHEST + 213, "Logging...");
 
     return m;
 }
@@ -393,11 +354,12 @@ wxMenu* MainMenuBar::CreateFpgaMenu()
     return menu;
 }
 
-void MainMenuBar::RebuildWindowMenu() //这个版本会把window放在simulate前面
+void MainMenuBar::RebuildWindowMenu()
 {
     /* 如果已存在则先销毁旧项（重建用） */
-    if (m_windowMenu)
-        Remove(3);   // Window 菜单在索引 3 位置（File/Edit/Project之后）
+    const int existingIdx = FindMenu(wxT("&Window"));
+    if (existingIdx != wxNOT_FOUND)
+        Remove(static_cast<size_t>(existingIdx));
 
     m_windowMenu = new wxMenu;
 
@@ -405,11 +367,6 @@ void MainMenuBar::RebuildWindowMenu() //这个版本会把window放在simulate�
     m_windowMenu->Append(wxID_ICONIZE_FRAME, "Minimize\tCtrl+M");
     m_windowMenu->Append(wxID_MAXIMIZE_FRAME, "Maximize");
     m_windowMenu->Append(wxID_CLOSE_FRAME, "Close\tCtrl+W");
-    m_windowMenu->AppendSeparator();
-
-    /* 2. 内置工具 */
-    m_windowMenu->Append(wxID_HIGHEST + 300, "Combinational Analysis");
-    m_windowMenu->Append(wxID_HIGHEST + 301, "Preferences");
     m_windowMenu->AppendSeparator();
 
     /* 2b. 主题（T-120；SPEC THE-006 三态、THE-007 入口、THE-008 持久化键）
@@ -485,8 +442,13 @@ void MainMenuBar::RebuildWindowMenu() //这个版本会把window放在simulate�
     AddDocToWindowList(m_curDocTitle.IsEmpty() ? wxString("Untitled") : m_curDocTitle);
     SetCurrentDocInWindowList(m_curDocTitle.IsEmpty() ? wxString("Untitled") : m_curDocTitle);
 
-    /* 4. 重新插入菜单栏 */
-    Insert(3, m_windowMenu, wxT("&Window"));
+    /* 4. 重新插入菜单栏（位于 Help 之前） */
+    const int helpIdx = FindMenu(wxT("&Help"));
+    if (helpIdx != wxNOT_FOUND) {
+        Insert(static_cast<size_t>(helpIdx), m_windowMenu, wxT("&Window"));
+    } else {
+        Append(m_windowMenu, wxT("&Window"));
+    }
 
     /* 5. 同步主题单选态与六栏勾选态（新建菜单项后必须回填） */
     UpdateThemeMenuChecks();
@@ -674,17 +636,13 @@ void MainMenuBar::OnThemeDark(wxCommandEvent&)
 wxMenu* MainMenuBar::CreateHelpMenu()
 {
     wxMenu* m = new wxMenu;
-    m->Append(wxID_HIGHEST + 500, wxT("Tutorial"));
-    m->Append(wxID_HIGHEST + 501, wxT("User's Guide"));
-    m->Append(wxID_HIGHEST + 502, wxT("Library Reference"));
 #if defined(SIGFLOW_BUILD_EDU_AGENT)
-    m->AppendSeparator();
     m->Append(wxID_HIGHEST + 506, wxT("Teaching Agent Workspace"));
     m->Append(wxID_HIGHEST + 503, wxT("Ask Teaching Agent..."));
     m->Append(wxID_HIGHEST + 504, wxT("Ask for a Hint..."));
     m->Append(wxID_HIGHEST + 505, wxT("Cancel Teaching Request"));
-#endif
     m->AppendSeparator();
+#endif
     // P1-8：工具链后端选择（能力 → 插件）放在 Help 下拉栏；先建空子菜单，
     // 待 Help 菜单打开时（插件已加载）再由 OnMenuOpen → RebuildToolchainBackendsMenu 填充。
     m_helpBackendsMenu = new wxMenu;

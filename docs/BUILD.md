@@ -1,6 +1,6 @@
 # SigFlow 构建指南（Windows 为主）
 
-> Agent 10.8 调整的当前构建/回归见 [10.10 实现与验收](edu-agent/sigflow/10.10-Agent接口调整实现与验收.md)。本轮开发产物在 build-agent，未覆盖 build-contract 的可用 exe、未修改 ACL/SmartScreen。宿主读取 SIGFLOW_EDU_AGENT_EXECUTABLE；POSIX shell 是 Windows Verilator 工具链依赖，不代表要把 IDE 跑在 WSL/Docker。
+> 教育版 Agent 契约与接口说明见 [Agent 集成规范](edu-agent/sigflow/spec.md)。宿主读取 `SIGFLOW_EDU_AGENT_EXECUTABLE`；POSIX shell 是 Windows Verilator 工具链依赖，不代表要把 IDE 跑在 WSL/Docker。
 
 > 目标：从 clone 到跑起来。**支持 CMake + MinGW-w64 GCC**（不再支持 Visual Studio/MSVC 构建）。
 > 已验证：Windows（MinGW-w64 GCC）+ CMake；Linux（系统 wxGTK）已在真机跑通。

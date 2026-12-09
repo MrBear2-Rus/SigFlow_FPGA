@@ -227,13 +227,15 @@ void NextpnrJobsPanel::RefreshJobs()
         return;
     }
 
-    NextpnrJobService service;
-    wxString errorMessage;
-    service.RecoverStaleJobs(m_projectPath, m_activeJobId, errorMessage);
-    if (!service.List(m_projectPath, m_jobs, errorMessage)) {
-        SetReportText("Unable to load nextpnr jobs.\n\n" + errorMessage);
-        UpdateActions();
-        return;
+    if (!m_coreService) {
+        NextpnrJobService service;
+        wxString errorMessage;
+        service.RecoverStaleJobs(m_projectPath, m_activeJobId, errorMessage);
+        if (!service.List(m_projectPath, m_jobs, errorMessage)) {
+            SetReportText("Unable to load nextpnr jobs.\n\n" + errorMessage);
+            UpdateActions();
+            return;
+        }
     }
 
     if (m_coreService) {

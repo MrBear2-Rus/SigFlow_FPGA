@@ -130,6 +130,11 @@ public:
     // SF-03：注入 Job 服务桥（应在 Start 之前调用）。
     void SetJobServiceProvider(JobServiceProvider provider);
 
+    // Phase 6：注入 rtl.hierarchy.v1 / rtl.sim.v1 / rtl.timecone.v1 扩展服务（应在 Start 之前调用）。
+    // 注入时事件走本 Gateway 的 EventStore。仿真 grant 检查器由宿主单独配置；
+    // 没有配置检查器时仿真写操作拒绝执行。
+    void SetRtlSimService(std::shared_ptr<class RtlSimGatewayService> service);
+
     // SF-08：注入波形 backend 工厂（应在 Start 之前调用）。
     void SetWaveformBackendFactory(WaveformBackendFactory factory);
     // SF-08：宿主在仿真 Job 产出 wave artifact 后登记（HTTP worker 可并发读取）。
@@ -204,6 +209,11 @@ public:
     RetentionResult RunSnapshotRetention(std::size_t keepRecent, std::uint64_t maxAgeSeconds,
                                          std::uint64_t minIntervalSeconds = 300,
                                          std::uint64_t nowEpoch = 0);
+
+    // 同进程直接列出指定项目的 Agent Job（避免宿主走 127.0.0.1 自环 HTTP）。
+    Json ListProjectJobs(const std::string& projectId,
+                         std::size_t limit = 100,
+                         std::size_t offset = 0) const;
 
     // SF-02 事件源订阅：轮询已登记归属的 Agent Job，把**状态变化**转成规范事件投递
     // （job/state-changed，终态额外 job/finished）。同 (job,state) 不重复投递，可安全重复调用。

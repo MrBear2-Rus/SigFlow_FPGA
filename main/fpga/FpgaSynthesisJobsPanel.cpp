@@ -244,13 +244,15 @@ void FpgaSynthesisJobsPanel::RefreshJobs()
         return;
     }
 
-    FpgaSynthesisJobService service;
-    wxString errorMessage;
-    service.RecoverStaleJobs(m_projectPath, m_activeJobId, errorMessage);
-    if (!service.List(m_projectPath, m_jobs, errorMessage)) {
-        SetReportText("Unable to load synthesis jobs.\n\n" + errorMessage);
-        UpdateActions();
-        return;
+    if (!m_coreService) {
+        FpgaSynthesisJobService service;
+        wxString errorMessage;
+        service.RecoverStaleJobs(m_projectPath, m_activeJobId, errorMessage);
+        if (!service.List(m_projectPath, m_jobs, errorMessage)) {
+            SetReportText("Unable to load synthesis jobs.\n\n" + errorMessage);
+            UpdateActions();
+            return;
+        }
     }
 
     if (m_coreService) {

@@ -50,13 +50,6 @@ add_test(NAME eda_target_profile_smoke
             "${CMAKE_SOURCE_DIR}/main/fpga/target-profiles/tang-nano-9k.json"
             "${CMAKE_SOURCE_DIR}/main/fpga/target-profiles/tang-nano-9k.pins.json")
 
-add_executable(eda_gowin_cst_smoke eda_gowin_cst_smoke.cpp)
-target_link_libraries(eda_gowin_cst_smoke PRIVATE eda_core eda_platform eda-cst-gowin-cst)
-target_include_directories(eda_gowin_cst_smoke PRIVATE
-    "${CMAKE_SOURCE_DIR}/InnerPlugin/eda-cst-gowin-cst/include")
-
-add_test(NAME eda_gowin_cst_smoke COMMAND eda_gowin_cst_smoke)
-
 add_executable(eda_constraint_sheet_smoke eda_constraint_sheet_smoke.cpp)
 target_link_libraries(eda_constraint_sheet_smoke PRIVATE
     eda_core eda_platform eda-cst-gowin-cst eda-target-tangnano9k)
@@ -67,13 +60,6 @@ target_include_directories(eda_constraint_sheet_smoke PRIVATE
 add_test(NAME eda_constraint_sheet_smoke
     COMMAND eda_constraint_sheet_smoke
             "${CMAKE_SOURCE_DIR}/main/fpga/target-profiles/tang-nano-9k.pins.json")
-
-add_executable(eda_declarative_tool_smoke eda_declarative_tool_smoke.cpp)
-target_link_libraries(eda_declarative_tool_smoke PRIVATE eda_core eda_platform)
-target_include_directories(eda_declarative_tool_smoke PRIVATE
-    "${CMAKE_SOURCE_DIR}/core/src")
-
-add_test(NAME eda_declarative_tool_smoke COMMAND eda_declarative_tool_smoke)
 
 add_executable(eda_wave_vcd_smoke eda_wave_vcd_smoke.cpp)
 target_link_libraries(eda_wave_vcd_smoke PRIVATE eda_core eda_platform eda-wave-vcd)
@@ -92,27 +78,3 @@ target_include_directories(eda_wave_trace_adapter_smoke PRIVATE
     "${CMAKE_SOURCE_DIR}/InnerPlugin/eda-wave-vcd/include")
 
 add_test(NAME eda_wave_trace_adapter_smoke COMMAND eda_wave_trace_adapter_smoke)
-
-add_executable(eda_declarative_switch_smoke eda_declarative_switch_smoke.cpp)
-target_link_libraries(eda_declarative_switch_smoke PRIVATE
-    eda_core eda_platform eda-sim-verilator)
-target_include_directories(eda_declarative_switch_smoke PRIVATE
-    "${CMAKE_SOURCE_DIR}/core/src"
-    "${CMAKE_SOURCE_DIR}/InnerPlugin/eda-sim-verilator/include")
-
-add_test(NAME eda_declarative_switch_smoke COMMAND eda_declarative_switch_smoke)
-
-add_executable(eda_component_library_smoke eda_component_library_smoke.cpp)
-target_link_libraries(eda_component_library_smoke PRIVATE eda_core eda_platform eda-lib-basic)
-target_include_directories(eda_component_library_smoke PRIVATE
-    "${CMAKE_SOURCE_DIR}/InnerPlugin/eda-lib-basic/include")
-
-add_test(NAME eda_component_library_smoke
-    COMMAND eda_component_library_smoke
-            "${CMAKE_SOURCE_DIR}/main/canvas_elements.json")
-
-add_executable(eda_command_bus_smoke eda_command_bus_smoke.cpp)
-target_link_libraries(eda_command_bus_smoke PRIVATE eda_core eda_platform)
-target_include_directories(eda_command_bus_smoke PRIVATE "${CMAKE_SOURCE_DIR}/core/src")
-
-add_test(NAME eda_command_bus_smoke COMMAND eda_command_bus_smoke)

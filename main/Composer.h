@@ -8,28 +8,19 @@
 #include "eda-core/JobService.h"
 #include "eda-core/PluginHost.h"
 
-class PluginManager;
-class ISigPlugin;
-
 namespace sigflow {
 
-// P0-8 组合器骨架：把插件的发现/加载/诊断从 MainFrame 抽出并集中管理。
-// 旧路径（PluginManager + ISigPlugin，如 DeepSeek）保留，新契约（eda::PluginHost）并行接入；
-// 后续 P3 再把 legacy 插件迁移到 IPluginInteraction 并删除 PluginManager。
+// 核心组合器：统一管理内置工具链注册、IJobService 调度与能力查询。
 class Composer {
 public:
     Composer();
     ~Composer();
 
-    // 加载 legacy 插件目录，并发现/校验/加载新契约插件；返回可打印的诊断报告。
+    // 发现/校验/加载新契约插件并注册 IJobProvider；返回可打印的诊断报告。
     std::string LoadPlugins(const std::string& pluginDirectoryUtf8,
                             const std::string& exeDirUtf8,
                             const std::string& projectDirUtf8);
 
-    ISigPlugin* LegacyPlugin(const std::string& name) const;
-    // P2-8：按"角色"解析 legacy 插件，宿主不再硬编码插件名（迁移期过渡；P3 迁移到 IPluginInteraction）。
-    ISigPlugin* LegacyAssistant() const;
-    std::vector<std::string> LegacyPluginNames() const;
     std::vector<std::string> PluginNames() const;   // 新契约已就绪插件 id
 
     eda::PluginHost& Plugins() { return pluginHost_; }
@@ -93,7 +84,6 @@ public:
     const std::string& JobServiceRootWarning() const { return jobRootWarning_; }
 
 private:
-    std::unique_ptr<PluginManager> legacyManager_;
     eda::PluginHost pluginHost_;
     std::unique_ptr<eda::CoreJobService> jobService_;
     std::vector<std::shared_ptr<eda::IJobProvider>> guiJobProviders_;

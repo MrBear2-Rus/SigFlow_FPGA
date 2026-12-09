@@ -26,7 +26,6 @@
 #include "ui/UiMenuBar.h"
 #include "ui/UiRegionHost.h"
 #include "MainMenuBar.h"
-#include "AsyncAnalysisCenter.h"
 #include "SigTextEditor.h"
 #include "ProjectTreePanel.h"
 #include "SigTree.h"
@@ -34,9 +33,9 @@
 #include "SFNPropertyPanel.h"
 #include "Simulation/SimulationEngine.h"
 #include "fpga/FpgaPinBindingPanel.h"
-#include "BuildProgressBar.h"
 
 #include "wave/TraceViewPanel.h"
+#include "verification/VerificationCenterPanel.h"   // P5-04 Verification Center
 
 #include "TerminalCtrl.h"
 
@@ -44,7 +43,6 @@
 
 #if defined(SIGFLOW_BUILD_EDU_AGENT)
 #include "eda-agent-gateway/GatewayServer.h"
-#include "eda-agent-gateway/UiAuthorizationService.h"
 #include "agent/AgentApiClient.h"
 #include "agent/AgentModelSettings.h"
 #include "agent/AgentServiceController.h"
@@ -72,6 +70,8 @@ class UiToolBarKeyboard;
 class UiToolBarArt;
 namespace sigflow::virtual_lab {class VirtualSessionController;class VirtualBoardPanel;class FaultInjectionPanel;class VirtualUartPanel;class VirtualTeachingPanel;class VirtualBoardFloatFrame;}
 #if defined(SIGFLOW_BUILD_EDU_AGENT)
+namespace eda::rtl { class RtlProjectService; }
+namespace eda::agent { class RtlSimGatewayService; }
 namespace agent {
 class AgentDashboardController;
 }
@@ -103,7 +103,6 @@ private:
     bool m_isModified;
     SigTextEditor* m_verilogEditor;
     EditorChrome* m_editorChrome = nullptr;
-    AsyncAnalysisCenter* m_analysisCenter; // 异步中心指针
     ProjectTreePanel* m_projectTreePanel;
     SigFlowTree* sigTree;
     ToolboxPanel* m_toolbox;
@@ -114,7 +113,6 @@ private:
     TraceBridgeWindow* m_traceBridgeWindow;
     DebugContractConfigWindow* m_debugContractConfigWindow;
     TerminalCtrl* m_terminalCtrl;
-    BuildProgressBar* m_buildProgressBar = nullptr;
     sigflow::wave::TraceViewPanel* m_wavePanel;
     std::unique_ptr<YosysExecutor> m_yosysExecutor;
     std::unique_ptr<NextpnrExecutor> m_nextpnrExecutor;
@@ -124,7 +122,6 @@ private:
     wxString m_pendingNextpnrRetryOf;
     wxString m_activeYosysJobId;
     wxString m_pendingYosysRetryOf;
-    std::vector<std::shared_ptr<JobRunHandle>> m_jobRuns;
     std::vector<wxString> m_activeToolJobIds;
     wxTimer m_coreJobTimer;
     using CoreJobCompletion = std::function<void(const eda::JobRecord&, const eda::JobReport&)>;
@@ -137,7 +134,15 @@ private:
 #if defined(SIGFLOW_BUILD_EDU_AGENT)
     // Gateway 与 Python sidecar 都由 IDE 生命周期持有；sidecar 不可用不影响既有 EDA 流程。
     std::unique_ptr<eda::agent::GatewayServer> m_agentGateway;
-    std::unique_ptr<eda::agent::UiAuthorizationService> m_agentAuthorization;
+    std::shared_ptr<eda::agent::RtlSimGatewayService> m_agentRtlSimService;
+    std::shared_ptr<eda::rtl::RtlProjectService> m_agentRtlProjectService;
+    std::string m_agentRtlProjectServicePath;
+    std::string m_agentRtlRegisteredProjectId;
+    std::string m_agentRtlNetlistFingerprint;
+    std::string m_agentActiveSimulationGrantId;
+    std::string m_agentRtlPendingUnregisterProjectId;
+    bool m_agentRtlSyncPending = false;
+    bool m_agentRtlClearPending = false;
     std::unique_ptr<AgentServiceController> m_agentSidecar;
     agent::ModelSettings m_agentModelSettings;
     std::shared_ptr<const AgentApiClient> m_agentApiClient;
@@ -153,9 +158,6 @@ private:
     bool m_agentWorkspaceReady = false;
     Json::Value m_agentCapabilities;
     std::future<AgentApiClient::Response> m_agentCapabilitiesProbe;
-    std::future<eda::agent::CoreGatewayClient::Response> m_agentJobsProbe;
-    std::string m_agentJobsProject;
-    std::string m_agentJobsRevision;
     std::uint64_t m_agentCapabilitiesGeneration = 0;
     std::chrono::steady_clock::time_point m_agentCapabilitiesNext{};
     std::string m_agentProjectId;
@@ -177,6 +179,8 @@ private:
     bool m_agentPageActive = false;           // full-page Agent mode owns the docks
     void ConfigureAgentProjectStorage();
     void RefreshAgentProjectSnapshotState(bool dirty, bool synchronized);
+    void RefreshAgentRtlProject(bool dirty, bool synchronized);
+    void RetryAgentRtlProjectSync();
     // AGUI-T07: full-page Agent mode hides the three business docks; leaving the
     // page restores them from the persisted layout state (never from a guess).
     void SetAgentPagePanesHidden(bool hidden);
@@ -186,7 +190,7 @@ private:
     void RefreshAgentDesignContext();
     void SyncAgentWorkspace();
     void PollAgentCapabilities();
-    void PollAgentJobs();
+    void SelectAgentReport();
     void HandleAgentResult(const TeachingSessionController::Result& result);
     void OnAgentEventTimer(wxTimerEvent& event);
     void StartTeachingRequest(const std::string& question, const std::string& kind);
@@ -223,8 +227,6 @@ private:
         std::function<void(bool, const wxString&)> completion = {});
     void RunTraceBridgeDebugBuild(const TraceBridgeDebugBuildRequest& request);
     void KillAsyncToolProcess(long processId);
-    // 声明事件处理函数
-    void OnAnalysisComplete(wxThreadEvent& event);
 
 public:
 #if defined(SIGFLOW_BUILD_EDU_AGENT)
@@ -242,6 +244,8 @@ public:
     // AGUI-T08: Center/Dock are the full page; Float/Pet overlay the workbench
     // with the same workspace instance.
     bool SetAgentForm(agent::gui::AgentForm form);
+    void IssueAgentRtlSimulationGrant();
+    void RevokeAgentRtlSimulationGrant();
     // AGUI-T07: the fourth activity-rail entry. Exposed so fixtures can drive the
     // same wxEVT_TOOL path the rail uses instead of hard-coding a numeric id.
     int AgentRailToolId() const;
@@ -268,7 +272,6 @@ private:
     void ResetCurrentDocumentForProjectSwitch();
     void OnClose(wxCloseEvent& event);
     void OnToolSelected(wxCommandEvent& evt);
-    void ReapJobRuns();
 
 public:
     MainFrame();
@@ -475,6 +478,8 @@ private:
     sigflow::virtual_lab::FaultInjectionPanel* m_faultInjectionPanel = nullptr;
     sigflow::virtual_lab::VirtualUartPanel* m_virtualUartPanel = nullptr;
     sigflow::virtual_lab::VirtualTeachingPanel* m_virtualTeachingPanel = nullptr;
+    // P5-04: read-only Verification Center (stable view model).
+    sigflow::verification::VerificationCenterPanel* m_verificationCenterPanel = nullptr;
     size_t m_virtualWaveSubscription = 0;
     std::weak_ptr<sigflow::trace::TraceSource> m_virtualSourceSeen;
     void OpenVirtualBoard();

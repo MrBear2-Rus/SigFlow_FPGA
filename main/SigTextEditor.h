@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include <wx/stc/stc.h>
-#include "AsyncAnalysisCenter.h"
+#include "TreeSitterLinter.h"
 #include <functional>
 
 enum EDITOR_MODE {Verilog, Markdown, JsonStyle, Text};
@@ -49,22 +49,8 @@ public:
     void SetMarkdownStyle();
     void SetJsonStyle();
     void SetTextStyle();
-
-
-    bool VisualFeedBack(const LintResult res);
-
-    //void RenderDiagnosticIndicators(const std::vector<LintMessage>& msgs);
     void RenderLineMarker(const std::vector<Stability> line_status);
     void MarkerDeleteAllByID(int markerId);
-    void RenderFoldingStructure(const std::vector<bool> is_lines_header, const std::vector<int> line_depth);
-
-
-    //void RenderSemanticColors(const std::vector<VerilogBlock>& blocks);
-
-    //void ClearAllFeedBack();
-
-    //void OnMouseDwell(wxStyledTextEvent& event);
-    //void ShowReactiveDetail(int pos, const LintMessage& msg);
     void OnMarginClick(wxStyledTextEvent& event);
 
 

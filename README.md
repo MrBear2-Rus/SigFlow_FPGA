@@ -28,3 +28,9 @@ cmake --build build-gcc --target sigflow --parallel
 Windows 构建还需要项目负责人分发的 MinGW 版 wxWidgets；解压位置及其他目录布局见构建指南。Linux、离线构建、运行与测试命令也以该指南为准。
 
 当前构建不再编译或链接 slang，旧的 `SIGFLOW_SLANG_ROOT` 配置不再需要。
+
+## 文档入口
+
+- [完整构建指南](docs/BUILD.md)：Windows（MinGW-w64 GCC）与 Linux 构建、依赖准备、运行与测试命令。
+- [教育版 Agent 规范](docs/edu-agent/sigflow/spec.md)：教育版 Agent 集成规范与契约说明。
+- [TraceBridge 硬件调试设计](docs/SigFlow-TraceBridge-Design.md)：Tang Nano 9K 板级抓波与软硬波形对齐指南。

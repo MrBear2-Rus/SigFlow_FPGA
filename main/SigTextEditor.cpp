@@ -1,6 +1,8 @@
 ﻿#include "SigTextEditor.h"
 #include "ui/UiTheme.h"
 #include <wx/filename.h>
+#include <wx/log.h>
+#include <wx/msgdlg.h>
 
 wxBEGIN_EVENT_TABLE(SigTextEditor, wxStyledTextCtrl)
 EVT_STC_MODIFIED(wxID_ANY, SigTextEditor::OnTextChanged)
@@ -694,15 +696,7 @@ bool SigTextEditor::SaveFileAs(wxString path) {
 //    this->Thaw();
 //}
 
-bool SigTextEditor::VisualFeedBack(const LintResult res) {
-    RenderLineMarker(res.line_status);
-    RenderFoldingStructure(res.is_lines_header, res.line_depth);
-    return true;
-}
-
 void SigTextEditor::RenderLineMarker(const std::vector<Stability> line_status) {
-
-    // 1. 清除当前编辑器中所有的旧标记 (假设是在第 0 号 Margin)
     int lineCount = GetLineCount();
     for (int i = 0; i < lineCount; i++) {
         MarkerDelete(i, MARKER_ID_STABLE);
@@ -710,12 +704,8 @@ void SigTextEditor::RenderLineMarker(const std::vector<Stability> line_status) {
         MarkerDelete(i, MARKER_ID_INCOMPLETE);
     }
 
-
-
-    // 2. 遍历状态数组 (从索引 1 开始)
     for (size_t i = 0; i < line_status.size(); ++i) {
-        int stc_line_number = static_cast<int>(i); // 转换为 0-based
-
+        int stc_line_number = static_cast<int>(i);
         switch (line_status[i]) {
         case Stability::Stable:
             MarkerAdd(stc_line_number, MARKER_ID_STABLE);
@@ -727,7 +717,6 @@ void SigTextEditor::RenderLineMarker(const std::vector<Stability> line_status) {
             MarkerAdd(stc_line_number, MARKER_ID_INCOMPLETE);
             break;
         default:
-            // 未知状态不渲染或渲染默认样式
             break;
         }
     }
@@ -744,24 +733,6 @@ void SigTextEditor::MarkerDeleteAllByID(int markerId) {
             MarkerDelete(i, markerId);
         }
     }
-}
-
-void SigTextEditor::RenderFoldingStructure(const std::vector<bool> is_lines_header, const std::vector<int> line_depth) {
-    int total_lines = line_depth.size()-1;
-    Freeze();
-
-    for (int i = 1; i <= total_lines; ++i) {
-        int level = wxSTC_FOLDLEVELBASE + line_depth[i];
-
-        if (is_lines_header[i]) {
-            level |= wxSTC_FOLDLEVELHEADERFLAG;
-        }
-
-        SetFoldLevel(i - 1, level);
-    }
-    DebugFoldLevels();
-    Thaw();
-
 }
 
 void SigTextEditor::OnMarginClick(wxStyledTextEvent& event) {

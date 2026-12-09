@@ -27,7 +27,7 @@ target_include_directories(job_tests PRIVATE
 # 这些薄封装把实现委托给 core 与官方插件静态库，必须链接
 foreach(_eda_lib eda_platform eda-synth-yosys eda-pnr-nextpnr eda-pack-gowin
                  eda-program-openfpgaloader eda-target-tangnano9k eda-cst-gowin-cst
-                 eda-wave-vcd eda-lib-basic eda-sim-verilator)
+                 eda-wave-vcd eda-sim-verilator)
     if(TARGET ${_eda_lib})
         target_link_libraries(job_tests PRIVATE ${_eda_lib})
     endif()
@@ -200,6 +200,11 @@ endif()
 
 # P2 双向同步回归（非 GUI）
 add_subdirectory(ir)
+add_subdirectory(rtl_project)
+add_subdirectory(rtl_sim)
+if(TARGET eda_agent_gateway)
+    add_subdirectory(agent)
+endif()
 add_subdirectory(virtual/k1)
 add_subdirectory(virtual/k2)
 add_subdirectory(virtual/k3)

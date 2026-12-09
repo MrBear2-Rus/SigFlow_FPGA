@@ -2,7 +2,6 @@ eda_add_plugin(eda-cst-gowin-cst KIND STATIC SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/ConstraintSheet.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/ConstraintSheetV2.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/CstFileValidator.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/GowinCst.cpp"
 )
 
 target_include_directories(eda-cst-gowin-cst PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
