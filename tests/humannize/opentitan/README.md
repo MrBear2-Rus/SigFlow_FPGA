@@ -5,3 +5,5 @@
 在仓库根运行 `pwsh -NoProfile -File tests/humannize/opentitan/lint_uart_core.ps1`。2026-12-10 使用本仓库 Verilator 5.052，退出 0，报告 14 个模块，并有 3 条 WIDTHEXPAND 警告；第一次尝试遗漏 prim_count_pkg，报类型声明顺序错误，补包后成功。脚本检查提交和工作树状态，使用 SYNTHESIS 与 -Wno-fatal，警告保留。
 
 这是 UART core 前端的局部检查，并非完整 uart 顶层依赖闭包、仿真、独立 TX oracle 或官方 DV 签核。文件列表外的 include 和 Verilator 自动定位文件尚须显式清点并校验；依赖工具及固定源码的内容哈希、失败负例和领域专家确认也仍待补齐。
+
+后续补充：`prim_count.sv` 已显式列入命令，并记录 13 个显式源文件、5 个手工识别的头文件及 Verilator 二进制的 SHA-256；脚本执行前逐项核对。错用 Yosys 可执行文件的负例返回非零并报告摘要不匹配。此清单仍未通过工具依赖输出证明穷尽所有隐式输入，不能作为完整闭包证明。
