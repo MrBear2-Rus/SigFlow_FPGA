@@ -681,5 +681,165 @@
         "coverage": "full"
       }
     }
+  },
+  {
+    "name": "claim-combination-not-run-pass",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "pass",
+      "assurance": "none",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-combination-not-run-fail",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "fail",
+      "assurance": "none",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-combination-not-run-observed",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "unknown",
+      "assurance": "observed",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-combination-not-run-proved",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "pass",
+      "assurance": "proved",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-combination-proved-unknown",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "completed",
+      "check_result": "unknown",
+      "assurance": "proved",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-combination-proved-failed-run",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "failed",
+      "check_result": "pass",
+      "assurance": "proved",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-combination-completed-proof",
+    "schema": "claim",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "completed",
+      "check_result": "pass",
+      "assurance": "proved",
+      "applicability": "valid",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-combination-historical-proof-stale",
+    "schema": "claim",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "completed",
+      "check_result": "pass",
+      "assurance": "proved",
+      "applicability": "stale",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
   }
 ]

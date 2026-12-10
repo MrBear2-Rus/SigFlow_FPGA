@@ -91,5 +91,53 @@
         "unknown"
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "not": {
+            "properties": {
+              "execution": {
+                "const": "not_run"
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "check_result": {
+              "const": "unknown"
+            },
+            "assurance": {
+              "const": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "anyOf": [
+        {
+          "not": {
+            "properties": {
+              "assurance": {
+                "const": "proved"
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "execution": {
+              "const": "completed"
+            },
+            "check_result": {
+              "const": "pass"
+            }
+          }
+        }
+      ]
+    }
+  ]
 }
