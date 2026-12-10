@@ -15,6 +15,7 @@ Every bundle records:
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -343,9 +344,7 @@ def build_bundle(task: str, spec: dict, now: datetime) -> dict:
         raise ValueError('unknown task: ' + task)
     bundle_dir = BUNDLE_ROOT / task
     bundle_dir.resolve().relative_to(BUNDLE_ROOT.resolve())
-    if bundle_dir.exists():
-        shutil.rmtree(bundle_dir)
-    bundle_dir.mkdir(parents=True)
+    bundle_dir.mkdir(parents=True, exist_ok=False)
 
     source_text = manifest_text(spec['source'])
     input_text = manifest_text(spec['input'])
@@ -464,7 +463,7 @@ def build_bundle(task: str, spec: dict, now: datetime) -> dict:
     validate(bundle, bundle_dir, now=now)
     return {
         'task_id': task,
-        'bundle': f'tests/humannize/n1_acceptance/bundles/{task}/bundle.json',
+        'bundle': str(bundle_path.relative_to(ROOT)),
         'exit_code': result.returncode,
         'cases': len(cases),
         'argv': argv,
@@ -472,6 +471,12 @@ def build_bundle(task: str, spec: dict, now: datetime) -> dict:
 
 
 def main() -> int:
+    global BUNDLE_ROOT
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--output', required=True, help='New, empty destination for this attempt')
+    args = parser.parse_args()
+    BUNDLE_ROOT = Path(args.output).resolve()
+    BUNDLE_ROOT.mkdir(parents=True, exist_ok=False)
     now = datetime.now(timezone.utc)
     summary = []
     for task, spec in TASKS.items():

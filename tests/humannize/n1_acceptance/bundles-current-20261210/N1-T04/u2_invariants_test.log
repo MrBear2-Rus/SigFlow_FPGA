@@ -1,0 +1,33 @@
+$ build-n1-fresh-proof/graph-edit-u2_invariants_test.exe
+[exit 0]
+PASS u2.6: a clean bundle reports no invariant violation
+PASS u2.6: objects that are present in exactly one layer are accepted
+PASS u2.6: a live reference passes the reference invariant
+PASS u2.6: the invariant report serializes with a verdict
+PASS u2.6 negative: an object that is not visible in any layer is reported
+PASS u2.6 negative: a reference from another configuration is reported
+PASS u2.6 negative: a relation edge to an unknown object is reported
+PASS u2.6 negative: one object visible in two layers is reported
+PASS u2.6 negative: two objects sharing a name in one layer are reported
+PASS u2.6: the same name in two different definitions is not a conflict
+PASS u2.6 negative: two objects sharing a name inside one definition are reported
+PASS u2.6 negative: two overlapping bit slices are reported
+PASS u2.6: disjoint bit slices are not reported as overlapping
+PASS u2.6: a behavioural violation is folded into the invariant report
+PASS u2.6: an operation followed by its inverse restores the prior state
+PASS u2.6 negative: a no-op forward operation cannot prove an inverse
+PASS u2.6 negative: an inverse that does not restore the state is rejected
+PASS u2.6: a layout-only change does not move the semantics
+PASS u2.6 negative: an unchanged layout cannot prove independence
+PASS u2.6 negative: a change that also moves semantics is rejected as a layout change
+PASS u2.6: encoding, decoding and re-encoding is a fixed point
+PASS u2.6: the encoded bundle carries its layers
+PASS u2.6 negative: an invalid bundle cannot round trip
+PASS u2.6: the exhaustive corpus covers every four-bit operand pair per operator
+PASS u2.6: every exhaustive case was evaluated
+PASS u2.6: the reference and independent evaluators agree on the known corpus
+PASS u2.6: the four-state corpus covers every operand pair per operator
+PASS u2.6: the reference and independent evaluators agree on four-state operands
+PASS u2.6: one bitwise example agrees across both evaluators
+PASS u2.6: one arithmetic example agrees across both evaluators
+SUMMARY u2_invariants_test passed

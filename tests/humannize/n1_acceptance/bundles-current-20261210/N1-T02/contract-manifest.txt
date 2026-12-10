@@ -1,0 +1,6 @@
+8e0a1094dfc25f7b92c39578c45c3a81d26ea808710bfb8bae9f9cfa0bce93ac  contracts/pro-agent/v1/claim.schema.json
+3477d3987e26d2f1423f916cacf072dcbe2bf13805d69a1a809b80956cbf6a80  contracts/pro-agent/v1/context.schema.json
+c91354889aa2f7526389b0b0aaae107add0862eef4213c7b72ce6ec1401df7bb  contracts/pro-agent/v1/evidence.schema.json
+81ae36ad1f4b97c4f38961ceeee9ec34258c2cadad6adc656d2798ecd37d7ec6  contracts/pro-agent/v1/families.json
+5ecb4861841257338f92e4c4f6514f9e2669e93f2dd1128bea4d66c7dc5fd395  contracts/pro-agent/v1/problem.schema.json
+4b831d4b7cd700be72dc2c8037f23955d603968a7f202d467e22e2eb11c277a9  tests/humannize/acceptance/manifest.schema.json
