@@ -21,6 +21,16 @@ class BundleTests(unittest.TestCase):
             schema = json.loads((Path(__file__).parent / 'manifest.schema.json').read_text(encoding='utf-8'))
             Draft7Validator.check_schema(schema)
             self.assertTrue(Draft7Validator(schema).is_valid(bundle))
+            for key in ('source_digest','build_digest','tool_digest','input_digest','contract_digest'):
+                malformed = copy.deepcopy(bundle)
+                malformed[key] += '\n'
+                with self.subTest(digest=key):
+                    self.assertFalse(Draft7Validator(schema).is_valid(malformed))
+                    with self.assertRaises(InvalidBundle): validate(malformed, root)
+            malformed = copy.deepcopy(bundle)
+            malformed['artifacts'][0]['sha256'] += '\n'
+            self.assertFalse(Draft7Validator(schema).is_valid(malformed))
+            with self.assertRaises(InvalidBundle): validate(malformed, root)
             variants=[]
             for key, value in [('schema_version','unknown'),('task_id',''),('source_digest','x'),('argv',[]),('exit_code',1),('cases',[]),('artifacts',[])]:
                 bad=copy.deepcopy(bundle); bad[key]=value; variants.append(bad)
