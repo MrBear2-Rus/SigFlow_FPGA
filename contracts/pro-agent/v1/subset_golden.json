@@ -1,0 +1,207 @@
+[
+  {
+    "name": "draft7-ref-ignores-type",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "definitions": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "$ref": "#/definitions/text",
+      "type": "integer"
+    },
+    "document": "ok",
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "draft7-ref-ignores-enum",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "definitions": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "$ref": "#/definitions/text",
+      "enum": [
+        7
+      ]
+    },
+    "document": "ok",
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "draft7-ref-ignores-allOf",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "definitions": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "$ref": "#/definitions/text",
+      "allOf": [
+        false
+      ]
+    },
+    "document": "ok",
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "draft7-ref-rejects-wrong-target-type",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "definitions": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "$ref": "#/definitions/text",
+      "type": "integer"
+    },
+    "document": 7,
+    "valid": false,
+    "schema_valid": true
+  },
+  {
+    "name": "draft2020-ref-keeps-sibling",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$defs": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "$ref": "#/$defs/text",
+      "const": "expected"
+    },
+    "document": "other",
+    "valid": false,
+    "schema_valid": true
+  },
+  {
+    "name": "malformed-count-minLength",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "minLength": "2"
+    },
+    "document": "",
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "malformed-count-maxLength",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "maxLength": "2"
+    },
+    "document": "",
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "malformed-count-minItems",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "minItems": "2"
+    },
+    "document": [],
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "malformed-count-maxItems",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "maxItems": "2"
+    },
+    "document": [],
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "malformed-count-minProperties",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "minProperties": "2"
+    },
+    "document": {},
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "malformed-count-maxProperties",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "maxProperties": "2"
+    },
+    "document": {},
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "malformed-count-in-not",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "not": {
+        "maxLength": -1
+      }
+    },
+    "document": "x",
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "count-integral-float-valid",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "minLength": 3.0
+    },
+    "document": "abc",
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "count-integral-float-refusal",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "minLength": 3.0
+    },
+    "document": "ab",
+    "valid": false,
+    "schema_valid": true
+  },
+  {
+    "name": "malformed-count-on-unrelated-instance",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "number",
+      "maxLength": -1
+    },
+    "document": 7,
+    "valid": false,
+    "schema_valid": false
+  },
+  {
+    "name": "draft7-ref-ignores-not",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "definitions": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "$ref": "#/definitions/text",
+      "not": {
+        "type": "string"
+      }
+    },
+    "document": "abc",
+    "valid": true,
+    "schema_valid": true
+  }
+]

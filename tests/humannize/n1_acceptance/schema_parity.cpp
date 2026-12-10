@@ -25,6 +25,18 @@ int main(int argc, char** argv) {
             std::cerr << "N1-T02 requires at least twelve schema refusal cases\n";
             return 2;
         }
+        const auto subsetCases = read(root + "/subset_golden.json");
+        for (const auto& c : subsetCases) {
+            const std::string id = "subset-" + c.at("name").get<std::string>();
+            if (!registry.RegisterSchema(id, c.at("schema"))) return 2;
+            std::string error;
+            const bool actual = registry.Validate(id, c.at("document"), error);
+            if (actual != c.at("valid").get<bool>()) {
+                std::cerr << id << ": " << error << "\n";
+                return 1;
+            }
+        }
+        std::cout << subsetCases.size() << " subset edge cases passed\n";
         const auto scopes = read(root + "/scope_golden.json");
         if (!scopes.is_array() || scopes.size() < 8) return 2;
         for (const auto& c : scopes) {

@@ -13,6 +13,7 @@ namespace eda {
 // enum/const/required/properties/items/$ref、oneOf/anyOf/allOf/not、pattern、
 // 字符/数组长度、对象属性数量、数值边界、uniqueItems/additionalProperties。不是完整 Draft 2020-12
 // 实现；安全请求仍须作领域校验。递归和引用均有深度上限。
+// 根文档显式声明 Draft 7 时，$ref 忽略同级校验关键字；未声明/其他方言保持既有行为。
 //
 // `$ref` 解析由调用方注入（RefResolver）：核心不假设 schema 一定来自文件系统。
 // 默认**不**开启严格模式——无法解析的 `$ref` 按"未知关键字"跳过，保持既有行为的

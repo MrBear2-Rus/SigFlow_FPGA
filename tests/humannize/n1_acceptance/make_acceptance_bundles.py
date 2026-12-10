@@ -73,6 +73,7 @@ TASKS = {
         ],
         'input': [
             'contracts/pro-agent/v1/golden.json',
+            'contracts/pro-agent/v1/subset_golden.json',
             'contracts/pro-agent/v1/scope_golden.json',
         ],
         'contract': [
