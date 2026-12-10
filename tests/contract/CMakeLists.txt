@@ -5,6 +5,16 @@ target_include_directories(eda_api_contract_smoke PRIVATE
 
 add_test(NAME eda_api_contract_smoke COMMAND eda_api_contract_smoke)
 
+# N1-T02 draft contracts: both implementations consume the same fixture set.
+add_executable(he9_n1_02_schema_parity ../humannize/n1_acceptance/schema_parity.cpp)
+target_link_libraries(he9_n1_02_schema_parity PRIVATE eda_core eda_platform)
+target_include_directories(he9_n1_02_schema_parity PRIVATE "${CMAKE_SOURCE_DIR}/core/src")
+add_test(NAME he9_n1_02_schema_cpp COMMAND he9_n1_02_schema_parity
+    "${CMAKE_SOURCE_DIR}/contracts/pro-agent/v1")
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+add_test(NAME he9_n1_02_schema_python COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_SOURCE_DIR}/tests/humannize/n1_acceptance/test_contract_drafts.py")
+
 add_executable(eda_job_service_smoke job_service_smoke.cpp)
 target_link_libraries(eda_job_service_smoke PRIVATE eda_core eda_platform)
 target_include_directories(eda_job_service_smoke PRIVATE
