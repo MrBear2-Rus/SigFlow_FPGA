@@ -28,3 +28,7 @@ python tests/humannize/n1_acceptance/record_source_replay.py --snapshot build-n1
 新驱动禁用 Python 字节码写入，并在结尾审计 VEM skip；没有真实产物时会保留记录并失败，不自动当作完整通过。已保存的本次运行来自加入该最终审计前的驱动，事后审计已实际执行并拒绝。
 
 这份记录没有打包外部编译器、Yosys 全源码、链接器/系统库，也不证明 DLL 的真实加载事件。源码副本没有独立 `.git`，旧依赖捕获器的 `head_at_observation` 可能指向上层工作区；源码身份必须使用本目录 `manifest.json` 的 HEAD 和文件摘要。快照复制不是原子文件系统事务，复制后核对不能排除并发改动又恢复。下一步仍需补真实 VEM 产物与独立重放，N1-T01 不得标 DONE。
+
+## 当前工作区影响核对
+
+补充提交后，另将 580 个快照内的编译器实际输入与当前原工作区逐项比较，全部摘要仍相同，见 `current-input-reconciliation.json`。该比较只覆盖这些输入，不把新增测试、配置与工具脚本视为整棵工作区完全相同。两个新增 CTest 目标 `he9_n1_01_source_snapshot`、`he9_n1_06_plan_renderer` 已核对准确目标集合并单独通过；后者只检验文档渲染，不能证明 G1 获得批准。

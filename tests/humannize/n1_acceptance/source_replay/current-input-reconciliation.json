@@ -1,0 +1,12 @@
+{
+  "observed_utc": "2026-12-10T12:13:18.627002+00:00",
+  "current_head": "c419959c1dbad6b3dbea469050971d1673ccb2d2",
+  "source_manifest_sha256": "62adf85aef2daf653eaf0986dc2454cc0b422cd6e2aa3312f62f89efa80a985d",
+  "snapshot_workspace_compiler_inputs_checked": 580,
+  "changed_paths": [],
+  "match": true,
+  "limitations": [
+    "only compiler-observed workspace inputs are compared; not all configuration, linker or runtime inputs",
+    "HEAD includes later supplementary test/tool commits; no claim that the whole worktree equals the captured snapshot"
+  ]
+}
