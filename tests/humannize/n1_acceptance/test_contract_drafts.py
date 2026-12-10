@@ -17,11 +17,12 @@ class ContractDraftTest(unittest.TestCase):
                 self.assertEqual(module.same_pro_scope(case['left'], case['right']), case['matches'])
     def test_shared_cases(self):
         cases = json.loads((ROOT / 'golden.json').read_text(encoding='utf-8'))
-        self.assertGreaterEqual(len(cases), 28)
+        self.assertGreaterEqual(len(cases), 37)
         for case in cases:
             schema = json.loads((ROOT / (case['schema'] + '.schema.json')).read_text(encoding='utf-8'))
             Draft7Validator.check_schema(schema)
             with self.subTest(case=case['name']):
                 self.assertEqual(Draft7Validator(schema).is_valid(case['document']), case['valid'])
 if __name__ == '__main__': unittest.main()
+
 

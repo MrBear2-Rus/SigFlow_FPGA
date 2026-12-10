@@ -497,5 +497,189 @@
       "locator": {},
       "completeness": "incomplete"
     }
+  },
+  {
+    "name": "evidence-digest-whole",
+    "schema": "evidence",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha256",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coverage": "whole"
+      }
+    }
+  },
+  {
+    "name": "evidence-digest-prefix",
+    "schema": "evidence",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha256",
+        "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "coverage": "prefix"
+      }
+    }
+  },
+  {
+    "name": "evidence-digest-slice",
+    "schema": "evidence",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha256",
+        "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "coverage": "slice"
+      }
+    }
+  },
+  {
+    "name": "evidence-digest-bad-alg",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha1",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coverage": "whole"
+      }
+    }
+  },
+  {
+    "name": "evidence-digest-short",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha256",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coverage": "whole"
+      }
+    }
+  },
+  {
+    "name": "evidence-digest-uppercase",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha256",
+        "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "coverage": "whole"
+      }
+    }
+  },
+  {
+    "name": "evidence-digest-newline",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha256",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+        "coverage": "whole"
+      }
+    }
+  },
+  {
+    "name": "evidence-digest-bad-coverage",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha256",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coverage": "full"
+      }
+    }
   }
 ]

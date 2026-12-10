@@ -13,7 +13,7 @@ int main(int argc, char** argv) {
         for (const auto& name : {"context", "problem", "evidence", "claim"})
             if (!registry.RegisterSchema(name, read(root + "/" + name + ".schema.json"))) return 2;
         const auto cases = read(root + "/golden.json");
-        if (!cases.is_array() || cases.size() < 28) return 2;
+        if (!cases.is_array() || cases.size() < 37) return 2;
         for (const auto& c : cases) {
             std::string error;
             bool actual = registry.Validate(c.at("schema").get<std::string>(), c.at("document"), error);
@@ -39,4 +39,5 @@ int main(int argc, char** argv) {
         std::cout << cases.size() << " shared cases passed\n";
     } catch (const std::exception& e) { std::cerr << e.what() << "\n"; return 2; }
 }
+
 
