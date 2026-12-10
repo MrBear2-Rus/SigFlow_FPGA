@@ -1,0 +1,3 @@
+# Preserve bytes referenced by evidence SHA-256.
+replays/** -text
+n1.json -text

@@ -1,0 +1,2 @@
+# Preserve bundle artifacts exactly across Windows checkouts.
+**/* -text
