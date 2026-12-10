@@ -18,6 +18,16 @@ add_test(NAME he9_n1_05_bundle_checks COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tests/humannize/acceptance/test_validator.py")
 add_test(NAME he9_n1_01_compiler_deps COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tests/humannize/n1_acceptance/test_capture_compiler_deps.py")
+if(WIN32)
+    # Locked local profile; missing checkout/tool is a failure rather than a skip.
+    add_test(NAME he9_n1_03_uart_core_frontend COMMAND pwsh -NoProfile -File
+        "${CMAKE_SOURCE_DIR}/tests/humannize/opentitan/lint_uart_core.ps1")
+    add_test(NAME he9_n1_03_uart_top_frontend COMMAND pwsh -NoProfile -File
+        "${CMAKE_SOURCE_DIR}/tests/humannize/opentitan/lint_uart_top.ps1"
+        -DependencyOutput "${CMAKE_BINARY_DIR}/uart-deps")
+    set_tests_properties(he9_n1_03_uart_core_frontend he9_n1_03_uart_top_frontend
+        PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" LABELS "n1;local-profile")
+endif()
 
 add_executable(eda_job_service_smoke job_service_smoke.cpp)
 target_link_libraries(eda_job_service_smoke PRIVATE eda_core eda_platform)

@@ -13,3 +13,5 @@ UART 顶层补充：在上述稀疏检出的基础上执行 `git -C build-n1-ope
 依赖追踪：`pwsh -NoProfile -File tests/humannize/opentitan/lint_uart_top.ps1 -DependencyOutput build-n1-baseline/uart-deps` 以 `--cc --MMD` 生成 `Vuart__ver.d`；`python tests/humannize/opentitan/check_top_dependencies.py build-n1-baseline/uart-deps/Vuart__ver.d` 与本机记录的 51 个唯一输入及 SHA-256 比较。该清单针对本次 Earl Grey、SYNTHESIS 和 Verilator 配置，含工具自带文件；哈希在执行后采集，不证明执行期间文件未变化，其他配置需重新取证。
 
 依赖模式现在在执行前校验记录的 51 项内容，强制 Verilator 重新展开，随后核对本次生成的依赖集合与摘要；错误源码目录负例返回非零。前后哈希仍不能排除执行期间修改后恢复的竞态，不能替代不可变快照。
+
+Windows 构建启用契约测试时，`he9_n1_03_uart_core_frontend` 和 `he9_n1_03_uart_top_frontend` 已注册到 CTest，标签为 `n1;local-profile`。固定检出、工具或摘要不可用时测试失败，不计作跳过；其他平台尚无等效注册。测试只覆盖上述前端探针，不等于 N1-T03 完整验收。
