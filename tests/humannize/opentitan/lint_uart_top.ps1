@@ -1,4 +1,4 @@
-param([string]$SourceRoot = 'build-n1-opentitan', [string]$Verilator = 'external/fpga-tools/runtime/verilator/bin/verilator_bin.exe')
+param([string]$SourceRoot = 'build-n1-opentitan', [string]$Verilator = 'external/fpga-tools/runtime/verilator/bin/verilator_bin.exe', [string]$DependencyOutput = '')
 $ErrorActionPreference = 'Stop'
 $sha = (& git -C $SourceRoot rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $sha -ne '7f8336f6a507d550e0e745ccbd44fdf7f3de0fa2') { throw 'OpenTitan checkout does not match fixed revision' }
@@ -12,7 +12,8 @@ $packages = @('hw/ip/prim/rtl/prim_util_pkg.sv','hw/ip/prim/rtl/prim_count_pkg.s
  'hw/ip/tlul/rtl/tlul_pkg.sv','hw/top_earlgrey/rtl/autogen/top_racl_pkg.sv',
  'hw/ip/prim/rtl/prim_subreg_pkg.sv','hw/ip/uart/rtl/uart_reg_pkg.sv',
  'hw/ip/uart/rtl/uart.sv') | ForEach-Object { Join-Path $SourceRoot $_ }
-& $Verilator --lint-only -Wno-fatal -DSYNTHESIS --top-module uart "-I$SourceRoot/hw/ip/prim/rtl" `
+$mode = if ($DependencyOutput) { @('--cc', '--MMD', '--Mdir', $DependencyOutput) } else { @('--lint-only') }
+& $Verilator @mode -Wno-fatal -DSYNTHESIS --top-module uart "-I$SourceRoot/hw/ip/prim/rtl" `
  -y "$SourceRoot/hw/ip/prim/rtl" -y "$SourceRoot/hw/ip/prim_generic/rtl" `
  -y "$SourceRoot/hw/ip/tlul/rtl" -y "$SourceRoot/hw/ip/uart/rtl" @packages
 exit $LASTEXITCODE
