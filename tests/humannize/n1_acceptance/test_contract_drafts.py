@@ -18,6 +18,8 @@ class ContractDraftTest(unittest.TestCase):
     def test_shared_cases(self):
         cases = json.loads((ROOT / 'golden.json').read_text(encoding='utf-8'))
         self.assertGreaterEqual(len(cases), 45)
+        self.assertGreaterEqual(sum(case["valid"] is False for case in cases), 12,
+                                "N1-T02 requires at least twelve schema refusal cases")
         for case in cases:
             schema = json.loads((ROOT / (case['schema'] + '.schema.json')).read_text(encoding='utf-8'))
             Draft7Validator.check_schema(schema)

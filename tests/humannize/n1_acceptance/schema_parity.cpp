@@ -14,10 +14,16 @@ int main(int argc, char** argv) {
             if (!registry.RegisterSchema(name, read(root + "/" + name + ".schema.json"))) return 2;
         const auto cases = read(root + "/golden.json");
         if (!cases.is_array() || cases.size() < 45) return 2;
+        std::size_t refusals = 0;
         for (const auto& c : cases) {
+            if (!c.at("valid").get<bool>()) ++refusals;
             std::string error;
             bool actual = registry.Validate(c.at("schema").get<std::string>(), c.at("document"), error);
             if (actual != c.at("valid").get<bool>()) { std::cerr << c.at("name") << ": " << error << "\n"; return 1; }
+        }
+        if (refusals < 12) {
+            std::cerr << "N1-T02 requires at least twelve schema refusal cases\n";
+            return 2;
         }
         const auto scopes = read(root + "/scope_golden.json");
         if (!scopes.is_array() || scopes.size() < 8) return 2;
@@ -36,7 +42,7 @@ int main(int argc, char** argv) {
             std::cerr << "object property bounds failed\n";
             return 1;
         }
-        std::cout << cases.size() << " shared cases passed\n";
+        std::cout << cases.size() << " shared cases passed (" << refusals << " refusals)\n";
     } catch (const std::exception& e) { std::cerr << e.what() << "\n"; return 2; }
 }
 
