@@ -1,4 +1,5 @@
 #include "eda-core/SchemaRegistry.h"
+#include <eda/api/ProContextScope.h>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -17,6 +18,14 @@ int main(int argc, char** argv) {
             std::string error;
             bool actual = registry.Validate(c.at("schema").get<std::string>(), c.at("document"), error);
             if (actual != c.at("valid").get<bool>()) { std::cerr << c.at("name") << ": " << error << "\n"; return 1; }
+        }
+        const auto scopes = read(root + "/scope_golden.json");
+        if (!scopes.is_array() || scopes.size() < 8) return 2;
+        for (const auto& c : scopes) {
+            if (eda::SameProScope(c.at("left"), c.at("right")) != c.at("matches").get<bool>()) {
+                std::cerr << "scope mismatch: " << c.at("name") << "\n";
+                return 1;
+            }
         }
         if (!registry.RegisterSchema("property_bounds", {{"type", "object"}, {"minProperties", 1}, {"maxProperties", 2}})) return 2;
         std::string error;

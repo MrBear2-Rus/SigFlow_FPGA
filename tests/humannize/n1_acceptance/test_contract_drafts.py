@@ -1,9 +1,20 @@
 import json
+import importlib.util
 from pathlib import Path
 import unittest
 from jsonschema import Draft7Validator
 ROOT = Path(__file__).resolve().parents[3] / 'contracts/pro-agent/v1'
 class ContractDraftTest(unittest.TestCase):
+    def test_shared_scope_cases(self):
+        module_path = ROOT.parents[2] / 'agent/src/sigflow_pro_agent/scope.py'
+        spec = importlib.util.spec_from_file_location('pro_scope', module_path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        cases = json.loads((ROOT / 'scope_golden.json').read_text(encoding='utf-8'))
+        self.assertGreaterEqual(len(cases), 8)
+        for case in cases:
+            with self.subTest(case=case['name']):
+                self.assertEqual(module.same_pro_scope(case['left'], case['right']), case['matches'])
     def test_shared_cases(self):
         cases = json.loads((ROOT / 'golden.json').read_text(encoding='utf-8'))
         self.assertGreaterEqual(len(cases), 28)

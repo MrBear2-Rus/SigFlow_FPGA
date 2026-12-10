@@ -15,3 +15,5 @@ N1-T02 应先定义 Context、Problem、Evidence 的最小形状与 C++/Python �
 claim.schema.json 是命题四轴及事实/推断状态的形状草案；通过 Schema 仅证明字段和枚举合法，不证明命题正确或状态组合有效。
 
 
+
+`scope_golden.json` 用于 C++ `SameProScope` 和 Python `same_pro_scope` 的一致性测试：不同 snapshot/target、缺失、空值或错误类型均拒绝。该函数只比较已提供的两个作用域，不提供身份认证、Schema 校验或数据适用性；尚未接入生产调用链。

@@ -1,0 +1,95 @@
+[
+  {
+    "name": "same",
+    "left": {
+      "snapshot_id": "s1",
+      "target_id": "t1"
+    },
+    "right": {
+      "snapshot_id": "s1",
+      "target_id": "t1"
+    },
+    "matches": true
+  },
+  {
+    "name": "other-target",
+    "left": {
+      "snapshot_id": "s1",
+      "target_id": "t1"
+    },
+    "right": {
+      "snapshot_id": "s1",
+      "target_id": "t2"
+    },
+    "matches": false
+  },
+  {
+    "name": "other-snapshot",
+    "left": {
+      "snapshot_id": "s1",
+      "target_id": "t1"
+    },
+    "right": {
+      "snapshot_id": "s2",
+      "target_id": "t1"
+    },
+    "matches": false
+  },
+  {
+    "name": "missing-target",
+    "left": {
+      "snapshot_id": "s1",
+      "target_id": "t1"
+    },
+    "right": {
+      "snapshot_id": "s1"
+    },
+    "matches": false
+  },
+  {
+    "name": "empty-snapshot",
+    "left": {
+      "snapshot_id": "s1",
+      "target_id": "t1"
+    },
+    "right": {
+      "snapshot_id": "",
+      "target_id": "t1"
+    },
+    "matches": false
+  },
+  {
+    "name": "wrong-type",
+    "left": {
+      "snapshot_id": "s1",
+      "target_id": "t1"
+    },
+    "right": {
+      "snapshot_id": "s1",
+      "target_id": 1
+    },
+    "matches": false
+  },
+  {
+    "name": "missing-left",
+    "left": null,
+    "right": {
+      "snapshot_id": "s1",
+      "target_id": "t1"
+    },
+    "matches": false
+  },
+  {
+    "name": "extra-field",
+    "left": {
+      "snapshot_id": "s1",
+      "target_id": "t1"
+    },
+    "right": {
+      "snapshot_id": "s1",
+      "target_id": "t1",
+      "other": "ignored"
+    },
+    "matches": true
+  }
+]
