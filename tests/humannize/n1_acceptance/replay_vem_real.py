@@ -33,6 +33,7 @@ def main():
     parser.add_argument('--compiler-bin', required=True)
     parser.add_argument('--object-root', required=True)
     parser.add_argument('--cxx-flags', default='-O1 -Wa,-mbig-obj')
+    parser.add_argument('--unix-bin', default='D:/Program_Files/Git/usr/bin')
     args=parser.parse_args()
     base=Path(args.output).resolve();base.mkdir(parents=True,exist_ok=False)
     source=base/'source';source.mkdir()
@@ -59,7 +60,10 @@ def main():
     vroot=Path(args.verilator_root).resolve(strict=True)
     uvm=Path(args.uvm_src).resolve(strict=True)
     system=Path(os.environ['SystemRoot'])
-    paths=[compiler,Path(sys.executable).parent,system/'System32',system,
+    unix_bin=Path(args.unix_bin).resolve(strict=True)
+    for utility in ['sh.exe','cat.exe','xargs.exe']:
+        if not (unix_bin/utility).is_file():raise FileNotFoundError(unix_bin/utility)
+    paths=[compiler,unix_bin,Path(sys.executable).parent,system/'System32',system,
            system/'System32/WindowsPowerShell/v1.0',Path('D:/Program_Files/Git/cmd')]
     runtime=base/'runtime';runtime.mkdir()
     env.update(PATH=os.pathsep.join(map(str,paths)),SIGFLOW_VERILATOR_BIN=str(vroot/'bin/verilator_bin.exe'),
@@ -68,15 +72,18 @@ def main():
         MAKE=str(compiler/'make.exe'),PYTHONDONTWRITEBYTECODE='1',
         TEMP=str(runtime),TMP=str(runtime),LOCALAPPDATA=str(runtime),
         SIGFLOW_VEM_ARTIFACT_DIR=str(base/'artifacts'),SIGFLOW_VEM_REQUIRE_REAL='1')
+    env['SHELL']=(unix_bin/'sh.exe').as_posix()
+    env['MAKEFLAGS']=(env.get('MAKEFLAGS','')+' SHELL='+env['SHELL']).strip()
     sys.path.insert(0,str(source/'tests/verification/project'))
     from backend.toolchain import Toolchain
     chain=Toolchain.discover(env)
     tool_before={'identity':chain.as_dict(),'cxx_sha256':sha(compiler/'g++.exe'),
         'make_sha256':sha(compiler/'make.exe'),
+        'unix_utilities':{name:sha(unix_bin/name) for name in ['sh.exe','cat.exe','xargs.exe']},
         'verilator_include_sha256':Toolchain._tree_digest(vroot/'include')}
     report={'schema_version':'sigflow.vem-real-replay.v1','started_utc':datetime.now(timezone.utc).isoformat(),
         'source_manifest_sha256':sha(base/'source-manifest.json'),'driver_sha256':sha(base/'driver.py'),'tools_before':tool_before,
-        'environment':{k:env[k] for k in ['PATH','CXX','CXXFLAGS','MAKE','TEMP','TMP','LOCALAPPDATA',
+        'environment':{k:env[k] for k in ['PATH','CXX','CXXFLAGS','MAKE','MAKEFLAGS','SHELL','TEMP','TMP','LOCALAPPDATA',
             'SIGFLOW_VERILATOR_BIN','SIGFLOW_VERILATOR_ROOT','SIGFLOW_UVM_SRC',
             'PYTHONDONTWRITEBYTECODE','SIGFLOW_VEM_ARTIFACT_DIR','SIGFLOW_VEM_REQUIRE_REAL']},
         'steps':[],'status':'RUNNING',
@@ -123,6 +130,8 @@ def main():
         if expected_files!=actual_files:raise RuntimeError('sealed source file set changed')
         for item in inputs:
             if sha(source/item['path'])!=item['sha256']:raise RuntimeError('sealed source changed: '+item['path'])
+        for name,digest in tool_before['unix_utilities'].items():
+            if sha(unix_bin/name)!=digest:raise RuntimeError('Unix build utility changed')
         after=Toolchain.discover(env)
         if after.fingerprint()!=chain.fingerprint() or sha(compiler/'g++.exe')!=tool_before['cxx_sha256'] or \
            sha(compiler/'make.exe')!=tool_before['make_sha256'] or \

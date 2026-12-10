@@ -1,0 +1,16 @@
+      |                                                                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Vtb_fa_top_sf_fa_pkg__03a__03afa_coverage__02e__vlAnonCG_cg_fa__Vclpkg__0.cpp:28:83: warning: unknown escape sequence: '\s'
+   28 |     this->__PVT____Vcp_cp_cout.addSingleNamer(VlCovBinKind::KIND_NORMAL, "carry", "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-source-proof-v2/vem-real-attempt3/source/tests/verification/project/pkg/fa\sf_fa_pkg.sv", 142, 14);
+      |                                                                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/probes/verilator-v5.052-autoconf-src/include/verilated_dpi.h:34,
+                 from Vtb_fa_top__pch.h:21:
+D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/probes/verilator-v5.052-autoconf-src/include/vltstd/svdpi.h:147:22: warning: 'dllimport' attribute ignored [-Wattributes]
+  147 | XXTERN typedef void* svScope;
+      |                      ^~~~~~~
+D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/probes/verilator-v5.052-autoconf-src/include/vltstd/svdpi.h:150:22: warning: 'dllimport' attribute ignored [-Wattributes]
+  150 | XXTERN typedef void* svOpenArrayHandle;
+      |                      ^~~~~~~~~~~~~~~~~
+0 was unexpected at this time.
+make: *** [D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/probes/verilator-v5.052-autoconf-src/include/verilated.mk:255: Vtb_fa_top__ALL.a] Error 255
+%Error: 'E:\\download\\x86_64-12.2.0-release-posix-seh-rt_v10-rev0\\mingw64\\bin\\make.exe -C E:/EDA_Race/n1-vem-attempt3/full_adder_20261210T122856.696766Z_3 -f Vtb_fa_top.mk -j 1' exited with 2
+        ... See the manual at https://verilator.org/verilator_doc.html?v=5.052 for more assistance.

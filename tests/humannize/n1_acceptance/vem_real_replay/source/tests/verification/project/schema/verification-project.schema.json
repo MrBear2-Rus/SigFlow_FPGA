@@ -1,0 +1,290 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "sigflow.verification-project.v1",
+  "title": "SigFlow verification project description",
+  "description": "One loader and one execution entry serve every design class. Protocol detail lives in the component package and in this file's free-form config block, so no protocol-specific key is required here: a combinational instance and a clocked serial instance satisfy the same schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "case_id",
+    "design",
+    "verification",
+    "components",
+    "config",
+    "tests",
+    "requirements"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sigflow.verification-project.v1"
+    },
+    "case_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable instance identifier; also the artifact directory name."
+    },
+    "title": {
+      "type": "string"
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "top_module",
+        "sources"
+      ],
+      "properties": {
+        "design_project": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Optional reference to the design-side project file (for example a sigflow.project). Verification reuses that file's source list when it is present instead of duplicating it."
+        },
+        "top_module": {
+          "type": "string",
+          "description": "DUT top module name."
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "Repository-relative RTL sources for the nominal design."
+        },
+        "mutants": {
+          "type": "object",
+          "default": {},
+          "description": "Named preset defects. Each value replaces the source list for the scenario that selects it; the nominal RTL is never modified.",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "interfaces",
+        "packages",
+        "tb_top",
+        "tb_top_module"
+      ],
+      "properties": {
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Interface definitions, compiled before the packages that reference them."
+        },
+        "packages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "UVM packages in dependency order (platform core first)."
+        },
+        "tb_top": {
+          "type": "string"
+        },
+        "tb_top_module": {
+          "type": "string"
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Property/checker modules compiled after the packages and attached to the design with bind; the RTL is never edited."
+        },
+        "coverage": {
+          "type": "boolean",
+          "default": false,
+          "description": "Instrument the build with --coverage so the run writes coverage.dat with per-bin records. Off by default: the instrumentation inflates the generated UVM class file past the MinGW PE section limit for large testbenches."
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Component packages with version and declared dependencies.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "package",
+          "version",
+          "role",
+          "depends_on"
+        ],
+        "properties": {
+          "package": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "core",
+              "protocol",
+              "checker",
+              "coverage"
+            ]
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "config": {
+      "type": "object",
+      "description": "Free-form configuration. Keys are declared by the component package, not by the platform: a protocol may use clk_hz/baud, another may use settle_ns, and neither is required by this schema.",
+      "additionalProperties": true
+    },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Scenario catalog. The same entry point discovers and selects these across every project.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "test",
+          "expect",
+          "markers"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          },
+          "test": {
+            "type": "string",
+            "description": "UVM test class name, selected through +UVM_TESTNAME."
+          },
+          "expect": {
+            "enum": [
+              "pass",
+              "verification_fail",
+              "assertion_fail",
+              "uvm_fatal"
+            ],
+            "description": "pass: the run must be clean. verification_fail: the run must report the declared error ids and at least one non-passing scoreboard; this is how a preset defect or a checker negative is registered."
+          },
+          "markers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Markers that must appear in the run log."
+          },
+          "error_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Extra plusargs for this scenario."
+          },
+          "config": {
+            "type": "object",
+            "description": "Per-scenario configuration overrides.",
+            "additionalProperties": true
+          },
+          "mutant": {
+            "type": "string",
+            "description": "Selects a named preset defect from design.mutants."
+          },
+          "min_matched": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Minimum total number of matched transactions across all scoreboard summaries."
+          },
+          "fatal_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "require_scoreboard": {
+            "type": "boolean",
+            "default": true,
+            "description": "False for unit scenarios that exercise a model or checker directly without an environment; such a run is not expected to print a scoreboard summary."
+          },
+          "absent_markers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Markers that must NOT appear (for example an assertion violation on a clean run)."
+          },
+          "min_coverage": {
+            "type": "object",
+            "description": "Per-covergroup floor: group name -> minimum per-instance coverage percentage.",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "description": "REQ -> check -> scenario -> coverage traceability. Every requirement must name a scenario that exists in tests.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement",
+          "source",
+          "check",
+          "scenario",
+          "coverage"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the requirement comes from (RTL file/line, spec clause, or an acceptance item)."
+          },
+          "check": {
+            "type": "string"
+          },
+          "scenario": {
+            "type": "string"
+          },
+          "coverage": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

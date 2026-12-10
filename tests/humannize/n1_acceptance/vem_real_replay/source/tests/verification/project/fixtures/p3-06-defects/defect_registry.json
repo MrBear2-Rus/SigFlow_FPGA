@@ -1,0 +1,154 @@
+{
+  "schema": "sigflow.defect-registry.v1",
+  "title": "P3-06 cross-class preset-defect matrix",
+  "statement": "Every entry is a single-statement change to the unmodified RTL, exercised through the same project description and entry point, and detected by the checker named in detected_by. The set is not claimed to be exhaustive: it demonstrates that the environment has checking capability for both design classes, not that any arbitrary bug would be caught.",
+  "counts": {
+    "total": 7,
+    "uart": 4,
+    "full_adder": 3
+  },
+  "defects": [
+    {
+      "id": "UA-D1",
+      "design_class": "uart",
+      "mutant": "sf_uart_link_idle_low.sv",
+      "mechanism": "serial line is not idle high between frames",
+      "detected_by": "assertion UA-01",
+      "scenario": "idle_level_defect",
+      "expected_signature": "SF_ASSERT_VIOLATION assert_id=UA-01",
+      "equivalence_note": "differs from every other entry: output level while idle, not framing or ordering",
+      "evidence": {
+        "attempt": "uart_link/20261124T141716.690862Z-c353f2f5",
+        "observed": "SF_ASSERT_LOCAL ... UA-01=30 UA-02=0 UA-03=0 UA-04=0, SF_ASSERT_SUMMARY total=30 distinct=1",
+        "note": "the byte-level scoreboard still passed, so the assertion is what closed the gap"
+      },
+      "status": "detected"
+    },
+    {
+      "id": "UA-D2",
+      "design_class": "uart",
+      "mutant": "sf_uart_link_bit_order.sv",
+      "mechanism": "transmitter sends the data bits MSB first",
+      "detected_by": "SF_SCOREBOARD (tx) with the independent decoder",
+      "scenario": "bit_order_defect",
+      "expected_signature": "SF_SCOREBOARD ... pass=0, UART_TX_PASS absent",
+      "equivalence_note": "bit ordering only; framing and idle level stay correct",
+      "evidence": {
+        "attempt": "uart_link/20261124T140653.451533Z-e691351d",
+        "observed": "SF_SCOREBOARD ... tx matched=0 mismatch=1; the decoder reassembled 0x69 from a frame carrying 0x96",
+        "note": "the first vector choice (0xA5) was bit-order symmetric and therefore blind; the scenario now sends 0x96"
+      },
+      "status": "detected"
+    },
+    {
+      "id": "UA-D3",
+      "design_class": "uart",
+      "mutant": "sf_uart_link_stop_low.sv",
+      "mechanism": "stop bit driven low",
+      "detected_by": "monitor framing check + scoreboard",
+      "scenario": "stop_bit_defect",
+      "expected_signature": "SF_DIAG kind=uart_framing_error, SF_SCOREBOARD ... pass=0",
+      "equivalence_note": "framing only; the data bits are still driven in the right order",
+      "evidence": {
+        "attempt": "uart_link/20261124T140653.451533Z-e691351d",
+        "observed": "SF_DIAG kind=uart_framing_error raw=0x14a, SF_FRAMING_ERRORS count=1, tx missing=1",
+        "note": "originally the framed-but-invalid byte was published as an observation and the defect vanished; the monitor now refuses to publish it"
+      },
+      "status": "detected"
+    },
+    {
+      "id": "UA-D4",
+      "design_class": "uart",
+      "mutant": "sf_uart_link_busy_stuck.sv",
+      "mechanism": "tx_busy never asserts",
+      "detected_by": "assertion UA-02",
+      "scenario": "busy_stuck_defect",
+      "expected_signature": "SF_ASSERT_VIOLATION assert_id=UA-02",
+      "equivalence_note": "handshake only; the serial line itself is unchanged, so byte-level checkers may still pass",
+      "evidence": {
+        "attempt": "uart_link/20261124T141716.690862Z-c353f2f5",
+        "observed": "SF_ASSERT_LOCAL ... UA-01=60 UA-02=1, SF_ASSERT_SUMMARY total=61 distinct=2",
+        "note": "assertions caught the stuck handshake while the byte-level scoreboard passed"
+      },
+      "status": "detected"
+    },
+    {
+      "id": "FA-D1",
+      "design_class": "full_adder",
+      "mutant": "full_adder_sum_defect.v",
+      "mechanism": "sum wrong for a=1,b=0,cin=1 only",
+      "detected_by": "assertion FA-01 + truth-table scoreboard",
+      "scenario": "sum_defect",
+      "expected_signature": "FA-01=1, FA-02=0, SF_SCOREBOARD mismatch=1",
+      "equivalence_note": "single combination, sum path only",
+      "evidence": {
+        "attempt": "full_adder/20261124T092318.096406Z-25481e40",
+        "observed": "FA-01=1, FA-02=0, SF_SCOREBOARD mismatch=1"
+      },
+      "status": "detected"
+    },
+    {
+      "id": "FA-D2",
+      "design_class": "full_adder",
+      "mutant": "full_adder_carry_defect.v",
+      "mechanism": "carry wrong for a=1,b=1,cin=0 and a=1,b=1,cin=1",
+      "detected_by": "assertions FA-01 and FA-02 + scoreboard",
+      "scenario": "carry_defect",
+      "expected_signature": "FA-01=2, FA-02=2, SF_SCOREBOARD mismatch=2",
+      "equivalence_note": "carry path only; the sum bits stay correct",
+      "evidence": {
+        "attempt": "full_adder/20261124T092318.096406Z-25481e40",
+        "observed": "FA-01=2, FA-02=2, SF_SCOREBOARD mismatch=2"
+      },
+      "status": "detected"
+    },
+    {
+      "id": "FA-D3",
+      "design_class": "full_adder",
+      "mutant": "full_adder_sum_or.sv",
+      "mechanism": "sum computed with OR instead of XOR",
+      "detected_by": "assertion FA-01 + truth-table scoreboard",
+      "scenario": "sum_or_defect",
+      "expected_signature": "SF_ASSERT_VIOLATION assert_id=FA-01, SF_SCOREBOARD mismatch>=2",
+      "equivalence_note": "a different sum expression, not a single-value perturbation",
+      "evidence": {
+        "attempt": "full_adder/20261124T092318.096406Z-25481e40",
+        "observed": "FA-01=3, FA-02=0, SF_SCOREBOARD mismatch=3"
+      },
+      "status": "detected"
+    }
+  ],
+  "detection_rule": "A defect counts as detected when its scenario reports the expected signature and the run is graded as the expected failure (verification_fail / assertion_fail). A correct design must still pass the same checkers, which the assertions_clean and all_combos scenarios establish.",
+  "evidence": {
+    "uart_attempt": "uart_link/20261124T140653.451533Z-e691351d and uart_link/20261124T141716.690862Z-c353f2f5",
+    "full_adder_attempt": "full_adder/20261124T092318.096406Z-25481e40"
+  },
+  "blind_spots_found": [
+    "a bit-order defect is invisible with a bit-order symmetric stimulus (0xA5); the scenario now sends 0x96",
+    "a frame with an invalid stop bit must not be published as a valid byte, otherwise the byte-level checker matches data that was never framed correctly",
+    "the scoreboard alone did not see two of the four UART defects (UA-D1, UA-D4); the assertions did, which is the reason the checker packages exist"
+  ],
+  "detected_summary": {
+    "total": 7,
+    "by_assertion": [
+      "UA-D1",
+      "UA-D4",
+      "FA-D1",
+      "FA-D2",
+      "FA-D3"
+    ],
+    "by_scoreboard": [
+      "UA-D2",
+      "FA-D1",
+      "FA-D2",
+      "FA-D3"
+    ],
+    "by_monitor_framing_check": [
+      "UA-D3"
+    ],
+    "scoreboard_alone_missed": [
+      "UA-D1",
+      "UA-D4"
+    ]
+  }
+}

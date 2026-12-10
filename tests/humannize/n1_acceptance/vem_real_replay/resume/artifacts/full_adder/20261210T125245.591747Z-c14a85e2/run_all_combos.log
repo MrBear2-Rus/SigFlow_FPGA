@@ -1,0 +1,57 @@
+UVM_INFO D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_root.svh(476) @ 0: reporter [UVM/RELNOTES] 
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  This implementation of the UVM Library deviates from the 1800.2-2020
+  standard.  See the DEVIATIONS.md file contained in the release
+  for more details.
+
+----------------------------------------------------------------
+Accellera:1800.2:UVM:2020.3.1
+
+All copyright owners for this kit are listed in NOTICE.txt
+All Rights Reserved Worldwide
+----------------------------------------------------------------
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+SF_ASSERT_REGISTRY assert_id=FA-01 req=FA-REQ-001 kind=SF_ASSERT_FUNCTIONAL instance=full_adder source=examples/full_adder/src/full_adder.v line=6
+SF_ASSERT_REGISTRY assert_id=FA-02 req=FA-REQ-002 kind=SF_ASSERT_FUNCTIONAL instance=full_adder source=examples/full_adder/src/full_adder.v line=7
+SF_ASSERT_PACKAGE instance=full_adder version=0.1.0 properties=2
+SF_ASSERT_REGISTRY assert_id=FA-01 req=FA-REQ-001 kind=SF_ASSERT_FUNCTIONAL instance=full_adder source=examples/full_adder/src/full_adder.v line=6
+SF_ASSERT_REGISTRY assert_id=FA-02 req=FA-REQ-002 kind=SF_ASSERT_FUNCTIONAL instance=full_adder source=examples/full_adder/src/full_adder.v line=7
+SF_ASSERT_PACKAGE instance=full_adder version=0.1.0 properties=2
+SF_INSTANCE role=dut index=0 name=dut_0 module=full_adder
+SF_INSTANCE role=dut index=1 name=dut_1 module=full_adder
+UVM_WARNING D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_root.svh(549) @ 0: reporter [NO_DPI_USED] We are thinking of removing support for UVM_NO_DPI.  Please try this test without it and evaluate the impact
+UVM_INFO D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_root.svh(552) @ 0: reporter [NO_DPI_TSTNAME] UVM_NO_DPI defined--getting UVM_TESTNAME directly, without DPI
+UVM_INFO @ 0: reporter [RNTST] Running test fa_all_combos_test...
+SF_DIAG kind=agent_config scope=uvm_test_top.env.agent_0 detail=protocol=full_adder active=1 num_agents=1
+UVM_INFO D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_traversal.svh(345) @ 0: reporter [UVM/COMP/NAMECHECK] This implementation of the component name checks requires DPI to be enabled
+UVM_WARNING D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_traversal.svh(314) @ 0: reporter [NO_VISIT_CHECK] Because UVM_REGEX_NO_DPI is defined, no uvm component name constraints will be checked
+SF_COVERAGE name=fa.cg_fa instance=uvm_test_top.env.agent_0.mon req=FA-REQ-001,FA-REQ-002 samples=8 coverage=100.00 bins=10 combo=8 cout=2 cross=0
+SF_SCOREBOARD scope=uvm_test_top.env.sb_0 matched=8 mismatch=0 missing=0 duplicate=0 unexpected=0 reset=0 timeout=0 pass=1
+FA_COMBOS_PASS expected=8 matched=8
+SF_CASE_PASS case=full_adder_all_combos
+UVM_INFO D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_report_server.svh(1009) @ 10000: reporter [UVM/REPORT/SERVER] 
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :    4
+UVM_WARNING :    2
+UVM_ERROR :    0
+UVM_FATAL :    0
+** Report counts by id
+[NO_DPI_TSTNAME]     1
+[NO_DPI_USED]     1
+[NO_VISIT_CHECK]     1
+[RNTST]     1
+[UVM/COMP/NAMECHECK]     1
+[UVM/RELNOTES]     1
+
+- D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_root.svh:633: Verilog $finish
+SF_ASSERT_LOCAL instance=full_adder version=0.1.0 FA-01=0 FA-02=0
+SF_ASSERT_SUMMARY total=0 distinct=0 registered=4
+SF_ASSERT_LOCAL instance=full_adder version=0.1.0 FA-01=0 FA-02=0
+- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05
+- Verilator: $finish at 10ns; walltime 0.010 s; speed 970.544 ns/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 14 MB

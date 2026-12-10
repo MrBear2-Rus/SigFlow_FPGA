@@ -1,0 +1,46 @@
+Test project E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline
+      Start 134: he9_n1_04_draft_behavior
+ 1/16 Test #134: he9_n1_04_draft_behavior .........   Passed    0.28 sec
+      Start 135: he9_n1_04_transaction
+ 2/16 Test #135: he9_n1_04_transaction ............   Passed    0.17 sec
+      Start 136: he9_n1_04_configure_failure
+ 3/16 Test #136: he9_n1_04_configure_failure ......   Passed    0.55 sec
+      Start 137: he9_n1_04_runner_contract
+ 4/16 Test #137: he9_n1_04_runner_contract ........   Passed    0.08 sec
+      Start 142: he9_n1_02_schema_parity
+ 5/16 Test #142: he9_n1_02_schema_parity ..........   Passed    0.02 sec
+      Start 143: he9_n1_02_schema_python
+ 6/16 Test #143: he9_n1_02_schema_python ..........   Passed    0.24 sec
+      Start 144: he9_n1_05_bundle_checks
+ 7/16 Test #144: he9_n1_05_bundle_checks ..........   Passed    0.19 sec
+      Start 145: he9_n1_05_acceptance_bundles
+ 8/16 Test #145: he9_n1_05_acceptance_bundles .....   Passed    0.11 sec
+      Start 146: he9_n1_01_compiler_deps
+ 9/16 Test #146: he9_n1_01_compiler_deps ..........   Passed    0.28 sec
+      Start 147: he9_n1_03_uart_core_frontend
+10/16 Test #147: he9_n1_03_uart_core_frontend .....   Passed    0.56 sec
+      Start 148: he9_n1_03_uart_top_frontend
+11/16 Test #148: he9_n1_03_uart_top_frontend ......   Passed    0.89 sec
+      Start 149: he9_n1_03_uart_tx_sim
+12/16 Test #149: he9_n1_03_uart_tx_sim ............   Passed   13.88 sec
+      Start 150: he9_n1_03_slang_and_negatives
+13/16 Test #150: he9_n1_03_slang_and_negatives ....   Passed    1.11 sec
+      Start 154: he9_n1_01_source_snapshot
+14/16 Test #154: he9_n1_01_source_snapshot ........   Passed    0.63 sec
+      Start 155: he9_n1_06_plan_renderer
+15/16 Test #155: he9_n1_06_plan_renderer ..........   Passed    0.11 sec
+      Start 156: he9_n1_01_git_environment
+16/16 Test #156: he9_n1_01_git_environment ........   Passed    0.30 sec
+
+100% tests passed, 0 tests failed out of 16
+
+Label Time Summary:
+local-profile    =  16.45 sec*proc (4 tests)
+n1               =  18.57 sec*proc (11 tests)
+n1-t04           =   1.08 sec*proc (4 tests)
+negative         =   1.08 sec*proc (4 tests)
+supplementary    =   1.04 sec*proc (3 tests)
+
+Total Test time (real) =  19.44 sec
+
+[stderr]
