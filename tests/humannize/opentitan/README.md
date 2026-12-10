@@ -1,0 +1,7 @@
+# OpenTitan UART 前端探针
+
+在独立的 `build-n1-opentitan` 稀疏检出中使用上游提交 `7f8336f6a507d550e0e745ccbd44fdf7f3de0fa2`，来源为 lowRISC/OpenTitan，源文件保留上游 Apache-2.0 许可。准备命令为 `git clone --filter=blob:none --no-checkout https://github.com/lowRISC/opentitan.git build-n1-opentitan`，随后 `git -C build-n1-opentitan sparse-checkout set hw/ip/uart hw/ip/prim hw/ip/prim_generic hw/ip/tlul hw/top_earlgrey/ip_autogen/uart` 并 checkout 上述提交。
+
+在仓库根运行 `pwsh -NoProfile -File tests/humannize/opentitan/lint_uart_core.ps1`。2026-12-10 使用本仓库 Verilator 5.052，退出 0，报告 14 个模块，并有 3 条 WIDTHEXPAND 警告；第一次尝试遗漏 prim_count_pkg，报类型声明顺序错误，补包后成功。脚本检查提交和工作树状态，使用 SYNTHESIS 与 -Wno-fatal，警告保留。
+
+这是 UART core 前端的局部检查，并非完整 uart 顶层依赖闭包、仿真、独立 TX oracle 或官方 DV 签核。文件列表外的 include 和 Verilator 自动定位文件尚须显式清点并校验；依赖工具及固定源码的内容哈希、失败负例和领域专家确认也仍待补齐。
