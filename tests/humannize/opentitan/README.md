@@ -11,3 +11,5 @@
 UART 顶层补充：在上述稀疏检出的基础上执行 `git -C build-n1-opentitan sparse-checkout add hw/top_earlgrey/rtl`，运行 `pwsh -NoProfile -File tests/humannize/opentitan/lint_uart_top.ps1`。2026-12-10 的 Verilator 5.052 在 Earl Grey 包配置下退出 0，展开 44 个模块，报告 4 条 WIDTHEXPAND 警告；包含寄存器顶层、TL-UL 和 alert 路径。该命令使用 `-y` 自动查找模块，具体依赖尚未全部锁定；`-Wno-fatal` 不消除警告，也不代表仿真或功能验证。
 
 依赖追踪：`pwsh -NoProfile -File tests/humannize/opentitan/lint_uart_top.ps1 -DependencyOutput build-n1-baseline/uart-deps` 以 `--cc --MMD` 生成 `Vuart__ver.d`；`python tests/humannize/opentitan/check_top_dependencies.py build-n1-baseline/uart-deps/Vuart__ver.d` 与本机记录的 51 个唯一输入及 SHA-256 比较。该清单针对本次 Earl Grey、SYNTHESIS 和 Verilator 配置，含工具自带文件；哈希在执行后采集，不证明执行期间文件未变化，其他配置需重新取证。
+
+依赖模式现在在执行前校验记录的 51 项内容，强制 Verilator 重新展开，随后核对本次生成的依赖集合与摘要；错误源码目录负例返回非零。前后哈希仍不能排除执行期间修改后恢复的竞态，不能替代不可变快照。
