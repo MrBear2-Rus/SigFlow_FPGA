@@ -104,7 +104,7 @@ const char* JsonTypeName(const Json& value) {
 // "enum" 严格校验（未知枚举值必须显式失败，spec §5.1）。
 bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value,
                    const std::string& path,
-                   const SimpleSchemaRegistry::RefResolver& resolver, bool strictRefs, int depth,
+                   const SimpleSchemaRegistry::RefResolver& resolver, bool strictRefs, int depth, int refDepth,
                    std::string& error) {
     if (schema.is_boolean()) {
         if (!schema.get<bool>()) error = "false schema at " + path;
@@ -129,7 +129,7 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
             for (const auto& branch : schema[keyword]) {
                 std::string branchError;
                 if (ValidateValue(branch, rootSchema, value, path, resolver, strictRefs,
-                                  depth + 1, branchError)) ++matches;
+                                  depth + 1, refDepth, branchError)) ++matches;
             }
             if ((std::string(keyword) == "allOf" && matches != schema[keyword].size()) ||
                 (std::string(keyword) == "anyOf" && matches == 0) ||
@@ -140,7 +140,7 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
         if (schema.contains("not")) {
             std::string ignored;
             if (ValidateValue(schema["not"], rootSchema, value, path, resolver, strictRefs,
-                              depth + 1, ignored)) { error = "not mismatch at " + path; return false; }
+                              depth + 1, refDepth, ignored)) { error = "not mismatch at " + path; return false; }
         }
 
     } // sibling keywords are not evaluated for a Draft 7 reference object
@@ -152,7 +152,7 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
     if (schema.contains("$ref") && schema["$ref"].is_string()) {
         const std::string reference = schema["$ref"].get<std::string>();
         const std::string at = path.empty() ? std::string("$") : path;
-        if (depth >= kMaxRefDepth) {
+        if (refDepth >= kMaxRefDepth) {
             error = "unresolved $ref chain too deep at " + at + ": " + reference;
             return false;
         }
@@ -183,7 +183,7 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
             return true;
         }
         if (!ValidateValue(target, targetRoot, value, path, resolver, strictRefs, depth + 1,
-                           error)) return false;
+                           refDepth + 1, error)) return false;
         if (draft7Reference) return true;
     }
 
@@ -306,7 +306,7 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
         for (auto it = value.begin(); it != value.end(); ++it) {
             if (properties.contains(it.key())) continue;
             if (!ValidateValue(schema["additionalProperties"], rootSchema, it.value(),
-                               path + "." + it.key(), resolver, strictRefs, depth + 1, error)) return false;
+                               path + "." + it.key(), resolver, strictRefs, depth + 1, refDepth, error)) return false;
         }
     }
 
@@ -316,7 +316,7 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
             const auto found = propertySchema.find(it.key());
             if (found == propertySchema.end()) continue;  // 未声明字段：按契约忽略
             if (!ValidateValue(*found, rootSchema, it.value(), path + "." + it.key(), resolver,
-                               strictRefs, depth + 1, error)) {
+                               strictRefs, depth + 1, refDepth, error)) {
                 return false;
             }
         }
@@ -327,7 +327,7 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
         for (std::size_t index = 0; index < value.size(); ++index) {
             if (!ValidateValue(itemSchema, rootSchema, value[index],
                                path + "[" + std::to_string(index) + "]", resolver, strictRefs,
-                               depth + 1, error)) {
+                               depth + 1, refDepth, error)) {
                 return false;
             }
         }
@@ -387,7 +387,7 @@ bool SimpleSchemaRegistry::Validate(const std::string& id, const Json& document,
 
     // 值域校验：type/required/enum/const/properties/items（含可解析的 $ref）。
     try {
-        return ValidateValue(schema, schema, document, std::string(), resolver, strictRefs, 0, error);
+        return ValidateValue(schema, schema, document, std::string(), resolver, strictRefs, 0, 0, error);
     } catch (const InvalidSchema& invalid) {
         error = invalid.what();
         return false;

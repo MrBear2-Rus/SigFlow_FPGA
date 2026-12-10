@@ -45,6 +45,17 @@ int main(int argc, char** argv) {
                 return 1;
             }
         }
+        if (!registry.RegisterSchema("ref_cycle", eda::Json::parse(R"json({
+            "$schema":"http://json-schema.org/draft-07/schema#",
+            "definitions":{"loop":{"$ref":"#/definitions/loop"}},
+            "$ref":"#/definitions/loop"
+        })json"))) return 2;
+        std::string refError;
+        if (registry.Validate("ref_cycle", nullptr, refError) ||
+            refError.find("chain too deep") == std::string::npos) {
+            std::cerr << "cyclic reference must remain bounded\n";
+            return 1;
+        }
         if (!registry.RegisterSchema("property_bounds", {{"type", "object"}, {"minProperties", 1}, {"maxProperties", 2}})) return 2;
         std::string error;
         if (registry.Validate("property_bounds", eda::Json::object(), error) ||

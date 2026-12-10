@@ -203,5 +203,435 @@
     "document": "abc",
     "valid": true,
     "schema_valid": true
+  },
+  {
+    "name": "deep-object-one-reference-valid",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "child": {
+          "type": "object",
+          "properties": {
+            "child": {
+              "type": "object",
+              "properties": {
+                "child": {
+                  "type": "object",
+                  "properties": {
+                    "child": {
+                      "type": "object",
+                      "properties": {
+                        "child": {
+                          "type": "object",
+                          "properties": {
+                            "child": {
+                              "type": "object",
+                              "properties": {
+                                "child": {
+                                  "type": "object",
+                                  "properties": {
+                                    "child": {
+                                      "type": "object",
+                                      "properties": {
+                                        "child": {
+                                          "type": "object",
+                                          "properties": {
+                                            "child": {
+                                              "type": "object",
+                                              "properties": {
+                                                "child": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "child": {
+                                                      "type": "object",
+                                                      "properties": {
+                                                        "child": {
+                                                          "type": "object",
+                                                          "properties": {
+                                                            "child": {
+                                                              "type": "object",
+                                                              "properties": {
+                                                                "child": {
+                                                                  "type": "object",
+                                                                  "properties": {
+                                                                    "child": {
+                                                                      "type": "object",
+                                                                      "properties": {
+                                                                        "child": {
+                                                                          "type": "object",
+                                                                          "properties": {
+                                                                            "child": {
+                                                                              "type": "object",
+                                                                              "properties": {
+                                                                                "child": {
+                                                                                  "type": "object",
+                                                                                  "properties": {
+                                                                                    "child": {
+                                                                                      "$ref": "#/definitions/text"
+                                                                                    }
+                                                                                  },
+                                                                                  "required": [
+                                                                                    "child"
+                                                                                  ]
+                                                                                }
+                                                                              },
+                                                                              "required": [
+                                                                                "child"
+                                                                              ]
+                                                                            }
+                                                                          },
+                                                                          "required": [
+                                                                            "child"
+                                                                          ]
+                                                                        }
+                                                                      },
+                                                                      "required": [
+                                                                        "child"
+                                                                      ]
+                                                                    }
+                                                                  },
+                                                                  "required": [
+                                                                    "child"
+                                                                  ]
+                                                                }
+                                                              },
+                                                              "required": [
+                                                                "child"
+                                                              ]
+                                                            }
+                                                          },
+                                                          "required": [
+                                                            "child"
+                                                          ]
+                                                        }
+                                                      },
+                                                      "required": [
+                                                        "child"
+                                                      ]
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "child"
+                                                  ]
+                                                }
+                                              },
+                                              "required": [
+                                                "child"
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "child"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "child"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "child"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "child"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "child"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "child"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "child"
+                  ]
+                }
+              },
+              "required": [
+                "child"
+              ]
+            }
+          },
+          "required": [
+            "child"
+          ]
+        }
+      },
+      "required": [
+        "child"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "definitions": {
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "document": {
+      "child": {
+        "child": {
+          "child": {
+            "child": {
+              "child": {
+                "child": {
+                  "child": {
+                    "child": {
+                      "child": {
+                        "child": {
+                          "child": {
+                            "child": {
+                              "child": {
+                                "child": {
+                                  "child": {
+                                    "child": {
+                                      "child": {
+                                        "child": {
+                                          "child": {
+                                            "child": "ok"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "valid": true,
+    "schema_valid": true
+  },
+  {
+    "name": "deep-object-one-reference-invalid-leaf",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "child": {
+          "type": "object",
+          "properties": {
+            "child": {
+              "type": "object",
+              "properties": {
+                "child": {
+                  "type": "object",
+                  "properties": {
+                    "child": {
+                      "type": "object",
+                      "properties": {
+                        "child": {
+                          "type": "object",
+                          "properties": {
+                            "child": {
+                              "type": "object",
+                              "properties": {
+                                "child": {
+                                  "type": "object",
+                                  "properties": {
+                                    "child": {
+                                      "type": "object",
+                                      "properties": {
+                                        "child": {
+                                          "type": "object",
+                                          "properties": {
+                                            "child": {
+                                              "type": "object",
+                                              "properties": {
+                                                "child": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "child": {
+                                                      "type": "object",
+                                                      "properties": {
+                                                        "child": {
+                                                          "type": "object",
+                                                          "properties": {
+                                                            "child": {
+                                                              "type": "object",
+                                                              "properties": {
+                                                                "child": {
+                                                                  "type": "object",
+                                                                  "properties": {
+                                                                    "child": {
+                                                                      "type": "object",
+                                                                      "properties": {
+                                                                        "child": {
+                                                                          "type": "object",
+                                                                          "properties": {
+                                                                            "child": {
+                                                                              "type": "object",
+                                                                              "properties": {
+                                                                                "child": {
+                                                                                  "type": "object",
+                                                                                  "properties": {
+                                                                                    "child": {
+                                                                                      "$ref": "#/definitions/text"
+                                                                                    }
+                                                                                  },
+                                                                                  "required": [
+                                                                                    "child"
+                                                                                  ]
+                                                                                }
+                                                                              },
+                                                                              "required": [
+                                                                                "child"
+                                                                              ]
+                                                                            }
+                                                                          },
+                                                                          "required": [
+                                                                            "child"
+                                                                          ]
+                                                                        }
+                                                                      },
+                                                                      "required": [
+                                                                        "child"
+                                                                      ]
+                                                                    }
+                                                                  },
+                                                                  "required": [
+                                                                    "child"
+                                                                  ]
+                                                                }
+                                                              },
+                                                              "required": [
+                                                                "child"
+                                                              ]
+                                                            }
+                                                          },
+                                                          "required": [
+                                                            "child"
+                                                          ]
+                                                        }
+                                                      },
+                                                      "required": [
+                                                        "child"
+                                                      ]
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "child"
+                                                  ]
+                                                }
+                                              },
+                                              "required": [
+                                                "child"
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "child"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "child"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "child"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "child"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "child"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "child"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "child"
+                  ]
+                }
+              },
+              "required": [
+                "child"
+              ]
+            }
+          },
+          "required": [
+            "child"
+          ]
+        }
+      },
+      "required": [
+        "child"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "definitions": {
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "document": {
+      "child": {
+        "child": {
+          "child": {
+            "child": {
+              "child": {
+                "child": {
+                  "child": {
+                    "child": {
+                      "child": {
+                        "child": {
+                          "child": {
+                            "child": {
+                              "child": {
+                                "child": {
+                                  "child": {
+                                    "child": {
+                                      "child": {
+                                        "child": {
+                                          "child": {
+                                            "child": 7
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "valid": false,
+    "schema_valid": true
   }
 ]
