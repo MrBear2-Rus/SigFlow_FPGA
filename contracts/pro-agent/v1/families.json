@@ -1,0 +1,17 @@
+{
+  "schema_version": "sigflow.pro.contract-families.v0",
+  "status": "draft",
+  "families": [
+    {"id":"C01","name":"Context/Entity/SourceAuthority","initial_tasks":["N1-T02","N2-T01"]},
+    {"id":"C02","name":"Problem/Intent/Frame","initial_tasks":["N1-T02","N5-T01"]},
+    {"id":"C03","name":"Task/Team/Blackboard","initial_tasks":["N4-T01","N4-T02"]},
+    {"id":"C04","name":"Tool/Capability/Privacy","initial_tasks":["N2-T04","N4-T03"]},
+    {"id":"C05","name":"Edit/PatchSet/Candidate","initial_tasks":["N5-T04","N6-T01"]},
+    {"id":"C06","name":"Evidence/Claim/Applicability","initial_tasks":["N2-T02","N3-T02"]},
+    {"id":"C07","name":"VerificationSummary/Challenge","initial_tasks":["N5-T03","N7-T01"]},
+    {"id":"C08","name":"HumanDecision/Waiver","initial_tasks":["N3-T04","N7-T02","N7-T03"]},
+    {"id":"C09","name":"Grant/Approval/Commit","initial_tasks":["N2-T04","N7-T04"]},
+    {"id":"C10","name":"Knowledge/Experiment","initial_tasks":["N8-T02","N8-T04"]},
+    {"id":"C11","name":"Attention/EventCursor","initial_tasks":["N3-T03"]}
+  ]
+}
