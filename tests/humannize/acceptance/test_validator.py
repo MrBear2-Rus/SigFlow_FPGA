@@ -3,6 +3,8 @@ import hashlib
 import tempfile
 from pathlib import Path
 import unittest
+import json
+from jsonschema import Draft7Validator
 from validator import InvalidBundle, validate
 
 class BundleTests(unittest.TestCase):
@@ -16,6 +18,9 @@ class BundleTests(unittest.TestCase):
                 'cases':[{'id':'case-1','status':'passed','assertions':1}],
                 'artifacts':[{'path':'report.txt','sha256':hashlib.sha256(b'result').hexdigest()}]}
             self.assertTrue(validate(bundle, root))
+            schema = json.loads((Path(__file__).parent / 'manifest.schema.json').read_text(encoding='utf-8'))
+            Draft7Validator.check_schema(schema)
+            self.assertTrue(Draft7Validator(schema).is_valid(bundle))
             variants=[]
             for key, value in [('schema_version','unknown'),('task_id',''),('source_digest','x'),('argv',[]),('exit_code',1),('cases',[]),('artifacts',[])]:
                 bad=copy.deepcopy(bundle); bad[key]=value; variants.append(bad)
