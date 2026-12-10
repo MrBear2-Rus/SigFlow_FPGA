@@ -32,9 +32,11 @@ def main():
     parser.add_argument('--uvm-src', required=True)
     parser.add_argument('--compiler-bin', required=True)
     parser.add_argument('--object-root', required=True)
+    parser.add_argument('--cxx-flags', default='-O1 -Wa,-mbig-obj')
     args=parser.parse_args()
     base=Path(args.output).resolve();base.mkdir(parents=True,exist_ok=False)
     source=base/'source';source.mkdir()
+    (base/'driver.py').write_bytes(Path(__file__).read_bytes())
     objects=Path(args.object_root).resolve();objects.mkdir(parents=True,exist_ok=False)
     inputs=[]
     for tree in INPUT_TREES:
@@ -73,7 +75,7 @@ def main():
         'make_sha256':sha(compiler/'make.exe'),
         'verilator_include_sha256':Toolchain._tree_digest(vroot/'include')}
     report={'schema_version':'sigflow.vem-real-replay.v1','started_utc':datetime.now(timezone.utc).isoformat(),
-        'source_manifest_sha256':sha(base/'source-manifest.json'),'tools_before':tool_before,
+        'source_manifest_sha256':sha(base/'source-manifest.json'),'driver_sha256':sha(base/'driver.py'),'tools_before':tool_before,
         'environment':{k:env[k] for k in ['PATH','CXX','CXXFLAGS','MAKE','TEMP','TMP','LOCALAPPDATA',
             'SIGFLOW_VERILATOR_BIN','SIGFLOW_VERILATOR_ROOT','SIGFLOW_UVM_SRC',
             'PYTHONDONTWRITEBYTECODE','SIGFLOW_VEM_ARTIFACT_DIR','SIGFLOW_VEM_REQUIRE_REAL']},
@@ -97,7 +99,7 @@ def main():
         run('full-adder', [sys.executable,source/'tests/verification/project/runner/run_project.py',
             '--project','full_adder','--seed','7','--artifact-dir',base/'artifacts',
             '--object-root',objects,'--cache-dir',base/'cache','--no-cache',
-            '--cxx-flags=-O0 -Wa,-mbig-obj','--build-timeout','1800'])
+            '--cxx-flags='+args.cxx_flags,'--build-timeout','1800'])
         attempts=list((base/'artifacts/full_adder').glob('*/result.json'))
         if len(attempts)!=1:raise RuntimeError('expected exactly one fresh attempt')
         result=json.loads(attempts[0].read_text(encoding='utf-8'))
