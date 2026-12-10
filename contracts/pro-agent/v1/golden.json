@@ -481,5 +481,21 @@
       "applicability": "incomplete",
       "kind": "timing"
     }
+  },
+  {
+    "name": "evidence-empty-locator",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {},
+      "completeness": "incomplete"
+    }
   }
 ]

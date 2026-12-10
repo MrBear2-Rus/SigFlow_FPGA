@@ -8,9 +8,10 @@ N1-T02 应先定义 Context、Problem、Evidence 的最小形状与 C++/Python �
 
 `context.schema.json`、`problem.schema.json`、`evidence.schema.json` 是供评审的最小形状草案，使用 Draft 7 子集；它们未定义全部工程输入，也不验证对象间 target/snapshot 一致性、证据真实性或权限。证据摘要明确区分 whole、prefix 和 slice；缺失摘要允许表示尚未封存。Python 草案测试覆盖每种对象的合法示例及缺 ID、缺 target、版本错误、空 snapshot 四类拒绝；C++ 同样例校验、跨对象检查与兼容适配仍待完成。
 
-`golden.json` 是 C++ 与 Python 共用的 28 个草案样例。C++ 使用 `SimpleSchemaRegistry` 严格引用模式，Python 使用 `jsonschema` Draft 7；本次两端均通过同一组样例。这不覆盖跨对象 target 不一致、所有保证轴或完整生产调用链，；两端测试已注册到 CTest。
+`golden.json` 是 C++ 与 Python 共用的 29 个草案样例。C++ 使用 `SimpleSchemaRegistry` 严格引用模式，Python 使用 `jsonschema` Draft 7；本次两端均通过同一组样例。这不覆盖跨对象 target 不一致、所有保证轴或完整生产调用链，；两端测试已注册到 CTest。
 
 
 
 claim.schema.json 是命题四轴及事实/推断状态的形状草案；通过 Schema 仅证明字段和枚举合法，不证明命题正确或状态组合有效。
+
 

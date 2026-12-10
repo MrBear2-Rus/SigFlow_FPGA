@@ -11,7 +11,7 @@ namespace eda {
 
 // JSON Schema 子集实现：支持 "type"（object/array/string/number/boolean/null）、
 // enum/const/required/properties/items/$ref、oneOf/anyOf/allOf/not、pattern、
-// 字符/数组长度、数值边界、uniqueItems/additionalProperties。不是完整 Draft 2020-12
+// 字符/数组长度、对象属性数量、数值边界、uniqueItems/additionalProperties。不是完整 Draft 2020-12
 // 实现；安全请求仍须作领域校验。递归和引用均有深度上限。
 //
 // `$ref` 解析由调用方注入（RefResolver）：核心不假设 schema 一定来自文件系统。

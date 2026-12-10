@@ -179,6 +179,23 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
         }
     }
 
+    if (value.is_object()) {
+        for (const char* keyword : {"minProperties", "maxProperties"}) {
+            if (!schema.contains(keyword)) continue;
+            const auto& limit = schema[keyword];
+            if (!limit.is_number_integer() || limit.get<std::int64_t>() < 0) {
+                error = std::string("invalid schema ") + keyword + " at " + path;
+                return false;
+            }
+            const auto count = static_cast<std::uint64_t>(limit.get<std::int64_t>());
+            if ((std::string(keyword) == "minProperties" && value.size() < count) ||
+                (std::string(keyword) == "maxProperties" && value.size() > count)) {
+                error = std::string("object property count violates ") + keyword + " at " + path;
+                return false;
+            }
+        }
+    }
+
     // required 在**每一层**对象上生效（顶层与 $ref 展开后的嵌套对象同等对待）。
     if (schema.contains("required") && schema["required"].is_array() && value.is_object()) {
         for (const auto& key : schema["required"]) {

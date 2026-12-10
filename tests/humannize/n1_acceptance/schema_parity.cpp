@@ -18,6 +18,15 @@ int main(int argc, char** argv) {
             bool actual = registry.Validate(c.at("schema").get<std::string>(), c.at("document"), error);
             if (actual != c.at("valid").get<bool>()) { std::cerr << c.at("name") << ": " << error << "\n"; return 1; }
         }
+        if (!registry.RegisterSchema("property_bounds", {{"type", "object"}, {"minProperties", 1}, {"maxProperties", 2}})) return 2;
+        std::string error;
+        if (registry.Validate("property_bounds", eda::Json::object(), error) ||
+            !registry.Validate("property_bounds", {{"a", 1}}, error) ||
+            !registry.Validate("property_bounds", {{"a", 1}, {"b", 2}}, error) ||
+            registry.Validate("property_bounds", {{"a", 1}, {"b", 2}, {"c", 3}}, error)) {
+            std::cerr << "object property bounds failed\n";
+            return 1;
+        }
         std::cout << cases.size() << " shared cases passed\n";
     } catch (const std::exception& e) { std::cerr << e.what() << "\n"; return 2; }
 }
