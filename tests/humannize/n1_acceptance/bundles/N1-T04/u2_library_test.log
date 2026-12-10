@@ -1,0 +1,114 @@
+$ build-n1-fresh-proof/graph-edit-u2_library_test.exe
+[exit 0]
+PASS u2.7: the authored library loads and locks, 
+PASS u2.7: the library keeps its id
+PASS u2.7: the library keeps its version
+PASS u2.7: the library identity is a content digest
+PASS u2.7: every authored definition is locked
+PASS u2.7: every authored fragment is parsed
+PASS u2.7: parsing the same library twice yields the same digest
+PASS u2.7: the library lock validates against itself
+PASS u2.7 negative: a version drift is refused
+PASS u2.7 negative: a content drift is refused
+PASS u2.7: the half adder definition exists
+PASS u2.7: authored dependency names resolve to two dependencies
+PASS u2.7: dependencies point at locked definitions with versions
+PASS u2.7: the and gate definition exists
+PASS u2.7: emission succeeds, 
+PASS u2.7: emission builds a module from the definition name
+PASS u2.7: emission declares the ports from the contract
+PASS u2.7: emission carries the authored body
+PASS u2.7: the emitted module is closed
+PASS u2.7: the sequential definition declares its emitter
+PASS u2.7: emission declares clock and a vector port
+PASS u2.7: the sequential definition declares clock and reset roles
+PASS u2.7: the table proof passes, 
+PASS u2.7: the proof reports the shape it checked
+PASS u2.7: the proof records that it verified the emitted RTL
+PASS u2.7: a two output definition proves against a wider table
+PASS u2.7 negative: a definition without a table cannot claim a proof
+PASS u2.7: the library is stored, component library content drifted from the locked digest
+PASS u2.7: the stored library is addressed by its digest
+PASS u2.7: the stored library loads back, 
+PASS u2.7: the loaded library is the same locked library
+PASS u2.7: storing the same library again is idempotent
+PASS u2.7 negative: an unknown digest does not load
+PASS u2.7: an instance id is derived from definition and path
+PASS u2.7: the bound instance validates against the locked library, revision 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' is not stored
+PASS u2.7: instances are persisted, 
+PASS u2.7: persisted instances load back
+PASS u2.7: copying an instance mints a new identity
+PASS u2.7: the copied instance is still valid in the locked library
+PASS u2.7 negative: copying onto the same path is refused
+PASS u2.7 negative: an instance from another library version is refused
+PASS u2.7 negative: an instance without its required ports is refused
+PASS u2.7 negative: emission without an authored body is refused at parse time
+PASS u2.7 negative: an unknown proof checker is refused at parse time
+PASS u2.7 negative: an unknown dependency name is refused at parse time
+PASS u2.7: an incomplete table still parses, so the prover can report it
+PASS u2.7: the tampered definition is present
+PASS u2.7 negative: an incomplete table fails the proof
+PASS u2.7: a contradictory table still parses
+PASS u2.7 negative: a contradictory table fails the proof
+PASS u2.7 negative: an extracted fragment may not point at its own definition
+PASS u2.7 negative: an extracted fragment from an unknown component is refused
+PASS u2.7 negative: a duplicate definition name is refused
+PASS u2.7: the parameterized definition exists
+PASS u2.7: a port width follows the parameter default
+PASS u2.7: an instance parameter changes the resolved width
+PASS u2.7 negative: a zero width parameter is refused
+PASS u2.7 negative: a non-numeric width parameter is refused
+PASS u2.7 negative: an undeclared parameter binding is refused
+PASS u2.7: parameterized ports are detected
+PASS u2.7: emission uses the resolved parameter width
+PASS u2.7 negative: a parameterized definition refuses a table proof
+PASS u2.7: a definition without the proof capability refuses with its reason
+PASS u2.7 negative: claiming a per-input proof on a parameterized definition is refused at parse time
+PASS u2.7: an instance with a resolved parameter width validates: 
+PASS u2.7 negative: an instance whose width parameter is zero is refused
+PASS u2.7: a table that disagrees with its expression still parses
+PASS u2.7 negative: a table that disagrees with the emitted RTL fails
+PASS u2.7: the failure is reported against the emitted RTL
+PASS u2.7: an expression outside the provable subset still parses
+PASS u2.7 negative: an unsupported operator is refused, not assumed
+PASS u2.7 negative: claiming a proof without expressions is refused
+PASS u2.7 negative: injected duplicate driver cannot receive proof
+PASS u2.7: a session fragment is added, 
+PASS u2.7: the session fragment is persisted
+PASS u2.7: the same fragment can be revised in place
+PASS u2.7 negative: a fragment cannot re-attribute its provenance in place
+PASS u2.7 negative: a fragment for an unknown definition is refused
+PASS u2.7 negative: an empty fragment body is refused
+PASS u2.7 negative: an oversized fragment body is refused
+PASS u2.7: an instance may name the design object it stands for
+PASS u2.7: a copy does not claim the source's design object
+PASS u2.7 negative: a design object id with whitespace is refused
+PASS u2.7: an instance with a design object persists
+PASS u2.7: the design object binding survives persistence
+PASS u2.7/history: the target definition exists
+PASS u2.7/history: the fragment starts at version 1, 
+PASS u2.7/history: the first edit records a create revision
+PASS u2.7/history: the head digest matches its content
+PASS u2.7/history: a revision is appended, 
+PASS u2.7/history: the earlier content stays in the history
+PASS u2.7/history negative: an edit that changes nothing is refused
+PASS u2.7/history: the previous revision can be restored, fragment 'frag-hist-1' would not change
+PASS u2.7/history: undo is itself a new revision
+PASS u2.7/history: the undo survives a reload
+PASS u2.7/history negative: undo of an unknown fragment is refused
+PASS u2.7/history: a fork gets a new identity, fragment 'frag-hist-missing' does not exist
+PASS u2.7/history: the fork records where it came from
+PASS u2.7/history: the fork carries the content under a new id
+PASS u2.7/history: the source and the fork coexist
+PASS u2.7/history: forking does not rewrite the source history
+PASS u2.7/history negative: a fork cannot reuse its source id
+PASS u2.7/history negative: a fork cannot reuse an existing id
+PASS u2.7/history: a pre-history document still loads, fragment 'frag-hist-2' already exists
+PASS u2.7/history: the legacy document is migrated to one revision
+PASS u2.7/history negative: a corrupt collection is refused
+PASS u2.7/history: the corrupt collection is left untouched
+PASS u2.7/reverse: a definition is available
+PASS u2.7/reverse: only bound instances appear in the reverse index
+PASS u2.7/reverse: both instances are listed in a stable order
+PASS u2.7/reverse: an unbound instance adds no reverse reference
+SUMMARY u2_library_test passed

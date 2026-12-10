@@ -1,0 +1,3 @@
+command: python tests/humannize/gates/make_gate.py (baseline verify)
+checked=100 bad=0
+

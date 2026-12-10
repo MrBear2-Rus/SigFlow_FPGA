@@ -1,0 +1,56 @@
+$ build-n1-fresh-proof/graph-edit-u2_behavior_test.exe
+[exit 0]
+PASS u2.3: a clocked process with an asynchronous reset validates
+PASS u2.3: a clocked process with a synchronous reset validates
+PASS u2.3: a combinational process with a sensitivity list validates
+PASS u2.3: a latched process that leaves outputs unassigned validates
+PASS u2.3: an initialization process validates
+PASS u2.3: a memory that names its address object validates
+PASS u2.3 negative: a memory without an address object is rejected
+PASS u2.3 negative: a scalar that declares an address object is rejected
+PASS u2.3 negative: a driven parameter is rejected
+PASS u2.3 negative: an initial value that disagrees with the width is rejected
+PASS u2.3 negative: a continuously driven latch is rejected
+PASS u2.3 negative: a clocked process without a clock is rejected
+PASS u2.3 negative: a clocked process without a clock edge is rejected
+PASS u2.3 negative: a clock missing from the sensitivity list is rejected
+PASS u2.3 negative: an asynchronous reset missing from the sensitivity list is rejected
+PASS u2.3 negative: a synchronous reset inside the sensitivity list is rejected
+PASS u2.3 negative: a named reset without a reset kind is rejected
+PASS u2.3 negative: a combinational process that infers a latch is rejected
+PASS u2.3 negative: a combinational process without sensitivity is rejected
+PASS u2.3 negative: a latched process that assigns everything is rejected
+PASS u2.3 negative: a latch that names a clock is rejected
+PASS u2.3 negative: an initialization process that names a clock is rejected
+PASS u2.3 negative: an assignment to an unnamed object is rejected
+PASS u2.3 negative: assignments listed out of statement order are rejected
+PASS u2.3 negative: a continuous assignment inside a process is rejected
+PASS u2.3: assignment order keeps only the requested object, in statement order
+PASS u2.3: an unwritten object has no assignment order
+PASS u2.3: an unchanged process preserves assignment order
+PASS u2.3: an unchanged process is not a flattening hazard
+PASS u2.3 negative: dropping a branch guard is a flattening hazard
+PASS u2.3 negative: dropping branch priority is a flattening hazard
+PASS u2.3 negative: turning a non-blocking assignment into a blocking one is a hazard
+PASS u2.3 negative: dropping an assignment is a flattening hazard
+PASS u2.3 negative: reordering assignments is a flattening hazard
+PASS u2.3 negative: changing the clock is a flattening hazard
+PASS u2.3 negative: changing the process identity is a flattening hazard
+PASS u2.3: a clean clocked process reports no behaviour violation
+PASS u2.3 negative: two clock domains writing one object are reported
+PASS u2.3 negative: blocking and non-blocking writes to one object are reported
+PASS u2.3: a blocking write inside a clocked process is reported
+PASS u2.3 negative: continuous and procedural drivers on one object are reported
+PASS u2.3 negative: an undriven register is reported
+PASS u2.3 negative: an assignment to an undeclared object is reported
+PASS u2.3 negative: a continuously written memory is reported
+PASS u2.3: the behaviour codec decodes its own output
+PASS u2.3: the behaviour codec preserves both collections
+PASS u2.3: behaviour round trip is lossless
+PASS u2.3 negative: an unsupported behaviour schema is rejected
+PASS u2.3: the behaviour model is imported from the frozen AST
+PASS u2.3: the semantic IR is not a behaviour source and is not claimed as one
+PASS u2.3: the import limitation names the concrete missing facts
+PASS u2.3: the import capability states the facts it does derive
+PASS u2.3: the derived facts include blocking versus non-blocking
+SUMMARY u2_behavior_test passed

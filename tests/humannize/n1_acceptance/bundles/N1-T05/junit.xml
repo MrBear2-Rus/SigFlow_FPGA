@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="(empty)"
+	tests="1"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname=""
+	time="0"
+	timestamp="2026-12-10T19:49:01"
+	>
+	<testcase name="he9_n1_05_bundle_checks" classname="he9_n1_05_bundle_checks" time="0.242478" status="run">
+		<properties/>
+		<system-out>.
+----------------------------------------------------------------------
+Ran 1 test in 0.020s
+
+OK
+</system-out>
+	</testcase>
+</testsuite>
