@@ -1,5 +1,7 @@
 param([string]$SourceRoot = 'build-n1-opentitan', [string]$Verilator = 'external/fpga-tools/runtime/verilator/bin/verilator_bin.exe', [string]$DependencyOutput = '')
+# Load the module belonging to this PowerShell host; inherited PSModulePath may contain PS7 modules.
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Utility') -ErrorAction Stop
 $sha = (& git -C $SourceRoot rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $sha -ne '7f8336f6a507d550e0e745ccbd44fdf7f3de0fa2') { throw 'OpenTitan checkout does not match fixed revision' }
 $dirty = & git -C $SourceRoot status --porcelain --untracked-files=all

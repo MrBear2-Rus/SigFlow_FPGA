@@ -3,7 +3,9 @@ param(
     [string]$Verilator = 'external/fpga-tools/runtime/verilator/bin/verilator_bin.exe',
     [string]$OutDir = 'build-n1-fresh-proof/uart-tx-sim'
 )
+# Load the module belonging to this PowerShell host; inherited PSModulePath may contain PS7 modules.
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Utility') -ErrorAction Stop
 
 $sha = (& git -C $SourceRoot rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or $sha -ne '7f8336f6a507d550e0e745ccbd44fdf7f3de0fa2') {

@@ -4,6 +4,10 @@
   "required": [
     "schema_version",
     "task_id",
+    "requested_by",
+    "approved_by",
+    "approval",
+    "oracle_paths",
     "source_digest",
     "build_digest",
     "tool_digest",
@@ -22,6 +26,80 @@
     "task_id": {
       "type": "string",
       "minLength": 1
+    },
+    "requested_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Role/identity that produced the evidence. It may not also approve the bundle."
+    },
+    "approved_by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "Null for candidate; actual independent approver identity for approved. Identity authority comes from an external trusted channel."
+    },
+    "approval": {
+      "type": "object",
+      "required": [
+        "status",
+        "base_source_digest",
+        "contract_digest",
+        "oracle_digest",
+        "approved_at",
+        "expires_at"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "candidate",
+            "approved"
+          ],
+          "description": "candidate = submitted for independent review, no signature yet; approved = signed and time-bounded."
+        },
+        "base_source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "contract_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "oracle_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "approved_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO-8601 timestamp with timezone for approved bundles; null for candidate bundles."
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO-8601 timestamp with timezone for approved bundles; null for candidate bundles. The validator refuses an expired approval."
+        }
+      }
+    },
+    "oracle_paths": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Oracle-owned relative paths. Evidence artifacts may not be written under these paths."
     },
     "cwd": {
       "type": "string",
@@ -117,5 +195,35 @@
       "minLength": 64,
       "maxLength": 64
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "approval": {
+            "properties": {
+              "status": {
+                "const": "candidate"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "approved_by": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "approved_by": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
 }
