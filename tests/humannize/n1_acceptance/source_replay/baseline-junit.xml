@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="(empty)"
+	tests="8"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname=""
+	time="3"
+	timestamp="2026-12-10T20:08:52"
+	>
+	<testcase name="rtl_project_tests" classname="rtl_project_tests" time="0.06291" status="run">
+		<properties/>
+		<system-out>PASS CreateEmptyProject succeeds
+PASS ImportFilelist (.f) succeeds
+PASS Initial scan indexed all 12 existing RTL files
+PASS Detected 11 module definitions (got 11)
+PASS Auto-detected 2 top modules (got 2)
+PASS Clean CPU project has 0 diagnostics
+PASS SetActiveTop(uart_unit_top) succeeds
+PASS Reachable closure for uart_unit_top is 3 files (got 3)
+PASS SetActiveTop(cpu_top) succeeds
+PASS Reachable closure for cpu_top covers CPU hierarchy + defs.vh
+PASS Incremental reindex rescanned ONLY 1 modified file (alu.v)
+PASS Incremental reindex reused cache for 11 unchanged files
+PASS Body-only edit reports interfaceChanged == false
+PASS SaveProject (sigflow.project v2) succeeds
+PASS JsonProject loads saved v2 project
+PASS JsonProject reads rtl.include_dirs
+PASS JsonProject reads top_modules
+PASS RtlProjectService reloads saved v2 project
+PASS Reloaded project preserves 11 definitions
+PASS OpenProject imports sigflow.sgraph-project/1
+PASS Imported sgraph-project/1 has 'top' definition
+PASS Detects DUP_MODULE
+PASS Detects...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="rtl_hierarchy_trace_tests" classname="rtl_hierarchy_trace_tests" time="0.0439029" status="run">
+		<properties/>
+		<system-out>PASS shared_cell has 3 distinct ModuleInstanceNodes
+PASS JumpToPath succeeds for top.u_a.u_shared
+PASS GoUp succeeds from top.u_a.u_shared
+PASS GoUp returns to exact parent (top.u_a)
+PASS JumpToPath succeeds for top.u_b.u_shared
+PASS GoUp succeeds from top.u_b.u_shared
+PASS GoUp returns to exact parent (top.u_b)
+PASS JumpToPath succeeds for top.u_c.u_shared
+PASS GoUp succeeds from top.u_c.u_shared
+PASS GoUp returns to exact parent (top.u_c)
+PASS GetChildren reports totalChildren=250
+PASS GetChildren returns bounded page of 100 items
+PASS GetChildren builds 3 rangeGroups ([0..99],[100..199],[200..249])
+PASS Embedded sigflow_rtl_engine elaborates cpu_top
+PASS Multi-file CPU defaults to L0_ProjectSystem (no flat gate soup)
+PASS L0 shows 2 subsystems (u_decode, u_alu)
+PASS L0 preserves 5 top boundary ports
+PASS Found u_alu instance
+PASS L2 drill-down preserves all 5 external boundary ports of u_alu
+PASS Boundary port 'control' carries parent net binding 'cpu_top.dec_ctrl'
+PASS L3 exposes synthesized primitive cel...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="rtl_sim_tests" classname="rtl_sim_tests" time="0.0568229" status="run">
+		<properties/>
+		<system-out>PASS Elaborate mux4: 
+PASS Load mux4 netlist into sim: 
+PASS Profile is rtlil-4state
+PASS Profile supports 4-state X/Z
+PASS 0 &amp; x == 0
+PASS 1 &amp; x == x
+PASS 1 &amp; 1 == 1
+PASS Batch staged commit succeeds
+PASS MUX sel=2'b10 selects d2=8'h33
+PASS MUX sel=xx preserves common bits (1010) and yields x on differing bits
+PASS Elaborate dec_enc: 
+PASS Load dec_enc
+PASS AddWatch dec_out
+PASS 3-to-8 decoder addr=5
+PASS Priority encoder req=0101 -&gt; 2
+PASS Priority valid=1
+PASS Watch list reflects updated dec_out
+PASS Elaborate alu32: 
+PASS Load alu32
+PASS ALU32 add -4 + 3 = -1
+PASS ALU32 sub -4 - 3 = -7
+PASS ALU32 signed(-4) &lt; signed(3) == 1
+PASS ALU32 unsigned(0xFFFFFFFC) &lt; 3 == 0
+PASS ALU32 signed &gt;&gt;&gt; 1
+PASS Elaborate tribus: 
+PASS Load tribus
+PASS Tristate all disabled -&gt; zzzz
+PASS Tristate en0=1 -&gt; 1010
+PASS Tristate contention yields X on conflicting bits and 1/0 on matching bits
+PASS Tristate contention emits MULTI_DRIVER_CONTENTION warning
+PASS Elaborate cpu_top: 
+PASS Load cpu_top
+PASS Hierarchy cpu_top ctrl=1 comp...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="rtl_seq_sim_tests" classname="rtl_seq_sim_tests" time="0.116245" status="run">
+		<properties/>
+		<system-out>PASS Elaborate seq_core
+PASS Load seq_core into Tier 1
+PASS Auto-detected 1 clock (clk)
+PASS Sync reset keeps cnt == 0
+PASS acnt increments to 1
+PASS NBA pipe1 == 0xAB
+PASS NBA pipe2 still 0x00 on first edge (non-blocking)
+PASS Counter reaches 4 after 4 cycles
+PASS acnt reaches 5
+PASS NBA pipe1 == 0xCD
+PASS NBA pipe2 == 0xCD
+PASS en=0 holds cnt == 4
+PASS Async reset arst_n=0 clears acnt immediately without clock edge
+PASS Manual clk toggle increments cnt to 5
+PASS Elaborate ram_dp
+PASS Load ram_dp
+PASS Detected 16x8 $mem_v2 block
+PASS ReadMemorySlice reads 0x5A at addr 3
+PASS Sync RAM read returns 0x5A
+PASS WriteMemoryWord addr 7 = 0xE1
+PASS Sync RAM read reflects WriteMemoryWord
+PASS Elaborate dual_clk
+PASS Load dual_clk
+PASS StepTimePs reaches 40000 ps
+PASS clk_a (100MHz) counted 4 edges
+PASS clk_b (50MHz) counted 2 edges
+PASS Elaborate fsm_alu
+PASS Load RTLIL fsm_alu
+PASS Load CXXRTL fsm_alu: 
+PASS Load Verilator fsm_alu: 
+PASS 3-way differential gate (RTLIL vs CXXRTL vs Verilator): 0 mismatches over 12 cy...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="rtl_p1_wave_tests" classname="rtl_p1_wave_tests" time="0.0294095" status="run">
+		<properties/>
+		<system-out>PASS LiveTraceStore per-signal Query returns exact 100 records
+PASS LiveTraceStore ValueAtTick binary-search succeeds
+PASS LiveTraceStore binary-search query fast (&lt;50ms, got 3us)
+PASS Elaborate mux_reg
+PASS Load mux_reg
+PASS Time-travel at t=10000ps observes q == 0x22
+PASS Time-travel at t=20000ps observes q == 0x11
+PASS Unrecorded internal signal strictly reports ObservationStatus::Unobserved (never 0/X)
+PASS Future timestamp reports ObservationStatus::OutOfRange
+PASS BackwardImpactCone produces active causal edges
+PASS BackwardImpactCone crosses SeqBoundary back to t=0ps
+PASS BackwardImpactCone dynamically prunes inactive MUX branch when sel==1
+SUMMARY rtl_p1_wave_tests passed
+</system-out>
+	</testcase>
+	<testcase name="rtl_sim_gateway_smoke" classname="rtl_sim_gateway_smoke" time="0.0227653" status="run">
+		<properties/>
+		<system-out>RTL gateway read, redaction and grant denial passed
+</system-out>
+	</testcase>
+	<testcase name="edu_snapshot_grant_smoke" classname="edu_snapshot_grant_smoke" time="3.05522" status="run">
+		<properties/>
+		<system-out>  ok: snapshot creates from saved synchronized inputs
+  ok: snapshot has opaque id
+  ok: snapshot has SHA-256 input fingerprint
+  ok: snapshot records registered sources only
+  ok: snapshot source manifest has deterministic path order
+  ok: snapshot contains an immutable source copy
+  ok: snapshot manifest reloads after restart
+  ok: reloaded snapshot preserves fingerprint
+  ok: snapshot manifest does not expose the project absolute path
+  ok: same inputs may create another immutable snapshot
+  ok: input fingerprint is independent of source enumeration order
+  ok: identical inputs map to the same immutable snapshot id
+  ok: identical-input snapshot is readable
+  ok: repeat commit of an existing snapshot directory succeeds
+  ok: repeat commit resolves to the existing snapshot id
+  ok: existing snapshot manifest survives a repeat commit
+  ok: repeated identical commits are idempotent
+  ok: editing the project does not mutate an existing snapshot
+  ok: new revision creates a new snapshot
+  ok: source changes alt...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="k1_electrical_acceptance" classname="k1_electrical_acceptance" time="0.0315708" status="run">
+		<properties/>
+		<system-out>PASS synthetic "ok18"
+PASS synthetic "ok33"
+PASS synthetic "wrong-supply"
+PASS synthetic "missing-bank"
+PASS synthetic "missing-supply"
+PASS synthetic "missing-standard"
+PASS synthetic "unsupported-direction"
+PASS synthetic "no-global-default"
+PASS 33 checks
+</system-out>
+	</testcase>
+</testsuite>

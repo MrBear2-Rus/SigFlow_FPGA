@@ -41,6 +41,11 @@ class SnapshotTests(unittest.TestCase):
             self.assertIn('unrelated.iso', manifest['omitted_untracked_paths'])
             with self.assertRaises(FileExistsError):
                 capture(repo, output)
+            injected = output / 'source/main/injected.cpp'
+            injected.write_bytes(b'new unrecorded source')
+            with self.assertRaisesRegex(RuntimeError, 'file set mismatch'):
+                verify(output)
+            injected.unlink()
             (output / 'source/main/a.cpp').write_bytes(b'corrupted')
             with self.assertRaisesRegex(RuntimeError, 'digest mismatch'):
                 verify(output)

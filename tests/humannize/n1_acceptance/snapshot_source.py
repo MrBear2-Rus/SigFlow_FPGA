@@ -118,6 +118,11 @@ def verify(output):
     output = Path(output).resolve(strict=True)
     manifest = json.loads((output / 'manifest.json').read_text(encoding='utf-8'))
     source = output / 'source'
+    expected = {entry['path'] for entry in manifest['files']}
+    actual = {p.relative_to(source).as_posix() for p in source.rglob('*') if p.is_file()}
+    if actual != expected:
+        raise RuntimeError('snapshot file set mismatch: added=' + repr(sorted(actual-expected)) +
+                           ' missing=' + repr(sorted(expected-actual)))
     for entry in manifest['files']:
         p = source / entry['path']
         p.resolve(strict=True).relative_to(source)
