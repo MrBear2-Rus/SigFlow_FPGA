@@ -16,6 +16,8 @@ add_test(NAME he9_n1_02_schema_python COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tests/humannize/n1_acceptance/test_contract_drafts.py")
 add_test(NAME he9_n1_05_bundle_checks COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tests/humannize/acceptance/test_validator.py")
+add_test(NAME he9_n1_01_compiler_deps COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_SOURCE_DIR}/tests/humannize/n1_acceptance/test_capture_compiler_deps.py")
 
 add_executable(eda_job_service_smoke job_service_smoke.cpp)
 target_link_libraries(eda_job_service_smoke PRIVATE eda_core eda_platform)
