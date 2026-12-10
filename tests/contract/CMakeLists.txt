@@ -67,3 +67,11 @@ target_include_directories(eda_plugin_host_smoke PRIVATE "${CMAKE_SOURCE_DIR}/co
 add_dependencies(eda_plugin_host_smoke
     eda_test_plugin_ok eda_test_plugin_bad_build eda_test_plugin_reject_abi)
 add_test(NAME eda_plugin_host_smoke COMMAND eda_plugin_host_smoke "${EDA_TEST_PLUGIN_DIR}")
+
+# Supplementary N1 checks; these do not grant independent acceptance or G1 approval.
+add_test(NAME he9_n1_01_source_snapshot COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_SOURCE_DIR}/tests/humannize/n1_acceptance/test_snapshot_source.py")
+add_test(NAME he9_n1_06_plan_renderer COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_SOURCE_DIR}/tests/humannize/n1_acceptance/test_plan_renderer.py")
+set_tests_properties(he9_n1_01_source_snapshot he9_n1_06_plan_renderer
+    PROPERTIES LABELS "n1;supplementary")
