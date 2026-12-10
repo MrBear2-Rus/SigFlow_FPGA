@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "context_id",
+    "scope",
+    "completeness"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "sigflow.pro.context.v0"
+    },
+    "context_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "snapshot_id",
+        "target_id"
+      ],
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "completeness": {
+      "enum": [
+        "complete",
+        "incomplete",
+        "unknown"
+      ]
+    }
+  }
+}

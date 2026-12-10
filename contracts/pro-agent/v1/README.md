@@ -5,3 +5,5 @@
 N1-T02 应先定义 Context、Problem、Evidence 的最小形状与 C++/Python 共用的正负样例；完成前须明确契约负责人、支持的 Schema 校验子集及与既有 jobs、edu-agent、verification、SEIR 的映射。上下文与证据必须明确快照和目标，不能用路径存在证明命题为真。现有 C++ SimpleSchemaRegistry 是子集实现，严格引用需要显式启用；跨对象一致性和授权仍需领域校验。
 
 当前依赖 N1-T01 基线验收，目录与索引属于预备工作，不代表任务已完成。
+
+`context.schema.json`、`problem.schema.json`、`evidence.schema.json` 是供评审的最小形状草案，使用 Draft 7 子集；它们未定义全部工程输入，也不验证对象间 target/snapshot 一致性、证据真实性或权限。证据摘要明确区分 whole、prefix 和 slice；缺失摘要允许表示尚未封存。Python 草案测试覆盖每种对象的合法示例及缺 ID、缺 target、版本错误、空 snapshot 四类拒绝；C++ 同样例校验、跨对象检查与兼容适配仍待完成。

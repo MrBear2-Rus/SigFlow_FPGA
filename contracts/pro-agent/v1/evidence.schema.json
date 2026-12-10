@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "evidence_id",
+    "scope",
+    "kind",
+    "locator",
+    "completeness"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "sigflow.pro.evidence.v0"
+    },
+    "evidence_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "snapshot_id",
+        "target_id"
+      ],
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "locator": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "completeness": {
+      "enum": [
+        "complete",
+        "incomplete",
+        "unknown"
+      ]
+    },
+    "content_digest": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "value",
+        "coverage"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "sha256"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "coverage": {
+          "enum": [
+            "whole",
+            "prefix",
+            "slice"
+          ]
+        }
+      }
+    }
+  }
+}
