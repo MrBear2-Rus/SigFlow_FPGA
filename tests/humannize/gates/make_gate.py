@@ -21,6 +21,8 @@ BUILD = ROOT / 'build-n1-fresh-proof'
 BUNDLES = ROOT / 'tests/humannize/n1_acceptance/bundles'
 sys.path.insert(0, str(ROOT / 'tests/humannize/acceptance'))
 from validator import validate  # noqa: E402
+sys.path.insert(0, str(ROOT / 'tests/humannize/n1_acceptance'))
+from git_config_environment import preserve_git_config
 
 TASKS = ('N1-T01', 'N1-T02', 'N1-T03', 'N1-T04', 'N1-T05')
 PROTECTED = ('build-local', 'tests/humannize/n1_baseline')
@@ -72,7 +74,8 @@ def sha256(path: Path) -> str:
 
 def run(argv, cwd=ROOT, timeout=300):
     result = subprocess.run(argv, cwd=cwd, capture_output=True, text=True,
-                            encoding='utf-8', errors='replace', timeout=timeout)
+                            encoding='utf-8', errors='replace', timeout=timeout,
+                            env=preserve_git_config(cwd))
     return result
 
 

@@ -31,6 +31,7 @@ ACCEPTANCE = ROOT / 'tests/humannize/acceptance'
 BUILD = ROOT / 'build-n1-fresh-proof'
 sys.path.insert(0, str(ACCEPTANCE))
 from validator import validate  # noqa: E402
+from git_config_environment import preserve_git_config
 
 TASKS = {
     'N1-T01': {
@@ -366,7 +367,8 @@ def build_bundle(task: str, spec: dict, now: datetime) -> dict:
         '--output-on-failure', '--output-junit', str(junit),
     ]
     result = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True,
-                            encoding='utf-8', errors='replace', timeout=1800)
+                            encoding='utf-8', errors='replace', timeout=1800,
+                            env=preserve_git_config(ROOT))
     command_text = f'$ {" ".join(argv)}\n[exit {result.returncode}]\n'
     command_text += result.stdout
     if result.stderr:
@@ -375,7 +377,7 @@ def build_bundle(task: str, spec: dict, now: datetime) -> dict:
 
     direct_runs = []
     known_skips = []
-    direct_env = os.environ.copy()
+    direct_env = preserve_git_config(ROOT)
     short_tmp = BUILD / 't'
     short_tmp.mkdir(parents=True, exist_ok=True)
     direct_env['TEMP'] = str(short_tmp)
