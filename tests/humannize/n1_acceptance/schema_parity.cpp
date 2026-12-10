@@ -1,0 +1,23 @@
+#include "eda-core/SchemaRegistry.h"
+#include <fstream>
+#include <iostream>
+#include <string>
+int main(int argc, char** argv) {
+    if (argc != 2) return 2;
+    const std::string root = argv[1];
+    auto read = [](const std::string& path) { std::ifstream f(path); if (!f) throw std::runtime_error("missing " + path); return eda::Json::parse(f); };
+    try {
+        eda::SimpleSchemaRegistry registry;
+        registry.SetStrictRefs(true);
+        for (const auto& name : {"context", "problem", "evidence"})
+            if (!registry.RegisterSchema(name, read(root + "/" + name + ".schema.json"))) return 2;
+        const auto cases = read(root + "/golden.json");
+        if (!cases.is_array() || cases.size() < 15) return 2;
+        for (const auto& c : cases) {
+            std::string error;
+            bool actual = registry.Validate(c.at("schema").get<std::string>(), c.at("document"), error);
+            if (actual != c.at("valid").get<bool>()) { std::cerr << c.at("name") << ": " << error << "\n"; return 1; }
+        }
+        std::cout << cases.size() << " shared cases passed\n";
+    } catch (const std::exception& e) { std::cerr << e.what() << "\n"; return 2; }
+}

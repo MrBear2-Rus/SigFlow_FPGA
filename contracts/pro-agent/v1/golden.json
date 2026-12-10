@@ -1,0 +1,231 @@
+[
+  {
+    "name": "context-valid",
+    "schema": "context",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.context.v0",
+      "context_id": "ctx-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "completeness": "unknown"
+    }
+  },
+  {
+    "name": "context-missing_id",
+    "schema": "context",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.context.v0",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "completeness": "unknown"
+    }
+  },
+  {
+    "name": "context-missing_target",
+    "schema": "context",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.context.v0",
+      "context_id": "ctx-1",
+      "scope": {
+        "snapshot_id": "snapshot-1"
+      },
+      "completeness": "unknown"
+    }
+  },
+  {
+    "name": "context-wrong_version",
+    "schema": "context",
+    "valid": false,
+    "document": {
+      "schema_version": "future",
+      "context_id": "ctx-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "completeness": "unknown"
+    }
+  },
+  {
+    "name": "context-empty_snapshot",
+    "schema": "context",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.context.v0",
+      "context_id": "ctx-1",
+      "scope": {
+        "snapshot_id": "",
+        "target_id": "uart-1"
+      },
+      "completeness": "unknown"
+    }
+  },
+  {
+    "name": "problem-valid",
+    "schema": "problem",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.problem.v0",
+      "problem_id": "prob-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "status": "open",
+      "summary": "investigate"
+    }
+  },
+  {
+    "name": "problem-missing_id",
+    "schema": "problem",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.problem.v0",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "status": "open",
+      "summary": "investigate"
+    }
+  },
+  {
+    "name": "problem-missing_target",
+    "schema": "problem",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.problem.v0",
+      "problem_id": "prob-1",
+      "scope": {
+        "snapshot_id": "snapshot-1"
+      },
+      "status": "open",
+      "summary": "investigate"
+    }
+  },
+  {
+    "name": "problem-wrong_version",
+    "schema": "problem",
+    "valid": false,
+    "document": {
+      "schema_version": "future",
+      "problem_id": "prob-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "status": "open",
+      "summary": "investigate"
+    }
+  },
+  {
+    "name": "problem-empty_snapshot",
+    "schema": "problem",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.problem.v0",
+      "problem_id": "prob-1",
+      "scope": {
+        "snapshot_id": "",
+        "target_id": "uart-1"
+      },
+      "status": "open",
+      "summary": "investigate"
+    }
+  },
+  {
+    "name": "evidence-valid",
+    "schema": "evidence",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete"
+    }
+  },
+  {
+    "name": "evidence-missing_id",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete"
+    }
+  },
+  {
+    "name": "evidence-missing_target",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete"
+    }
+  },
+  {
+    "name": "evidence-wrong_version",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "future",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete"
+    }
+  },
+  {
+    "name": "evidence-empty_snapshot",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete"
+    }
+  }
+]
