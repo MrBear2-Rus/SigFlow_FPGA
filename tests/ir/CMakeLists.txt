@@ -32,8 +32,8 @@ if(SIGFLOW_WX_LOCAL)
     target_link_libraries(sig_tree_sync_smoke PRIVATE wx::core wx::base)
 elseif(WIN32)
     target_include_directories(sig_tree_sync_smoke PRIVATE
-        "${SIGFLOW_WX_INCLUDE_DIR}"
-        "${SIGFLOW_WX_CONFIG_DIR}")
+        "${SIGFLOW_WX_CONFIG_DIR}"
+        "${SIGFLOW_WX_INCLUDE_DIR}")
     target_link_libraries(sig_tree_sync_smoke PRIVATE
         "${SIGFLOW_WX_CORE_LIBRARY}"
         "${SIGFLOW_WX_BASE_LIBRARY}")

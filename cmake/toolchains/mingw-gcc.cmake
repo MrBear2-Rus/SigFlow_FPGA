@@ -15,7 +15,7 @@ if(MINGW_ROOT)
     # Respect an explicit override (e.g. a known-working Make from another SDK).
     if(NOT CMAKE_MAKE_PROGRAM)
         find_program(_sigflow_make NAMES mingw32-make.exe make.exe
-            PATHS "${MINGW_ROOT}/bin" NO_DEFAULT_PATH NO_CACHE REQUIRED)
+            PATHS "${CMAKE_CURRENT_LIST_DIR}/../../3rd/build-tools" "${MINGW_ROOT}/bin" NO_DEFAULT_PATH NO_CACHE REQUIRED)
         set(CMAKE_MAKE_PROGRAM "${_sigflow_make}" CACHE FILEPATH "GNU Make")
     endif()
 endif()

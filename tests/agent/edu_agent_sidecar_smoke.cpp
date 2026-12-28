@@ -27,6 +27,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstring>
+#include <cstdlib>
 #include <filesystem>
 #include <iostream>
 #include <string>
@@ -650,6 +651,10 @@ bool StartSidecarViaLauncher(SidecarHandle& handle, const std::filesystem::path&
 wxIMPLEMENT_APP_NO_MAIN(SidecarTestApp);
 
 int main() {
+    std::cout << std::unitbuf;
+#ifdef _WIN32
+    _set_error_mode(_OUT_TO_STDERR);
+#endif
     namespace fs = std::filesystem;
     // This test pins the *no-model* degradation path. A developer machine may
     // already hold an encrypted or explicit DeepSeek configuration, so isolate
@@ -745,11 +750,47 @@ int main() {
         Check(preNewlines == 1, "the controller's own payload builder stays single-line");
     }
 
+    // The default production boundary fails closed without trusted Gateway evidence.
+    {
+        SidecarHandle handle;
+        std::string error;
+        const bool started = StartSidecar(handle, sourceDirectory.string(),
+                                         dataDirectory.string(), {}, true, error);
+        Check(started && !handle.readyLine.empty(), "production sidecar starts");
+        AgentServiceController::ReadyRecord ready;
+        std::string readyError;
+        if (started && AgentServiceController::ValidateReadyLine(
+                handle.readyLine, handle.nonce, "edu.api.v1", ready, readyError)) {
+            int status = 0;
+            const auto session = PostJson(ready.port, "/api/v1/sessions", handle.uiToken,
+                {{"project_id", "project-default"}, {"revision", "rev-default"}}, status);
+            Check(status == 201, "production session opens");
+            if (status == 201 && session.contains("data")) {
+                const auto id = session["data"].value("session_id", std::string());
+                const auto run = PostJson(ready.port, "/api/v1/sessions/" + id + "/runs",
+                    handle.uiToken, {{"kind", "explain"}, {"level", "L1"}}, status);
+                Check(status == 503 && run.contains("error") &&
+                    run["error"].value("code", std::string()) == "GATEWAY_UNAVAILABLE",
+                    "production explain refuses missing trusted Gateway evidence");
+                Check(!run.contains("data"), "refused explain fabricates no cards");
+            }
+            PostJson(ready.port, "/api/v1/shutdown", handle.uiToken, eda::Json::object(), status);
+            int exitCode = -1;
+            Check(handle.process.WaitForExit(5000, exitCode) && exitCode == 0,
+                  "production sidecar shuts down cleanly");
+        } else {
+            Check(false, "production sidecar ready line validates");
+        }
+    }
+
+    // The explicit built-in fixture mode permits submitted rule evidence only
+    // for this no-Gateway rule-card scenario; production defaults stay strict.
     // ---- 1. 真实握手 + health + 规则卡 + 安全关闭 ----
     {
         SidecarHandle handle;
         std::string error;
-        if (!StartSidecar(handle, sourceDirectory.string(), dataDirectory.string(), {}, true, error)) {
+        if (!StartSidecar(handle, sourceDirectory.string(), dataDirectory.string(),
+                          {"--selftest-no-gateway-context"}, true, error)) {
             Check(false, "real sidecar starts with a bootstrap line on stdin");
             std::cout << "  start error: " << error << "\n";
         } else if (handle.readyLine.empty()) {
@@ -816,13 +857,13 @@ int main() {
                 handle.port, "/api/v1/sessions/" + sessionId + "/runs", handle.uiToken, runRequest,
                 status);
             Check(status == 201, "POST /sessions/{s}/runs returns 201 for an explanation request");
-            const eda::Json runData = run["data"];
+            const eda::Json runData = run.value("data", eda::Json::object());
             Check(runData.value("model_used", true) == false,
                   "without a model key the run reports model_used=false");
             Check(runData.value("state", std::string()) != "succeeded" ||
                       runData.value("model_used", true) == false,
                   "a model-free run is explicitly degraded rather than presented as normal");
-            const eda::Json cards = runData["cards"];
+            const eda::Json cards = runData.value("cards", eda::Json::array());
             Check(cards.is_array() && !cards.empty(), "the run produces at least one card");
             bool ruleCard = false;
             for (const auto& card : cards) {

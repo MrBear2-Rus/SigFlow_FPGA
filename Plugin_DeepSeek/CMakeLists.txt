@@ -43,8 +43,8 @@ if(SIGFLOW_WX_LOCAL)
 elseif(WIN32)
     # 非本地源码构建：显式给 wx 头目录（<wx/wx.h> / <wx/string.h> 等）。
     target_include_directories(sigflow_deepseek PRIVATE
-        "${SIGFLOW_WX_INCLUDE_DIR}"
         "${SIGFLOW_WX_CONFIG_DIR}"
+        "${SIGFLOW_WX_INCLUDE_DIR}"
     )
     # wxWebRequest 在 wxNet（net/webrequest.cpp），必须一并链接。
     find_library(SIGFLOW_DEEPSEEK_WX_NET_LIBRARY

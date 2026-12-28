@@ -1,9 +1,8 @@
 @echo off
 setlocal
+call "%~dp0..\..\agent\bin\select-python.cmd"
+if errorlevel 1 exit /b 2
 set "PYTHONPATH=%~dp0.."
-if defined SIGFLOW_EDU_AGENT_PYTHON (
-  "%SIGFLOW_EDU_AGENT_PYTHON%" -P -m sigflow_teaching_core.host %*
-) else (
-  python -P -m sigflow_teaching_core.host %*
-)
+set "PYTHONUTF8=1"
+"%PY%" -P -m sigflow_teaching_core.host %*
 exit /b %errorlevel%

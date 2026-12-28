@@ -54,7 +54,8 @@ public:
         if (it == records_.end()) return report;
         report.jobId = jobId;
         report.jobType = it->second.request.jobType;
-        report.pluginId = "fake";
+        // Reports must identify the provider selected by the submitted job.
+        report.pluginId = it->second.request.pluginId;
         report.state = it->second.state;
         if (it->second.request.jobType == "sim.build" &&
             it->second.state == eda::JobState::Succeeded) {

@@ -42,8 +42,8 @@ if(SIGFLOW_WX_LOCAL)
     target_link_libraries(job_tests PRIVATE wx::base)
 elseif(WIN32)
     target_include_directories(job_tests PRIVATE
-        "${SIGFLOW_WX_INCLUDE_DIR}"
         "${SIGFLOW_WX_CONFIG_DIR}"
+        "${SIGFLOW_WX_INCLUDE_DIR}"
     )
     target_compile_definitions(job_tests PRIVATE
         WIN32 _WINDOWS NOPCH WXUSINGDLL __WXMSW__ UNICODE _UNICODE)
@@ -132,8 +132,8 @@ else()
     # 非本地源码构建时，wx::base 不是 imported target，需显式给 wx 头目录
     # （FpgaYosysRuntime.h 等会 #include <wx/string.h>）。
     target_include_directories(fpga_flow_probe PRIVATE
-        "${SIGFLOW_WX_INCLUDE_DIR}"
         "${SIGFLOW_WX_CONFIG_DIR}"
+        "${SIGFLOW_WX_INCLUDE_DIR}"
     )
     target_link_libraries(fpga_flow_probe PRIVATE ${JOB_TESTS_WX_BASE_LIBRARY})
 endif()
@@ -197,6 +197,9 @@ if(SIGFLOW_BUILD_CONTRACT_TESTS)
     add_subdirectory(contract)
     add_subdirectory(plugins)
 endif()
+
+# Native Agent contract, gateway and real sidecar integration.
+add_subdirectory(agent)
 
 # P2 双向同步回归（非 GUI）
 add_subdirectory(ir)

@@ -75,8 +75,8 @@ if(TARGET eda_agent_gateway)
             target_link_libraries(edu_agent_sidecar_smoke PRIVATE wx::base)
         else()
             target_include_directories(edu_agent_sidecar_smoke PRIVATE
-                "${SIGFLOW_WX_INCLUDE_DIR}"
-                "${SIGFLOW_WX_CONFIG_DIR}")
+                "${SIGFLOW_WX_CONFIG_DIR}"
+                "${SIGFLOW_WX_INCLUDE_DIR}")
             target_link_libraries(edu_agent_sidecar_smoke PRIVATE
                 "${SIGFLOW_WX_BASE_LIBRARY}")
         endif()
@@ -88,7 +88,7 @@ if(TARGET eda_agent_gateway)
         add_test(NAME edu_agent_sidecar_smoke COMMAND edu_agent_sidecar_smoke)
         # wx 运行时 DLL 位于构建根目录，测试进程需要从那里启动。
         set_tests_properties(edu_agent_sidecar_smoke PROPERTIES
-            WORKING_DIRECTORY "${CMAKE_BINARY_DIR}")
+            WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" TIMEOUT 180)
     endif()
 
     # SF-03：真实 Yosys/Verilator 经官方插件与 Gateway 的端到端（工具缺失时显式 SKIP）

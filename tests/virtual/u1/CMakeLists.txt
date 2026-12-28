@@ -29,7 +29,7 @@ target_link_libraries(u1_m0_full_product_acceptance PRIVATE eda_virtual_board ed
 if(SIGFLOW_WX_LOCAL)
     target_link_libraries(u1_m0_full_product_acceptance PRIVATE wx::core wx::base wx::aui wx::gl)
 elseif(WIN32)
-    target_include_directories(u1_m0_full_product_acceptance PRIVATE "${SIGFLOW_WX_INCLUDE_DIR}" "${SIGFLOW_WX_CONFIG_DIR}")
+    target_include_directories(u1_m0_full_product_acceptance PRIVATE "${SIGFLOW_WX_CONFIG_DIR}" "${SIGFLOW_WX_INCLUDE_DIR}")
     target_compile_definitions(u1_m0_full_product_acceptance PRIVATE WIN32 _WINDOWS NOPCH WXUSINGDLL __WXMSW__ UNICODE _UNICODE)
     target_link_libraries(u1_m0_full_product_acceptance PRIVATE "${SIGFLOW_WX_CORE_LIBRARY}" "${SIGFLOW_WX_BASE_LIBRARY}" "${SIGFLOW_WX_AUI_LIBRARY}" "${SIGFLOW_WX_GL_LIBRARY}" opengl32)
 else()

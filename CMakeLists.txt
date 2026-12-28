@@ -475,8 +475,8 @@ target_include_directories(sigflow PRIVATE
 
 if(WIN32 AND NOT SIGFLOW_WX_LOCAL)
     target_include_directories(sigflow PRIVATE
-        "${SIGFLOW_WX_INCLUDE_DIR}"
         "${SIGFLOW_WX_CONFIG_DIR}"
+        "${SIGFLOW_WX_INCLUDE_DIR}"
     )
 endif()
 
@@ -989,3 +989,6 @@ else()
     endif()
     message(STATUS "[edition] ${SIGFLOW_EDITION}（DeepSeek 插件未装配：${_deepseek_reason}）")
 endif()
+
+# Audit the final app/plugin imports using only staged runtime DLLs and Windows.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/WindowsRuntimeAudit.cmake")

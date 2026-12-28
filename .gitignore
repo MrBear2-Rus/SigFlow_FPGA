@@ -35,3 +35,6 @@ __pycache__/
 # Claude Code 本地AI会话缓存，禁止提交
 .claude/
 /.work/
+
+# Local standalone Agent environment (never package user credentials).
+/agent/.venv/
