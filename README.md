@@ -28,3 +28,10 @@ cmake --build build-gcc --target sigflow --parallel
 Windows 构建还需要项目负责人分发的 MinGW 版 wxWidgets；解压位置及其他目录布局见构建指南。Linux、离线构建、运行与测试命令也以该指南为准。
 
 当前构建不再编译或链接 slang，旧的 `SIGFLOW_SLANG_ROOT` 配置不再需要。
+
+## 文档与目录基线入口
+
+- **项目文档总导航**：[`docs/README.md`](docs/README.md)
+- **目录结构、命名规范与配置项登记**：[`docs/project/README.md`](docs/project/README.md) · [`docs/project/configuration-items.csv`](docs/project/configuration-items.csv)
+- **构建与调试指南**：[`docs/guides/README.md`](docs/guides/README.md)（主构建指南：[`docs/guides/build.md`](docs/guides/build.md)）
+- **跨模块接口索引**：[`docs/interfaces/README.md`](docs/interfaces/README.md)
