@@ -4,14 +4,14 @@
 
 | 目录 | 定位 | 边界说明 |
 | --- | --- | --- |
-| `main/`、`core/`、`include/`、`InnerPlugin/`、`Plugin_DeepSeek/`、`rtl/` | C++ 桌面主程序、核心库、内置插件、调试 RTL | 维持现有 CMake 目标与头文件边界 |
-| `agent/` | 正式 stdlib-only Python Sidecar 宿主、启动器与测试 | `agent/src/sigflow_edu_agent/` 为唯一正式实现（22 个 `.py`） |
+| `main/`、`core/`、`include/`、`InnerPlugin/`、`rtl/` | C++ 桌面主程序、核心库、内置插件、调试 RTL | 维持现有 CMake 目标与头文件边界 |
+| `agent/` | 正式 stdlib-only Python Sidecar 宿主、启动器与测试 | `agent/src/sigflow_edu_agent/` 为唯一正式实现 |
 | `sigflowAgent/` | U2 教学核心、UA-10 记忆模块、RAG/Embedding 与模块文档 | 复用 `sigflowAgent/docs/` 六类体系 |
 | `contracts/edu-agent/v1/` | 机器可读 OpenAPI/Schema/Fixtures | 唯一受控契约源，禁止复制 |
 | `tests/`、`examples/`、`registry/` | 跨模块测试、示例工程与虚拟板卡注册表 | 保留模块内自有 `tests/` |
 | `tools/`、`cmake/` | 公共工程工具与 CMake 构建模块 | 模块专用工具保留在对应模块内 |
 | `3rd/`、`external/` | 第三方编译依赖与外部 FPGA 工具运行时 | 职责分离，禁止整目录合并 |
-| `GUI/` | 冻结的 HTML 原型与 UI SPEC | 被 Phase 5 验证脚本与证据哈希锁定，原位冻结 |
+| `main/agent/gui/` | 原生 Agent 界面 | 旧 HTML 原型已退役，历史哈希只作追溯 |
 
 ## 2. 未来新生成产物约定（`out/`）
 

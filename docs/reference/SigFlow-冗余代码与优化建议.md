@@ -81,7 +81,7 @@
 
 ## 5. 构建配置与文档已漂移
 
-[`CMakeLists.txt`](../../CMakeLists.txt) 使用显式主程序源清单，同时仍跟踪 [`main/main.vcxproj`](../../main/main.vcxproj)、`main/main.vcxproj.filters` 和个人配置 `main/main.vcxproj.user`。比较两份主程序源清单，CMake 比 vcxproj 多 8 个 `.cpp`，包括 `agent/AgentServiceController.cpp`、`debug/FtdiTransport.cpp`、`platform/SimToolchain.cpp` 等。该差异足以说明直接维护 vcxproj 容易遗漏新功能；它不意味着这 8 个文件未参与 CMake 构建。
+[`CMakeLists.txt`](../../CMakeLists.txt) 使用显式主程序源清单，评审时仍跟踪 `main/main.vcxproj`（主线现已移除）、`main/main.vcxproj.filters` 和个人配置 `main/main.vcxproj.user`。比较两份主程序源清单，CMake 比 vcxproj 多 8 个 `.cpp`，包括 `agent/AgentServiceController.cpp`、`debug/FtdiTransport.cpp`、`platform/SimToolchain.cpp` 等。该差异足以说明直接维护 vcxproj 容易遗漏新功能；它不意味着这 8 个文件未参与 CMake 构建。
 
 构建说明也互相矛盾：[根目录 README](../../README.md) 仍指导使用 Visual Studio 生成器，[`docs/BUILD.md`](../guides/build.md) 则写明只支持 CMake + MinGW-w64 GCC、不支持 MSVC。建议先确定当前受支持的构建方式，再同步入口文档；若手写 vcxproj 已不支持，可停止维护并处理个人 `.user` 文件。
 
