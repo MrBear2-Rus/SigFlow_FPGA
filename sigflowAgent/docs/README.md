@@ -21,6 +21,7 @@
 
 ## 历史与验收
 
-- [验收证据](evidence/README.md)用于定位阶段报告和可复查的 JSON 结果。
-- [开发历史](history/README.md)保留阶段计划、实施记录、交接说明与旧状态快照。
-- [目录与维护规则](documentation-layout-plan.md)说明目录基线、四包边界、既有兼容页策略与后续增量更新规则。
+- [U1/U2 演进与里程碑摘要](history/evolution-summary.md)作为历史回溯首入口，汇总阶段决策、接口变化与未决项。
+- [验收证据](evidence/README.md)提供阶段里程碑索引、原始跑批归档边界与未来产物落点规则。
+- [开发历史](history/README.md)保留被活跃文档引用的关键实施记录、交接说明与旧状态快照。
+- [目录与维护规则](documentation-layout-plan.md)说明目录基线、四包边界、既有兼容页策略与文档瘦身维护规则。

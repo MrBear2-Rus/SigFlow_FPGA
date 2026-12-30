@@ -92,3 +92,10 @@ sigflowAgent/
 2. **既有 16 份兼容页保留策略**：`docs/` 顶层 10 份旧地址跳转页及 `docs/l4-reference/` 下 6 份旧跳转页（含被 `agent/README.md` 引用的 `u1-u2-composition-guide.md`）继续原位保留；其正文跳转保持单跳无环（其中 `stage-30-reference-body.md`、`u2-completion-status.md`、`u2-support-sections-task.md` 另附专题/状态辅助导航链接）。
 3. **命名与资源边界**：新增 Python 模块沿用 `snake_case`，新增专题目录沿用 `kebab-case`，既有中文及历史文件名不做批量改名；`data/course.sqlite`、YAML/JSONL 课程与评测数据及 `tests/fixtures/` 按受控资产管理，不按扩展名视为缓存；`.local/` 真实配置与密钥严禁读取正文或纳入受控文件。
 4. **机器契约唯一性**：`docs/interfaces/` 仅维护人工阅读的接入说明与导航，共享 OpenAPI/Schema 契约权威保持在 [`contracts/edu-agent/v1/`](../../contracts/edu-agent/v1/CHANGELOG.md)，禁止在模块文档内复制第二份契约正文。
+
+## SA-004 文档瘦身与归档治理规则
+
+1. **活跃入口与历史沉淀分层**：日常开发优先维护[文档导航](README.md)、[状态页](status.md)、`guides/`、`interfaces/`、`reference/`、`features/` 与 `ua09/`；历史回溯以[演进与里程碑摘要](history/evolution-summary.md)为首入口，避免检索噪音。
+2. **运行输出与冻结证据分离**：日常回归、开发评测和临时排错的原始 JSON 优先输出至构建目录或 CI 产物，不追加至 `evidence/stages/`；确需冻结入库的里程碑证据必须登记提交号、日期、环境、跳过/失败项与保留理由，且不得仅凭字节相同合并不同阶段身份。
+3. **兼容跳转页退役条件**：顶层 10 份兼容页默认保留（含被 `agent/README.md` 引用的 `u1-u2-composition-guide.md`）；`docs/l4-reference/` 下 6 份重复目录存根列为退役候选，须在人类确认无外部书签依赖并完成归档后才可移除。
+4. **持久化归档前置门禁**：任何历史过程文档或原始证据移出工作树前，必须先确定团队可访问的持久化归档位置与维护责任（Git 历史恢复须明确完整提交 OID 与路径），禁止将个人临时工作区路径作为产品文档唯一可访问来源。
