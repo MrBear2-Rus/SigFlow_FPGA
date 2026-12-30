@@ -75,3 +75,6 @@ __pycache__/
 /examples/tracebridge_tangnano9k/nextpnr/*.json
 /examples/tracebridge_tangnano9k/nextpnr/*.fs
 /examples/tracebridge_tangnano9k/nextpnr/*.log
+
+# Empty scratch project created by the IDE.
+/examples/test917/
