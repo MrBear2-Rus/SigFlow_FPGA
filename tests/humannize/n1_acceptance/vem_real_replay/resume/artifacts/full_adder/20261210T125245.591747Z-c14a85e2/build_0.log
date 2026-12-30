@@ -1,0 +1,4 @@
+make: Entering directory 'E:/EDA_Race/n1-vem-attempt3/full_adder_20261210T122856.696766Z_0'
+g++    verilated.o verilated_dpi.o verilated_covergroup.o verilated_vcd_c.o verilated_timing.o verilated_random.o verilated_threads.o Vtb_fa_top__ALL.a    -pthread -lpthread -latomic   -o Vtb_fa_top
+rm Vtb_fa_top__ALL.verilator_deplist.tmp
+make: Leaving directory 'E:/EDA_Race/n1-vem-attempt3/full_adder_20261210T122856.696766Z_0'

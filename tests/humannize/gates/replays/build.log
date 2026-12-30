@@ -1,0 +1,66 @@
+$ cmake --build build-n1-fresh-proof --target graph-edit-u2_draft_experience_test graph-edit-transaction-test he9_n1_02_schema_parity he9_n1_03_slang_probe -j 8
+[exit 0]
+[  6%] Built target eda_platform
+[ 13%] Built target eda_core
+[ 20%] Built target eda_virtual_board
+[ 20%] Built target eda-wave-vcd
+[ 20%] Built target eda-synth-yosys
+[ 26%] Built target eda-pnr-nextpnr
+[ 26%] Built target eda-pack-gowin
+[ 26%] Built target eda-program-openfpgaloader
+[ 26%] Built target eda-sim-verilator
+[ 26%] Built target eda-target-tangnano9k
+[ 26%] Built target eda-cst-gowin-cst
+[ 26%] Built target graph-edit-identity
+[ 66%] Built target sigflow_rtl_engine
+[ 93%] Built target graph-edit-u2
+[ 93%] Building CXX object CMakeFiles/graph-edit-core.dir/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/engine.cpp.obj
+[ 93%] Linking CXX static library libgraph-edit-core.a
+[100%] Built target graph-edit-core
+[100%] Linking CXX executable graph-edit-u2_draft_experience_test.exe
+[100%] Built target graph-edit-u2_draft_experience_test
+[  6%] Built target eda_platform
+[ 13%] Built target eda_core
+[ 20%] Built target eda_virtual_board
+[ 20%] Built target eda-wave-vcd
+[ 20%] Built target eda-synth-yosys
+[ 20%] Built target eda-pack-gowin
+[ 26%] Built target eda-pnr-nextpnr
+[ 26%] Built target eda-program-openfpgaloader
+[ 26%] Built target eda-sim-verilator
+[ 26%] Built target eda-target-tangnano9k
+[ 26%] Built target eda-cst-gowin-cst
+[ 26%] Built target graph-edit-identity
+[ 66%] Built target sigflow_rtl_engine
+[ 93%] Built target graph-edit-u2
+[100%] Built target graph-edit-core
+[100%] Linking CXX executable graph-edit-transaction-test.exe
+[100%] Built target graph-edit-transaction-test
+[ 25%] Built target eda_platform
+[ 50%] Built target eda_core
+[ 75%] Built target eda_virtual_board
+[ 75%] Built target eda-wave-vcd
+[ 75%] Built target eda-synth-yosys
+[100%] Built target eda-pnr-nextpnr
+[100%] Built target eda-pack-gowin
+[100%] Built target eda-program-openfpgaloader
+[100%] Built target eda-sim-verilator
+[100%] Built target eda-target-tangnano9k
+[100%] Built target eda-cst-gowin-cst
+[100%] Building CXX object tests/contract/CMakeFiles/he9_n1_02_schema_parity.dir/__/humannize/n1_acceptance/schema_parity.cpp.obj
+[100%] Linking CXX executable he9_n1_02_schema_parity.exe
+[100%] Built target he9_n1_02_schema_parity
+[ 25%] Built target eda_platform
+[ 50%] Built target eda_core
+[ 75%] Built target eda_virtual_board
+[ 75%] Built target eda-synth-yosys
+[ 75%] Built target eda-wave-vcd
+[100%] Built target eda-pnr-nextpnr
+[100%] Built target eda-pack-gowin
+[100%] Built target eda-program-openfpgaloader
+[100%] Built target eda-sim-verilator
+[100%] Built target eda-target-tangnano9k
+[100%] Built target eda-cst-gowin-cst
+[100%] Built target he9_n1_03_slang_probe
+
+[stderr]

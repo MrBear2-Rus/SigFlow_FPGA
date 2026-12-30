@@ -1,0 +1,19 @@
+$ ctest --test-dir build-n1-fresh-proof -R ^he9_n1_03_ --output-on-failure --output-junit E:\EDA_Race\Cangku\new\SigFlow_FPGA_Cmake\tests\humannize\n1_acceptance\bundles-current-20261210\N1-T03\junit.xml
+[exit 0]
+Test project E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-fresh-proof
+    Start 147: he9_n1_03_uart_core_frontend
+1/4 Test #147: he9_n1_03_uart_core_frontend .....   Passed    1.47 sec
+    Start 148: he9_n1_03_uart_top_frontend
+2/4 Test #148: he9_n1_03_uart_top_frontend ......   Passed    1.53 sec
+    Start 149: he9_n1_03_uart_tx_sim
+3/4 Test #149: he9_n1_03_uart_tx_sim ............   Passed   14.73 sec
+    Start 150: he9_n1_03_slang_and_negatives
+4/4 Test #150: he9_n1_03_slang_and_negatives ....   Passed    1.14 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Label Time Summary:
+local-profile    =  18.87 sec*proc (4 tests)
+n1               =  18.87 sec*proc (4 tests)
+
+Total Test time (real) =  18.90 sec

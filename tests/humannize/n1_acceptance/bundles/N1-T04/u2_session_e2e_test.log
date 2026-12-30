@@ -1,0 +1,95 @@
+$ build-n1-fresh-proof/graph-edit-u2_session_e2e_test.exe
+[exit 0]
+PASS engine queue: the first request acquired the engine
+PASS engine queue: a deadline expires without waiting for the active request
+PASS engine queue: cancellation is observed while waiting
+PASS engine queue: the active request completes after a queued abort
+PASS e2e: the project fixture is written
+PASS e2e: FreezeProject succeeds
+PASS e2e: the session is created
+PASS e2e: open succeeds, 
+PASS e2e: state is readable after open
+PASS e2e: open publishes a layered IR revision
+PASS e2e: the first revision is sequence zero
+PASS e2e: state reports the IR as published
+PASS e2e: state does not keep a second copy of the layers
+PASS e2e: the published revision loads from the store, 
+PASS e2e: the revision carries exactly six layers
+PASS e2e: the revision carries the 'source' layer
+PASS e2e: the revision carries the 'elaborated' layer
+PASS e2e: the revision carries the 'synthesis' layer
+PASS e2e: the revision carries the 'relation' layer
+PASS e2e: the revision carries the 'edit' layer
+PASS e2e: the revision carries the 'view_layout' layer
+PASS e2e: the state semantic digest matches the stored revision
+PASS e2e: the revision is bound to the frozen snapshot
+PASS e2e: the fixture graph has an instance to reference
+PASS e2e: the graph instance is addressable in the synthesis layer
+PASS e2e: the invariants run on the published bundle, 
+PASS e2e: the published bundle satisfies every cross-layer invariant
+PASS e2e: the published bundle is a canonical fixed point, 
+PASS e2e: the synthesis layer records a component binding without an error
+PASS e2e: the component library is honestly marked as derived
+PASS e2e: the component library is locked by digest
+PASS e2e: every graph object is bound to a component instance
+PASS e2e: component instance ids are unique
+PASS e2e: copying a component instance of a graph object mints a new id
+PASS e2e: a reference is issued, 
+PASS e2e: the reference is bound to the IR revision sequence
+PASS e2e: the reference carries a configuration digest
+PASS e2e: the reference is bound to the frozen snapshot
+PASS e2e: the layout has a node to move
+PASS e2e: a layout-only edit succeeds, 
+PASS e2e: moving a node leaves the semantic digest untouched
+PASS e2e: moving a node moves the layout digest
+PASS e2e: the layout edit advances the revision sequence
+PASS e2e: the layout revision chains onto the previous revision
+PASS e2e: a layout revision supersedes the previously issued reference
+PASS e2e: the reference is re-issued after the layout edit, 
+PASS e2e: the referenced instance is deleted, 
+PASS e2e: a semantic edit moves the semantic digest
+PASS e2e: the semantic edit advances the revision sequence
+PASS e2e: the edited revision loads from the store
+PASS e2e: the deleted instance left the authoritative revision
+PASS e2e: the superseded reference cannot be replayed after the edit
+PASS e2e: the deleted instance can no longer be referenced
+PASS e2e: the session reopens, 
+PASS e2e: reopen restores the draft revision
+PASS e2e: reopen reproduces the same semantic digest
+PASS e2e: the second reopen succeeds
+PASS e2e: reopening is deterministic once the replay path is used
+PASS e2e: the reopened session is bound to a stored revision
+PASS e2e: the deleted instance stays gone across reopen
+PASS e2e: reopen leaves the session bound to a published revision
+PASS e2e: a clean reopen reports no IR conflict
+PASS e2e: the current revision exists on disk
+PASS e2e: the revision is damaged for the recovery check
+PASS e2e: the session still opens over a damaged revision, 
+PASS e2e: the damaged revision is reported as a conflict
+PASS e2e: a damaged revision forces a new chain instead of a false continuation
+PASS e2e: the damaged revision is retained untouched
+PASS e2e: the authoritative session document exists
+PASS e2e: the session document is corrupted
+PASS e2e: opening over a corrupt session document fails instead of rebuilding it
+PASS e2e: the corrupt session document is not overwritten
+PASS e2e: the session document is restored
+PASS e2e: the session opens again once the document is valid
+PASS e2e: a layout node is available for the failure injection
+PASS e2e: a failed session publish is reported as an error, injected session save fault (before)
+PASS e2e: a failed publish leaves the published digests untouched
+PASS e2e: a failed publish leaves the draft revision untouched
+PASS e2e: a failed publish leaves the session document byte for byte intact
+PASS e2e: the same edit succeeds after the fault clears, 
+PASS e2e: the session reopens after the recovered edit
+PASS e2e: the recovered layout edit does not move semantics
+PASS e2e: the moved node keeps its position across the reopen
+PASS e2e: the recovered edit published a layout revision
+PASS e2e: an open whose session publish fails reports an error
+PASS e2e: a failed open leaves the published revision untouched
+PASS e2e: a failed open leaves the session document byte for byte intact
+PASS e2e: the session opens again after the injected fault clears
+PASS e2e: a second live session on the same work directory is refused
+PASS e2e: both concurrent opens finish, one way or the other
+PASS e2e: two concurrent opens add at most their own revisions (added 1)
+PASS e2e: the session is consistent after concurrent opens
+SUMMARY u2_session_e2e_test passed

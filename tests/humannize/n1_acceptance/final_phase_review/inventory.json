@@ -1,0 +1,563 @@
+{
+  "backtraceGraph" : 
+  {
+    "commands" : 
+    [
+      "add_test"
+    ],
+    "files" : 
+    [
+      "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/CMakeLists.txt",
+      "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/tests/contract/CMakeLists.txt"
+    ],
+    "nodes" : 
+    [
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 1710,
+        "parent" : 0
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 1712,
+        "parent" : 2
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 1714,
+        "parent" : 4
+      },
+      {
+        "file" : 0
+      },
+      {
+        "command" : 0,
+        "file" : 0,
+        "line" : 1717,
+        "parent" : 6
+      },
+      {
+        "file" : 1
+      },
+      {
+        "command" : 0,
+        "file" : 1,
+        "line" : 13,
+        "parent" : 8
+      },
+      {
+        "file" : 1
+      },
+      {
+        "command" : 0,
+        "file" : 1,
+        "line" : 16,
+        "parent" : 10
+      },
+      {
+        "file" : 1
+      },
+      {
+        "command" : 0,
+        "file" : 1,
+        "line" : 18,
+        "parent" : 12
+      },
+      {
+        "file" : 1
+      },
+      {
+        "command" : 0,
+        "file" : 1,
+        "line" : 20,
+        "parent" : 14
+      },
+      {
+        "file" : 1
+      },
+      {
+        "command" : 0,
+        "file" : 1,
+        "line" : 22,
+        "parent" : 16
+      },
+      {
+        "file" : 1
+      },
+      {
+        "command" : 0,
+        "file" : 1,
+        "line" : 32,
+        "parent" : 18
+      },
+      {
+        "file" : 1
+      },
+      {
+        "command" : 0,
+        "file" : 1,
+        "line" : 35,
+        "parent" : 20
+      },
+      {
+        "file" : 1
+      },
+      {
+        "command" : 0,
+        "file" : 1,
+        "line" : 39,
+        "parent" : 22
+      },
+      {
+        "file" : 1
+      },
+      {
+        "command" : 0,
+        "file" : 1,
+        "line" : 63,
+        "parent" : 24
+      },
+      {
+        "file" : 1
+      },
+      {
+        "command" : 0,
+        "file" : 1,
+        "line" : 112,
+        "parent" : 26
+      },
+      {
+        "file" : 1
+      },
+      {
+        "command" : 0,
+        "file" : 1,
+        "line" : 114,
+        "parent" : 28
+      },
+      {
+        "file" : 1
+      },
+      {
+        "command" : 0,
+        "file" : 1,
+        "line" : 119,
+        "parent" : 30
+      }
+    ]
+  },
+  "kind" : "ctestInfo",
+  "tests" : 
+  [
+    {
+      "backtrace" : 1,
+      "command" : 
+      [
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/graph-edit-u2_draft_experience_test.exe"
+      ],
+      "name" : "he9_n1_04_draft_behavior",
+      "properties" : 
+      [
+        {
+          "name" : "ENVIRONMENT",
+          "value" : 
+          [
+            "TEMP=E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/n1-tmp",
+            "TMP=E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/n1-tmp"
+          ]
+        },
+        {
+          "name" : "LABELS",
+          "value" : 
+          [
+            "n1",
+            "n1-t04",
+            "negative"
+          ]
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline"
+        }
+      ]
+    },
+    {
+      "backtrace" : 3,
+      "command" : 
+      [
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/graph-edit-transaction-test.exe"
+      ],
+      "name" : "he9_n1_04_transaction",
+      "properties" : 
+      [
+        {
+          "name" : "ENVIRONMENT",
+          "value" : 
+          [
+            "TEMP=E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/n1-tmp",
+            "TMP=E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/n1-tmp"
+          ]
+        },
+        {
+          "name" : "LABELS",
+          "value" : 
+          [
+            "n1",
+            "n1-t04",
+            "negative"
+          ]
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline"
+        }
+      ]
+    },
+    {
+      "backtrace" : 5,
+      "command" : 
+      [
+        "D:/Program_Files/PythonIDE/python.exe",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/tests/humannize/n1_acceptance/test_configure_failure.py"
+      ],
+      "name" : "he9_n1_04_configure_failure",
+      "properties" : 
+      [
+        {
+          "name" : "ENVIRONMENT",
+          "value" : 
+          [
+            "TEMP=E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/n1-tmp",
+            "TMP=E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/n1-tmp"
+          ]
+        },
+        {
+          "name" : "LABELS",
+          "value" : 
+          [
+            "n1",
+            "n1-t04",
+            "negative"
+          ]
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline"
+        }
+      ]
+    },
+    {
+      "backtrace" : 7,
+      "command" : 
+      [
+        "D:/Program_Files/PythonIDE/python.exe",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/tests/humannize/n1_acceptance/test_runner_contract.py"
+      ],
+      "name" : "he9_n1_04_runner_contract",
+      "properties" : 
+      [
+        {
+          "name" : "LABELS",
+          "value" : 
+          [
+            "n1",
+            "n1-t04",
+            "negative"
+          ]
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline"
+        }
+      ]
+    },
+    {
+      "backtrace" : 9,
+      "command" : 
+      [
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/tests/contract/he9_n1_02_schema_parity.exe",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/contracts/pro-agent/v1"
+      ],
+      "name" : "he9_n1_02_schema_parity",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/tests/contract"
+        }
+      ]
+    },
+    {
+      "backtrace" : 11,
+      "command" : 
+      [
+        "D:/Program_Files/PythonIDE/python.exe",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/tests/humannize/n1_acceptance/test_contract_drafts.py"
+      ],
+      "name" : "he9_n1_02_schema_python",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/tests/contract"
+        }
+      ]
+    },
+    {
+      "backtrace" : 13,
+      "command" : 
+      [
+        "D:/Program_Files/PythonIDE/python.exe",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/tests/humannize/acceptance/test_validator.py"
+      ],
+      "name" : "he9_n1_05_bundle_checks",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/tests/contract"
+        }
+      ]
+    },
+    {
+      "backtrace" : 15,
+      "command" : 
+      [
+        "D:/Program_Files/PythonIDE/python.exe",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/tests/humannize/n1_acceptance/test_bundles.py"
+      ],
+      "name" : "he9_n1_05_acceptance_bundles",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/tests/contract"
+        }
+      ]
+    },
+    {
+      "backtrace" : 17,
+      "command" : 
+      [
+        "D:/Program_Files/PythonIDE/python.exe",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/tests/humannize/n1_acceptance/test_capture_compiler_deps.py"
+      ],
+      "name" : "he9_n1_01_compiler_deps",
+      "properties" : 
+      [
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/tests/contract"
+        }
+      ]
+    },
+    {
+      "backtrace" : 19,
+      "command" : 
+      [
+        "C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1208-852-0_26.1208.852.0_x64__3k8sg7r9htsxt/dependencies/native/powershell/pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/tests/humannize/opentitan/lint_uart_core.ps1"
+      ],
+      "name" : "he9_n1_03_uart_core_frontend",
+      "properties" : 
+      [
+        {
+          "name" : "LABELS",
+          "value" : 
+          [
+            "local-profile",
+            "n1"
+          ]
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake"
+        }
+      ]
+    },
+    {
+      "backtrace" : 21,
+      "command" : 
+      [
+        "C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1208-852-0_26.1208.852.0_x64__3k8sg7r9htsxt/dependencies/native/powershell/pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/tests/humannize/opentitan/lint_uart_top.ps1",
+        "-DependencyOutput",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/uart-deps"
+      ],
+      "name" : "he9_n1_03_uart_top_frontend",
+      "properties" : 
+      [
+        {
+          "name" : "LABELS",
+          "value" : 
+          [
+            "local-profile",
+            "n1"
+          ]
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake"
+        }
+      ]
+    },
+    {
+      "backtrace" : 23,
+      "command" : 
+      [
+        "C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1208-852-0_26.1208.852.0_x64__3k8sg7r9htsxt/dependencies/native/powershell/pwsh.exe",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/tests/humannize/opentitan/run_uart_tx_sim.ps1",
+        "-OutDir",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/uart-tx-sim"
+      ],
+      "name" : "he9_n1_03_uart_tx_sim",
+      "properties" : 
+      [
+        {
+          "name" : "LABELS",
+          "value" : 
+          [
+            "local-profile",
+            "n1"
+          ]
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake"
+        }
+      ]
+    },
+    {
+      "backtrace" : 25,
+      "command" : 
+      [
+        "D:/Program_Files/PythonIDE/python.exe",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/tests/humannize/opentitan/test_slang_and_uart_probes.py"
+      ],
+      "name" : "he9_n1_03_slang_and_negatives",
+      "properties" : 
+      [
+        {
+          "name" : "ENVIRONMENT",
+          "value" : 
+          [
+            "SIGFLOW_SLANG_PROBE_EXE=E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/tests/contract/he9_n1_03_slang_probe.exe"
+          ]
+        },
+        {
+          "name" : "LABELS",
+          "value" : 
+          [
+            "local-profile",
+            "n1"
+          ]
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake"
+        }
+      ]
+    },
+    {
+      "backtrace" : 27,
+      "command" : 
+      [
+        "D:/Program_Files/PythonIDE/python.exe",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/tests/humannize/n1_acceptance/test_snapshot_source.py"
+      ],
+      "name" : "he9_n1_01_source_snapshot",
+      "properties" : 
+      [
+        {
+          "name" : "LABELS",
+          "value" : 
+          [
+            "n1",
+            "supplementary"
+          ]
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/tests/contract"
+        }
+      ]
+    },
+    {
+      "backtrace" : 29,
+      "command" : 
+      [
+        "D:/Program_Files/PythonIDE/python.exe",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/tests/humannize/n1_acceptance/test_plan_renderer.py"
+      ],
+      "name" : "he9_n1_06_plan_renderer",
+      "properties" : 
+      [
+        {
+          "name" : "LABELS",
+          "value" : 
+          [
+            "n1",
+            "supplementary"
+          ]
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/tests/contract"
+        }
+      ]
+    },
+    {
+      "backtrace" : 31,
+      "command" : 
+      [
+        "D:/Program_Files/PythonIDE/python.exe",
+        "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/tests/humannize/n1_acceptance/test_git_config_environment.py"
+      ],
+      "name" : "he9_n1_01_git_environment",
+      "properties" : 
+      [
+        {
+          "name" : "LABELS",
+          "value" : 
+          [
+            "n1",
+            "supplementary"
+          ]
+        },
+        {
+          "name" : "WORKING_DIRECTORY",
+          "value" : "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-baseline/tests/contract"
+        }
+      ]
+    }
+  ],
+  "version" : 
+  {
+    "major" : 1,
+    "minor" : 0
+  }
+}

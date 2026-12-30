@@ -1,0 +1,2 @@
+72ec62162f0b3da5b4f11ecc12a7e032510597cd9626f8bb1fefb53d7e0b403d  tests/humannize/n1_baseline/manifest-sha256.txt
+8739d2b88a51de3d42609f8de6bf5040e1807be614b2b2d84568326a0a90e0b6  tests/humannize/n1_baseline/manifest.json

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="(empty)"
+	tests="3"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname=""
+	time="1"
+	timestamp="2026-12-10T21:02:35"
+	>
+	<testcase name="he9_n1_01_compiler_deps" classname="he9_n1_01_compiler_deps" time="0.282278" status="run">
+		<properties/>
+		<system-out>.
+----------------------------------------------------------------------
+Ran 1 test in 0.198s
+
+OK
+</system-out>
+	</testcase>
+	<testcase name="he9_n1_01_source_snapshot" classname="he9_n1_01_source_snapshot" time="0.608879" status="run">
+		<properties>
+			<property name="cmake_labels" value="n1;supplementary"/>
+		</properties>
+		<system-out>.
+----------------------------------------------------------------------
+Ran 1 test in 0.517s
+
+OK
+snapshot: 4 files, 43 bytes, 1 deleted tracked paths
+snapshot verified: 4 files
+</system-out>
+	</testcase>
+	<testcase name="he9_n1_01_git_environment" classname="he9_n1_01_git_environment" time="0.320532" status="run">
+		<properties>
+			<property name="cmake_labels" value="n1;supplementary"/>
+		</properties>
+		<system-out>..
+----------------------------------------------------------------------
+Ran 2 tests in 0.233s
+
+OK
+</system-out>
+	</testcase>
+</testsuite>

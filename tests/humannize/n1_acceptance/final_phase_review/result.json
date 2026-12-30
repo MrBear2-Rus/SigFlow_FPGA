@@ -1,0 +1,23 @@
+{
+  "exit_code": 0,
+  "expected_names": [
+    "he9_n1_01_compiler_deps",
+    "he9_n1_01_git_environment",
+    "he9_n1_01_source_snapshot",
+    "he9_n1_02_schema_parity",
+    "he9_n1_02_schema_python",
+    "he9_n1_03_slang_and_negatives",
+    "he9_n1_03_uart_core_frontend",
+    "he9_n1_03_uart_top_frontend",
+    "he9_n1_03_uart_tx_sim",
+    "he9_n1_04_configure_failure",
+    "he9_n1_04_draft_behavior",
+    "he9_n1_04_runner_contract",
+    "he9_n1_04_transaction",
+    "he9_n1_05_acceptance_bundles",
+    "he9_n1_05_bundle_checks",
+    "he9_n1_06_plan_renderer"
+  ],
+  "git_configuration_preserved": true,
+  "log_sha256": "35f72ab5ecd26f08bc1b5e66f3337707a3e23f37647d1b31c6d9ebdc286030f2"
+}

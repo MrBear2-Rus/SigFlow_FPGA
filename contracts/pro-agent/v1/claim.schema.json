@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "claim_id",
+    "scope",
+    "predicate",
+    "execution",
+    "check_result",
+    "assurance",
+    "applicability",
+    "kind",
+    "epistemic_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "sigflow.pro.claim.v0"
+    },
+    "claim_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "snapshot_id",
+        "target_id"
+      ],
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "predicate": {
+      "type": "string",
+      "minLength": 1
+    },
+    "execution": {
+      "enum": [
+        "completed",
+        "failed",
+        "timed_out",
+        "cancelled",
+        "not_run"
+      ]
+    },
+    "check_result": {
+      "enum": [
+        "pass",
+        "fail",
+        "unknown"
+      ]
+    },
+    "assurance": {
+      "enum": [
+        "none",
+        "observed",
+        "bounded",
+        "proved"
+      ]
+    },
+    "applicability": {
+      "enum": [
+        "valid",
+        "stale",
+        "ambiguous",
+        "unsupported",
+        "incomplete"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "topology",
+        "value",
+        "timing",
+        "constraint",
+        "intent"
+      ]
+    },
+    "epistemic_status": {
+      "enum": [
+        "fact",
+        "inference",
+        "unknown"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "not": {
+            "properties": {
+              "execution": {
+                "const": "not_run"
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "check_result": {
+              "const": "unknown"
+            },
+            "assurance": {
+              "const": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "anyOf": [
+        {
+          "not": {
+            "properties": {
+              "assurance": {
+                "const": "proved"
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "execution": {
+              "const": "completed"
+            },
+            "check_result": {
+              "const": "pass"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

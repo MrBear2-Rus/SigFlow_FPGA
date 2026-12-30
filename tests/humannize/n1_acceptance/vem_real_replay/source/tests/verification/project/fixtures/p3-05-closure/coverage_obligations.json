@@ -1,0 +1,39 @@
+{
+  "schema": "sigflow.coverage-obligations.v1",
+  "title": "P3-05 coverage obligations for the UART instance",
+  "statement": "Every bin the UART coverage model declares is listed. A bin may only be excused by an explicit reason; nothing is dropped to reach a percentage.",
+  "source_of_bins": "tests/verification/project/pkg/uart/sf_uart_pkg.sv (class uart_coverage, covergroup cg_uart)",
+  "groups": [
+    {
+      "name": "uart.cg_uart",
+      "declared_bins": 18,
+      "bins": [
+        "cg_uart.cp_dir.tx",
+        "cg_uart.cp_dir.rx",
+        "cg_uart.cp_class.zero",
+        "cg_uart.cp_class.ones",
+        "cg_uart.cp_class.alt",
+        "cg_uart.cp_class.other",
+        "cg_uart.cp_low2.p0",
+        "cg_uart.cp_low2.p1",
+        "cg_uart.cp_low2.p2",
+        "cg_uart.cp_low2.p3",
+        "cg_uart.cp_dir.tx X cp_class.zero",
+        "cg_uart.cp_dir.tx X cp_class.ones",
+        "cg_uart.cp_dir.tx X cp_class.alt",
+        "cg_uart.cp_dir.tx X cp_class.other",
+        "cg_uart.cp_dir.rx X cp_class.zero",
+        "cg_uart.cp_dir.rx X cp_class.ones",
+        "cg_uart.cp_dir.rx X cp_class.alt",
+        "cg_uart.cp_dir.rx X cp_class.other"
+      ],
+      "exempt": {}
+    }
+  ],
+  "notes": [
+    "cp_class groups byte values into zero / ones / alternating / other; the classes are reachable with the directed boundary prefix.",
+    "cp_low2 is a finer dimension whose per-seed counts vary even when the coarse classes are saturated.",
+    "The cross bins require each class in each direction, which is why the directed prefix sends the four boundary values in both directions.",
+    "If this profile ever loses covergroup support, the task is to register an extension task, not to substitute a C-side collector."
+  ]
+}

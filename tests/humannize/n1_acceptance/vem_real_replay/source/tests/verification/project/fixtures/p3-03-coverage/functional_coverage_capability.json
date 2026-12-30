@@ -1,0 +1,51 @@
+{
+  "schema": "sigflow.functional-coverage-capability.v1",
+  "title": "Functional coverage on the locked Windows Verilator profile (P3-03)",
+  "statement": "Covergroups, coverpoints, single-value bins and cross are supported and sampled natively; get_inst_coverage() returns a usable per-instance percentage. Two defects were found by running the models and are recorded here rather than hidden.",
+  "works": {
+    "covergroup / coverpoint / bins / cross": true,
+    "explicit sample() (no clocking event)": true,
+    "per-instance query: cg.get_inst_coverage()": true,
+    "collection into coverage.dat under --coverage": true,
+    "per-design bin sets declared by the component package": true
+  },
+  "defects_found": [
+    {
+      "id": "COV-DEFECT-1",
+      "symptom": "%Error at C++ compile: 'incomplete universal character name \\ua' in the generated covergroup translation unit",
+      "root_cause": "Verilator writes the source path into the generated bin namer as a C++ string literal and joins directory + basename with the Windows separator, so a file named ...\\uart_pkg.sv produces the escape sequence \\u.",
+      "scope": "any file that contains a covergroup and whose basename starts with u, U, x or a digit",
+      "evidence": "Vtb_uart_top_sf_uart_pkg__03a__03auart_coverage__02e__vlAnonCG_cg_uart__Vclpkg__0.cpp line 18: addSingleNamer(..., \"E:/.../pkg/uart\\uart_pkg.sv\", ...); reproduced with relative paths and with -y search directories",
+      "resolution": "renamed the package files to sf_uart_pkg.sv / sf_fa_pkg.sv so the escape is \\s; g++ then emits 'unknown escape sequence: \\s' warnings and the build succeeds",
+      "open": "the recorded coverage label text is not the real path; a coverage consumer must not trust the path string in the bin name on Windows"
+    },
+    {
+      "id": "COV-DEFECT-2",
+      "symptom": "full_adder all_combos coverage capped at 69.23% with all eight input combinations exercised",
+      "root_cause": "the coverage model crossed the eight input combinations with the carry output, declaring eight impossible pairs (a combination cannot produce both carry values), which inflates the denominator",
+      "resolution": "cross removed for the truth-table instance; the two coverpoints stay independent (8 + 2 = 10 bins, all reachable) and the decision is documented in the package",
+      "lesson": "a cross is only meaningful between independent dimensions; an impossible pair must be an illegal_bins declaration, not part of the denominator"
+    }
+  ],
+  "denominators": {
+    "uart.cg_uart": "17 -> 14 bins after the value classes became single-value bins (dir 2 + class 4 + cross 8)",
+    "fa.cg_fa": "10 bins (combo 8 + cout 2, no cross)"
+  },
+  "measured": {
+    "uart_lb": "tx_single 21.43% (3/14 bins, 1 sample); duplex 35.71% (5/14, 2 samples); back_to_back 21.43% (3/14, 3 samples)",
+    "fa_all_combos": "100.00% (10/10 bins, 8 samples)"
+  },
+  "not_claimed": {
+    "cross inside a UVM-registered class": "builds only when the file basename avoids the escape cases above; the UART holder is a plain class for that reason",
+    "illegal_bins / ignore_bins / per-bin weights": "declared support is limited to single-value bins and cross; bins arrays, ranges and ignore/illegal were exercised in a standalone probe (they compile) but are not used by any instance model yet"
+  },
+  "evidence": {
+    "uart_attempt": "uart_link/20261124T050825.112457Z-aba3c793",
+    "fa_attempt": "full_adder/20261124T052351.222016Z-ec8d31fb",
+    "packages": [
+      "tests/verification/project/pkg/uart/sf_uart_pkg.sv",
+      "tests/verification/project/pkg/fa/sf_fa_pkg.sv"
+    ],
+    "p3_04_audit": "p3-04-coverage/20261124T042838.338247Z-58ad3a41"
+  }
+}

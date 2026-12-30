@@ -4,11 +4,35 @@
 #include <regex>
 #include <set>
 #include <cmath>
+#include <stdexcept>
 
 namespace eda {
 namespace {
 
 constexpr int kMaxRefDepth = 16;
+
+struct InvalidSchema : std::runtime_error { using std::runtime_error::runtime_error; };
+
+long double CountLimit(const Json& node, const std::string& keyword) {
+    if (!node.is_number()) throw InvalidSchema("invalid schema " + keyword);
+    long double value = node.is_number_unsigned() ? static_cast<long double>(node.get<std::uint64_t>()) :
+                        node.is_number_integer() ? static_cast<long double>(node.get<std::int64_t>()) :
+                        static_cast<long double>(node.get<double>());
+    if (!std::isfinite(value) || value < 0 || std::floor(value) != value)
+        throw InvalidSchema("invalid schema " + keyword);
+    return value;
+}
+
+bool Draft7Reference(const Json& schema, const Json& root) {
+    if (!schema.contains("$ref") || !schema["$ref"].is_string() ||
+        !root.contains("$schema") || !root["$schema"].is_string()) return false;
+    const std::string dialect = root["$schema"].get<std::string>();
+    return dialect == "http://json-schema.org/draft-07/schema#" ||
+           dialect == "http://json-schema.org/draft-07/schema" ||
+           dialect == "https://json-schema.org/draft-07/schema#" ||
+           dialect == "https://json-schema.org/draft-07/schema";
+}
+
 
 // 最小 JSON Pointer 解析（RFC 6901 的 '/' 分隔 + ~0/~1 转义），用于 `#/$defs/x` 这类引用。
 bool ResolveJsonPointer(const Json& root, const std::string& pointer, Json& out) {
@@ -80,7 +104,7 @@ const char* JsonTypeName(const Json& value) {
 // "enum" 严格校验（未知枚举值必须显式失败，spec §5.1）。
 bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value,
                    const std::string& path,
-                   const SimpleSchemaRegistry::RefResolver& resolver, bool strictRefs, int depth,
+                   const SimpleSchemaRegistry::RefResolver& resolver, bool strictRefs, int depth, int refDepth,
                    std::string& error) {
     if (schema.is_boolean()) {
         if (!schema.get<bool>()) error = "false schema at " + path;
@@ -88,28 +112,38 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
     }
     if (!schema.is_object()) { error = "invalid schema at " + path; return false; }
     if (depth >= 64) { error = "schema nesting too deep"; return false; }
-    for (const char* keyword : {"allOf", "anyOf", "oneOf"}) {
-        if (!schema.contains(keyword)) continue;
-        if (!schema[keyword].is_array() || schema[keyword].empty()) {
-            error = "invalid combinator at " + path; return false;
+    const bool draft7Reference = Draft7Reference(schema, rootSchema);
+    // Draft 7 reference objects ignore sibling validation keywords. Other/legacy
+    // dialects retain the registry's existing sibling behavior.
+    if (!draft7Reference) {
+        for (const char* keyword : {"minLength", "maxLength", "minItems", "maxItems",
+                                    "minProperties", "maxProperties"}) {
+            if (schema.contains(keyword)) (void)CountLimit(schema[keyword], keyword);
         }
-        std::size_t matches = 0;
-        for (const auto& branch : schema[keyword]) {
-            std::string branchError;
-            if (ValidateValue(branch, rootSchema, value, path, resolver, strictRefs,
-                              depth + 1, branchError)) ++matches;
+        for (const char* keyword : {"allOf", "anyOf", "oneOf"}) {
+            if (!schema.contains(keyword)) continue;
+            if (!schema[keyword].is_array() || schema[keyword].empty()) {
+                error = "invalid combinator at " + path; return false;
+            }
+            std::size_t matches = 0;
+            for (const auto& branch : schema[keyword]) {
+                std::string branchError;
+                if (ValidateValue(branch, rootSchema, value, path, resolver, strictRefs,
+                                  depth + 1, refDepth, branchError)) ++matches;
+            }
+            if ((std::string(keyword) == "allOf" && matches != schema[keyword].size()) ||
+                (std::string(keyword) == "anyOf" && matches == 0) ||
+                (std::string(keyword) == "oneOf" && matches != 1)) {
+                error = std::string(keyword) + " mismatch at " + path; return false;
+            }
         }
-        if ((std::string(keyword) == "allOf" && matches != schema[keyword].size()) ||
-            (std::string(keyword) == "anyOf" && matches == 0) ||
-            (std::string(keyword) == "oneOf" && matches != 1)) {
-            error = std::string(keyword) + " mismatch at " + path; return false;
+        if (schema.contains("not")) {
+            std::string ignored;
+            if (ValidateValue(schema["not"], rootSchema, value, path, resolver, strictRefs,
+                              depth + 1, refDepth, ignored)) { error = "not mismatch at " + path; return false; }
         }
-    }
-    if (schema.contains("not")) {
-        std::string ignored;
-        if (ValidateValue(schema["not"], rootSchema, value, path, resolver, strictRefs,
-                          depth + 1, ignored)) { error = "not mismatch at " + path; return false; }
-    }
+
+    } // sibling keywords are not evaluated for a Draft 7 reference object
 
     // `$ref`：解析后按目标 schema 继续校验（深度上限同时充当循环保护）。
     //   "#/$defs/x"                 -> 当前 schema 文档内部指针
@@ -118,7 +152,7 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
     if (schema.contains("$ref") && schema["$ref"].is_string()) {
         const std::string reference = schema["$ref"].get<std::string>();
         const std::string at = path.empty() ? std::string("$") : path;
-        if (depth >= kMaxRefDepth) {
+        if (refDepth >= kMaxRefDepth) {
             error = "unresolved $ref chain too deep at " + at + ": " + reference;
             return false;
         }
@@ -149,7 +183,8 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
             return true;
         }
         if (!ValidateValue(target, targetRoot, value, path, resolver, strictRefs, depth + 1,
-                           error)) return false;
+                           refDepth + 1, error)) return false;
+        if (draft7Reference) return true;
     }
 
     if (schema.contains("type")) {
@@ -176,6 +211,18 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
             error = "type mismatch at " + (path.empty() ? std::string("$") : path) +
                     ": expected '" + typeNode.dump() + "', got '" + actual + "'";
             return false;
+        }
+    }
+
+    if (value.is_object()) {
+        for (const char* keyword : {"minProperties", "maxProperties"}) {
+            if (!schema.contains(keyword)) continue;
+            const auto count = CountLimit(schema[keyword], keyword);
+            if ((std::string(keyword) == "minProperties" && value.size() < count) ||
+                (std::string(keyword) == "maxProperties" && value.size() > count)) {
+                error = std::string("object property count violates ") + keyword + " at " + path;
+                return false;
+            }
         }
     }
 
@@ -230,8 +277,8 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
         const std::string text = value.get<std::string>();
         std::size_t length = 0;
         for (unsigned char byte : text) if ((byte & 0xc0) != 0x80) ++length;
-        if ((schema.contains("minLength") && length < schema["minLength"].get<std::size_t>()) ||
-            (schema.contains("maxLength") && length > schema["maxLength"].get<std::size_t>())) {
+        if ((schema.contains("minLength") && length < CountLimit(schema["minLength"], "minLength")) ||
+            (schema.contains("maxLength") && length > CountLimit(schema["maxLength"], "maxLength"))) {
             error = "string length mismatch at " + path; return false;
         }
         if (schema.contains("pattern")) {
@@ -243,8 +290,8 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
         }
     }
     if (value.is_array()) {
-        if ((schema.contains("minItems") && value.size() < schema["minItems"].get<std::size_t>()) ||
-            (schema.contains("maxItems") && value.size() > schema["maxItems"].get<std::size_t>())) {
+        if ((schema.contains("minItems") && value.size() < CountLimit(schema["minItems"], "minItems")) ||
+            (schema.contains("maxItems") && value.size() > CountLimit(schema["maxItems"], "maxItems"))) {
             error = "array length mismatch at " + path; return false;
         }
         if (schema.value("uniqueItems", false)) {
@@ -259,7 +306,7 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
         for (auto it = value.begin(); it != value.end(); ++it) {
             if (properties.contains(it.key())) continue;
             if (!ValidateValue(schema["additionalProperties"], rootSchema, it.value(),
-                               path + "." + it.key(), resolver, strictRefs, depth + 1, error)) return false;
+                               path + "." + it.key(), resolver, strictRefs, depth + 1, refDepth, error)) return false;
         }
     }
 
@@ -269,7 +316,7 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
             const auto found = propertySchema.find(it.key());
             if (found == propertySchema.end()) continue;  // 未声明字段：按契约忽略
             if (!ValidateValue(*found, rootSchema, it.value(), path + "." + it.key(), resolver,
-                               strictRefs, depth + 1, error)) {
+                               strictRefs, depth + 1, refDepth, error)) {
                 return false;
             }
         }
@@ -280,7 +327,7 @@ bool ValidateValue(const Json& schema, const Json& rootSchema, const Json& value
         for (std::size_t index = 0; index < value.size(); ++index) {
             if (!ValidateValue(itemSchema, rootSchema, value[index],
                                path + "[" + std::to_string(index) + "]", resolver, strictRefs,
-                               depth + 1, error)) {
+                               depth + 1, refDepth, error)) {
                 return false;
             }
         }
@@ -339,7 +386,15 @@ bool SimpleSchemaRegistry::Validate(const std::string& id, const Json& document,
     }
 
     // 值域校验：type/required/enum/const/properties/items（含可解析的 $ref）。
-    return ValidateValue(schema, schema, document, std::string(), resolver, strictRefs, 0, error);
+    try {
+        return ValidateValue(schema, schema, document, std::string(), resolver, strictRefs, 0, 0, error);
+    } catch (const InvalidSchema& invalid) {
+        error = invalid.what();
+        return false;
+    } catch (const Json::exception& invalid) {
+        error = std::string("invalid schema value: ") + invalid.what();
+        return false;
+    }
 }
 
 } // namespace eda

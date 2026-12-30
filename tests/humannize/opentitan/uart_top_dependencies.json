@@ -1,0 +1,211 @@
+{
+  "source_commit": "7f8336f6a507d550e0e745ccbd44fdf7f3de0fa2",
+  "mode": "verilator --cc --MMD -DSYNTHESIS --top-module uart",
+  "source": "Verilator Vuart__ver.d; generated at 2026-12-10; exact tool and workspace profile",
+  "inputs": [
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_alert_pkg.sv",
+      "sha256": "f75e04c14dede4fbe9cd688a7b9069cb92edc2a872e168ecaacd678a12f7cb15"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_alert_sender.sv",
+      "sha256": "e66f5c1e04b392135ca3df972b90f75e869267944b18d014ce15d661e28dc640"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_assert.sv",
+      "sha256": "669a7d553e120a9f835df52b0cca2e55424e1456cb9f4d97184919b58b43a980"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_assert_dummy_macros.svh",
+      "sha256": "7dc245083b6b2fa28d1fb7b415aeb22000cbe1d662a421cda79b1539d9be4d69"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_assert_sec_cm.svh",
+      "sha256": "9e2594576520a65852bfe5c07e2790928cf518db5431fb2524109eeda04dc742"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_count.sv",
+      "sha256": "27c4c1b12e44f1e5c7b8aeed618161c83f929de923d7fc5ff4d121327976e74b"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_count_pkg.sv",
+      "sha256": "7c6ea48cc121f1065f0b38d9daa6609479d9cf2c8673d7d7015c62e7489b48a0"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_diff_decode.sv",
+      "sha256": "f5951f96198f0eb23fef9adac8cc1127e27efe79843a7ae04f5424ce7ee3bac0"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_fifo_assert.svh",
+      "sha256": "215412f8fa86561291a420fda334732a31d452aea55bde95184d435aa1a59f0d"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_fifo_sync.sv",
+      "sha256": "bc18628a1f9713fe148c46da3841518748b46d4a831e0fd86cc68b25addf0941"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_fifo_sync_cnt.sv",
+      "sha256": "b60e16e16ad6addbafb1f950988f5fdb925f40065581893a33de9e2b69fa7397"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_flop_macros.sv",
+      "sha256": "b988131f2eac936e9c6fe24cc20d5cda5577b57ba5f9ea5565b6e966217fb709"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_intr_hw.sv",
+      "sha256": "522957e02c5e2e2532f8f77cc9f5db3283b6a89be3f744ac4513d5669f8ee7b9"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_mubi_pkg.sv",
+      "sha256": "e2abf359a8cd9e74770fcebb68c9c4c8d1655e00e1fad249bfb2fdae71924a1c"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_onehot_check.sv",
+      "sha256": "66be523d96f8bac17978c5b12124c33ced9300f872ecc1e6f7e8e07f90f4eea4"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_onehot_enc.sv",
+      "sha256": "47ba8eb52de9faa036ce82748d1f9c0090b5ebec2caefe9c0ee3c5e4698abfa9"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_reg_we_check.sv",
+      "sha256": "38c5888db0cc8afd1a449831b00b81da30d1ff01019224f693e5a53e3e15b7a7"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_sec_anchor_buf.sv",
+      "sha256": "3b27229c393fe7700104a5fd598ad9415a6f7dc966b98c8bbc369bd432862eb2"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_sec_anchor_flop.sv",
+      "sha256": "c0612575f3ff83e6f7f95aa5d5a5dba4e5ad7784c4e5fbbbe54f3fe3a6d00388"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_secded_inv_39_32_dec.sv",
+      "sha256": "0447f742441f3eb107412be6770c50e18e6e2e4e22c5663706415427ff09c0a4"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_secded_inv_39_32_enc.sv",
+      "sha256": "b02fa986810c955dcf6878b082aec92dd3124ae7ac0c6883275e0b56ef348425"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_secded_inv_64_57_dec.sv",
+      "sha256": "8d509cfbfecd3058a71b3f76dcee04a825eeb3abc79a08a87c792aa4a3f3474a"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_secded_inv_64_57_enc.sv",
+      "sha256": "557e274957c41215e07ee195df9d90dd3d06cfa20514444b58acf444d46d9c26"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_secded_pkg.sv",
+      "sha256": "85acadbebe5903842f72f0c385edae7b6706ab5812b94e0f5116d220365b261c"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_subreg.sv",
+      "sha256": "6ec1905ca8722e2f7fe3bbf942048585983596a30eabb2c4f9671b3295fb0786"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_subreg_arb.sv",
+      "sha256": "a07f7c2345e24365c49ecf95e1cc5382d6b53958a684150f8ef9a30fbf39ec3e"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_subreg_ext.sv",
+      "sha256": "e0d4a09f529842722022f4d68f6e30febab17533ded4811109e14d195b4379f9"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_subreg_pkg.sv",
+      "sha256": "d8de6e64103770dc018d270501fef2e8060703a8e79cac5bba99ad1fb8c9f3a4"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim/rtl/prim_util_pkg.sv",
+      "sha256": "289380880a41fd33172b7e57a9763118bb686114f162385cb85bc66383902808"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim_generic/rtl/prim_buf.sv",
+      "sha256": "25cbe3b3eb11fd1aef4e51e378dd589de13707cb8f64afb4374744ec5a792e65"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim_generic/rtl/prim_flop.sv",
+      "sha256": "f56fc86a92e3dac94e0255b95d3ba7ca4f98d1a6b01c27d3813eaec16f15af4a"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim_generic/rtl/prim_flop_2sync.sv",
+      "sha256": "a5ed3214b2154bebb93f46501f83567e21f3a35658345228dc44f45b2f17871e"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/prim_generic/rtl/prim_xnor2.sv",
+      "sha256": "0ed19636e5c56d7d6a8f505af3f2e7e0f965cc1977b3013519944278e9559c92"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/tlul/rtl/tlul_adapter_reg.sv",
+      "sha256": "d21c20261c65578834251dce476670419206930490977f745c03c59d42926fd0"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/tlul/rtl/tlul_cmd_intg_chk.sv",
+      "sha256": "9ba27a9dc431b6b6af6008684686c033037011bfdefe381fbd6689d491e1743d"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/tlul/rtl/tlul_data_integ_dec.sv",
+      "sha256": "59751b1d6bc75ff12a3935c34c6d295d0261afde4bcdd128cebf4679e8cd0f04"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/tlul/rtl/tlul_data_integ_enc.sv",
+      "sha256": "cca7b503eb15958152833559d4ee1197827f72e5baae62b3610828e02cc53634"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/tlul/rtl/tlul_err.sv",
+      "sha256": "3c2e6dd02f9404b4a0a1708a591b5593883e22ffb1ba0cc8d41e3754f13fa363"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/tlul/rtl/tlul_pkg.sv",
+      "sha256": "ba7b49d33ff059c8eac0dda5c49f6dec8a7181e8fc42edb8fc70089a34b1f57b"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/tlul/rtl/tlul_rsp_intg_gen.sv",
+      "sha256": "7dcb79d6b0f54e7b4aef50111cca3578239598c8a59f4088ba926144ebcfbb35"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/uart/rtl/uart.sv",
+      "sha256": "e1a6112299c577ae43227f3c6a9f6b11c9c1e0dee1bc0218e93ddf08b4898434"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/uart/rtl/uart_core.sv",
+      "sha256": "eae5b741c536f5b01b3f76828df7c4dbec1a2994ebc352d9e7fec0bdd5877497"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/uart/rtl/uart_reg_pkg.sv",
+      "sha256": "0aa5047f82044669814e5cf4631a29e034f27e5f0fb7528f13e3d28d234b6942"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/uart/rtl/uart_reg_top.sv",
+      "sha256": "d971d08310ce3253a8c9cdc83e697c11c2599c54d7a970d0de5f04cd7dcedda3"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/uart/rtl/uart_rx.sv",
+      "sha256": "c167aeabb5b333b4719ac1b0562d0e65a6ba27ed6f1653c195cc87956cf41849"
+    },
+    {
+      "path": "build-n1-opentitan/hw/ip/uart/rtl/uart_tx.sv",
+      "sha256": "ac46be1c9c8d1a8dcb988f7ef05eda2408632e8bd4c3242bb9f142cb801cb151"
+    },
+    {
+      "path": "build-n1-opentitan/hw/top_earlgrey/rtl/autogen/top_racl_pkg.sv",
+      "sha256": "4e32c34ae9f064496f64a93f8f41f7c9b502461b4233f68281d272f2664851fd"
+    },
+    {
+      "path": "build-n1-opentitan/hw/top_earlgrey/rtl/top_pkg.sv",
+      "sha256": "e3852ab47fbe7015e309aa79190db52bc16eb21df9d73d8f08116962bf5cdb87"
+    },
+    {
+      "path": "external/fpga-tools/runtime/verilator/bin/verilator_bin.exe",
+      "sha256": "4858709cdf813712cf3fffbcb12e5729735bb360c4b3c8e71cb30d771e380867"
+    },
+    {
+      "path": "external/fpga-tools/runtime/verilator/share/verilator/include/verilated_std.sv",
+      "sha256": "dab3e589d171737c86730db8b4750dd928c0d85961f0be56dacbdf31eac2c36e"
+    },
+    {
+      "path": "external/fpga-tools/runtime/verilator/share/verilator/include/verilated_std_waiver.vlt",
+      "sha256": "1f277392ff57efb247d3727265e162eed0459d068757bca49d743105916b7ce8"
+    }
+  ]
+}

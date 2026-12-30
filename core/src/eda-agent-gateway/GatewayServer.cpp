@@ -8,6 +8,7 @@
 #include "LegacyJobBridge.h"
 #include "PathRedaction.h"
 #include "ReportNormalizer.h"
+#include "RtlSimGatewayService.h"
 #include "SnapshotService.h"
 
 #include <eda/api/build_info.h>
@@ -700,6 +701,8 @@ struct GatewayServer::Impl {
     GrantStore grants;
     IdempotencyStore idempotency;
     ReceiptStore receipts;
+    // Phase 6: rtl.hierarchy.v1 / rtl.sim.v1 / rtl.timecone.v1 (optional, set before Start).
+    std::shared_ptr<RtlSimGatewayService> rtlSim;
     WaveformService waveformService;
     ArtifactService artifactService;
     // SF-02：Job 生命周期事件源（宿主经 PollJobEvents 驱动）。
@@ -932,7 +935,25 @@ GatewayServer::GatewayServer(GatewayConfig config, ReadyPluginProvider provider)
 }
 
 
-GatewayServer::~GatewayServer() { Stop(); }
+GatewayServer::~GatewayServer() {
+    Stop();
+    if (impl_ && impl_->rtlSim) impl_->rtlSim->SetEventPublisher({});
+}
+
+void GatewayServer::SetRtlSimService(std::shared_ptr<RtlSimGatewayService> service) {
+    if (!impl_) return;
+    if (impl_->rtlSim) impl_->rtlSim->SetEventPublisher({});
+    impl_->rtlSim = std::move(service);
+    if (impl_->rtlSim) {
+        impl_->rtlSim->SetEventPublisher([this](const std::string& type,
+                                                const std::string& projectId,
+                                                const Json& data) {
+            Json safe = data;
+            RedactAbsolutePathsInJson(safe);
+            PublishEvent(type, projectId, MakeTraceId(), safe);
+        });
+    }
+}
 
 void GatewayServer::SetJobServiceProvider(JobServiceProvider provider) {
     if (impl_) impl_->jobServiceProvider = std::move(provider);
@@ -1294,7 +1315,7 @@ bool GatewayServer::Start(std::string& error) {
     });
 
     impl_->server->Get("/api/v1/capabilities",
-                       [config, provider, send](const httplib::Request& req,
+                       [this, config, provider, send](const httplib::Request& req,
                                                 httplib::Response& res) {
         if (!PassesBoundary(req, config, res, send)) return;
         if (!IsAuthorized(req, config.token)) {
@@ -1305,14 +1326,136 @@ bool GatewayServer::Start(std::string& error) {
         }
         const std::vector<ReadyPlugin> ready = provider ? provider() : std::vector<ReadyPlugin>{};
         const std::vector<CapabilityStatus> capabilities = ResolveEducationCapabilities(ready);
-        const Json envelope = SuccessEnvelope(
+        Json envelope = SuccessEnvelope(
             MakeRequestId(), MakeTraceId(),
             BuildCapabilitiesData(config.instanceId, config.protocolVersion, config.edition,
                                   config.build.empty() ? BuildInfo() : config.build,
                                   capabilities));
+        if (impl_->rtlSim && envelope.contains("data") && envelope["data"].is_object()) {
+            envelope["data"]["extensions"] = RtlSimGatewayService::SupportedExtensions();
+        }
         res.status = 200;
         send(res, envelope);
     });
+
+    // Simulation grants are issued only by the native UI identity. They are
+    // ephemeral and cannot be issued or revoked with the Agent bearer token.
+    impl_->server->Post(R"(/api/v1/projects/([^/]+)/sim/grants)",
+                        [this, config, send](const httplib::Request& req, httplib::Response& res) {
+        if (!PassesBoundary(req, config, res, send)) return;
+        if (!IsUiAuthorized(req, config)) {
+            res.status = 403;
+            send(res, FailureEnvelope(MakeRequestId(), MakeTraceId(), "POLICY_DENIED", "simulation grant issuance requires UI identity", false));
+            return;
+        }
+        if (!impl_->rtlSim) {
+            res.status = 503;
+            send(res, FailureEnvelope(MakeRequestId(), MakeTraceId(), "SERVICE_UNAVAILABLE", "simulation service unavailable", false));
+            return;
+        }
+        try {
+            const Json body = Json::parse(req.body);
+            std::uint64_t revision = 0, maxSteps = 0, ttl = 0;
+            if (!body.is_object() || !body.contains("revision") || !ParseDecimal(body["revision"], revision) ||
+                !body.contains("max_steps") || !ParseDecimal(body["max_steps"], maxSteps) ||
+                !body.contains("ttl_seconds") || !ParseDecimal(body["ttl_seconds"], ttl)) {
+                res.status = 400;
+                send(res, FailureEnvelope(MakeRequestId(), MakeTraceId(), "INVALID_ARGUMENT", "revision, max_steps and ttl_seconds are required", false));
+                return;
+            }
+            std::string id, code;
+            const std::string projectId = req.matches[1].str();
+            if (!impl_->rtlSim->IssueSimulationGrant(projectId, revision, maxSteps, ttl, id, code)) {
+                res.status = code == "NOT_FOUND" ? 404 : code == "STALE_REVISION" ? 409 : code == "INVALID_ARGUMENT" ? 400 : 503;
+                send(res, FailureEnvelope(MakeRequestId(), MakeTraceId(), code, "simulation grant could not be issued", false));
+                return;
+            }
+            res.status = 201;
+            send(res, SuccessEnvelope(MakeRequestId(), MakeTraceId(), Json{{"grant_id", id}, {"project_id", projectId},
+                 {"revision", revision}, {"max_steps", maxSteps}, {"ttl_seconds", ttl}}));
+        } catch (const std::exception&) {
+            res.status = 400;
+            send(res, FailureEnvelope(MakeRequestId(), MakeTraceId(), "INVALID_ARGUMENT", "invalid grant request", false));
+        }
+    });
+    impl_->server->Post(R"(/api/v1/sim/grants/([^/]+)/revoke)",
+                        [this, config, send](const httplib::Request& req, httplib::Response& res) {
+        if (!PassesBoundary(req, config, res, send)) return;
+        if (!IsUiAuthorized(req, config)) {
+            res.status = 403;
+            send(res, FailureEnvelope(MakeRequestId(), MakeTraceId(), "POLICY_DENIED", "simulation grant revocation requires UI identity", false));
+            return;
+        }
+        if (!impl_->rtlSim || !impl_->rtlSim->RevokeSimulationGrant(req.matches[1].str())) {
+            res.status = 404;
+            send(res, FailureEnvelope(MakeRequestId(), MakeTraceId(), "NOT_FOUND", "unknown simulation grant", false));
+            return;
+        }
+        res.status = 200;
+        send(res, SuccessEnvelope(MakeRequestId(), MakeTraceId(), Json{{"revoked", true}}));
+    });
+
+    // Phase 6: rtl.hierarchy.v1 / rtl.sim.v1 / rtl.timecone.v1 routes. Only registered
+    // paths under /projects/{p}/rtl|sim/... and /sim/... are forwarded; bearer auth,
+    // Host/Origin boundary and the 2 MiB response limit are enforced here.
+    {
+        const std::string rtlSimPattern =
+            R"(/api/v1/(?:projects/[^/]+/(?:rtl|sim)(?:/.*)?|sim/.*))";
+        const auto forward = [this, config, send](const httplib::Request& req,
+                                                  httplib::Response& res) {
+            if (!PassesBoundary(req, config, res, send)) return;
+            if (!IsAuthorized(req, config.token)) {
+                res.status = 401;
+                send(res, FailureEnvelope(MakeRequestId(), MakeTraceId(), "UNAUTHENTICATED",
+                                          "missing or invalid bearer token", false));
+                return;
+            }
+            const std::shared_ptr<RtlSimGatewayService> service = impl_->rtlSim;
+            if (!service) {
+                res.status = 404;
+                send(res, FailureEnvelope(MakeRequestId(), MakeTraceId(), "NOT_FOUND",
+                                          "rtl/sim extensions are not enabled", false));
+                return;
+            }
+            RtlSimRequest request;
+            request.method = req.method;
+            request.path = req.path;
+            for (const auto& kv : req.params) request.query[kv.first] = kv.second;
+            request.idempotencyKey = req.get_header_value("Idempotency-Key");
+            if (req.method == "POST" && !req.body.empty()) {
+                try {
+                    request.body = Json::parse(req.body);
+                } catch (const std::exception&) {
+                    res.status = 400;
+                    send(res, FailureEnvelope(MakeRequestId(), MakeTraceId(), "INVALID_ARGUMENT",
+                                              "request body is not valid JSON", false));
+                    return;
+                }
+                if (!request.body.is_object()) {
+                    res.status = 400;
+                    send(res, FailureEnvelope(MakeRequestId(), MakeTraceId(), "INVALID_ARGUMENT",
+                                              "request body must be a JSON object", false));
+                    return;
+                }
+            }
+            try {
+                const RtlSimResponse response = service->Handle(request);
+                res.status = response.status;
+                send(res, response.body);
+            } catch (const Json::exception&) {
+                res.status = 400;
+                send(res, FailureEnvelope(MakeRequestId(), MakeTraceId(), "INVALID_ARGUMENT",
+                                          "invalid request field type or value", false));
+            } catch (const std::exception&) {
+                res.status = 500;
+                send(res, FailureEnvelope(MakeRequestId(), MakeTraceId(), "INTERNAL_ERROR",
+                                          "rtl/sim request failed", false));
+            }
+        };
+        impl_->server->Get(rtlSimPattern, forward);
+        impl_->server->Post(rtlSimPattern, forward);
+        impl_->server->Delete(rtlSimPattern, forward);
+    }
 
     // SF-05：GET /projects/{p}/context —— UI 线程预先生成的不可变工程 DTO。
     impl_->server->Get(R"(/api/v1/projects/([^/]+)/context)",
@@ -2152,6 +2295,10 @@ bool GatewayServer::Start(std::string& error) {
             for (const auto& binding : impl_->jobBindings) {
                 const Json& b = binding.second;
                 if (b.value("project_id", std::string()) != projectId) continue;
+                const auto state = b.value("state", std::string("unknown"));
+                if (state == "Succeeded" || state == "Failed" || state == "Cancelled" ||
+                    state == "TimedOut" || state == "succeeded" || state == "failed" ||
+                    state == "cancelled" || state == "timed_out") continue;
                 Json summary;
                 summary["job_id"] = binding.first;
                 summary["job_type"] = b.value("job_type", std::string());
@@ -3299,17 +3446,6 @@ bool GatewayServer::Start(std::string& error) {
                                       "job service is not available", true));
             return;
         }
-        // 收集本项目 Agent 提交的 job id（按提交顺序）。
-        std::vector<std::string> ids;
-        {
-            std::lock_guard<std::mutex> lock(impl_->jobMutex);
-            for (const auto& binding : impl_->jobBindings) {
-                if (binding.second.value("project_id", std::string()) == projectId) {
-                    ids.push_back(binding.first);
-                }
-            }
-        }
-        std::sort(ids.begin(), ids.end());
         std::size_t limit = 100;
         if (req.has_param("limit")) {
             try {
@@ -3318,9 +3454,6 @@ bool GatewayServer::Start(std::string& error) {
                 limit = 100;
             }
         }
-        if (limit == 0) limit = 100;
-        if (limit > 500) limit = 500;
-        // 简单 offset 分页（job 列表量级有限，offset 足够）。
         std::size_t offset = 0;
         if (req.has_param("offset")) {
             try {
@@ -3329,64 +3462,7 @@ bool GatewayServer::Start(std::string& error) {
                 offset = 0;
             }
         }
-        Json jobs = Json::array();
-        const std::size_t begin = std::min(offset, ids.size());
-        const std::size_t end = std::min(ids.size(), begin + limit);
-        for (std::size_t i = begin; i < end; ++i) {
-            const std::string& id = ids[i];
-            const auto record = service->get(id);
-            if (!record.has_value()) continue;
-            std::string bindingCapability;
-            Json bindingCopy = Json::object();
-            {
-                std::lock_guard<std::mutex> lock(impl_->jobMutex);
-                const auto it = impl_->jobBindings.find(id);
-                if (it != impl_->jobBindings.end()) {
-                    bindingCapability = it->second.value("capability", std::string());
-                    bindingCopy = it->second;
-                }
-            }
-            Json summary;
-            summary["job_id"] = id;
-            summary["project_id"] = projectId;
-            summary["job_type"] = record->request.jobType;
-            summary["plugin_id"] = record->request.pluginId;
-            summary["capability"] = bindingCapability;
-            summary["state"] = JobStateName(record->state);
-            summary["exit_code"] = record->exitCode;
-            summary["created_at"] = record->createdAt;
-            summary["updated_at"] = record->updatedAt;
-            // 绑定事实（不含参数）：Agent/宿主两种来源都显式标注，
-            // 报告视图用同一份 binding 回填 project/revision/snapshot/input_fingerprint。
-            if (bindingCopy.is_object() && !bindingCopy.empty()) {
-                summary["snapshot_id"] = bindingCopy.value("snapshot_id", std::string());
-                summary["revision"] = bindingCopy.value("revision", std::string());
-                summary["plan_hash"] = bindingCopy.value("plan_hash", std::string());
-                summary["grant_id"] = bindingCopy.value("grant_id", std::string());
-                summary["step_id"] = bindingCopy.value("step_id", std::string());
-                summary["binding_origin"] = bindingCopy.value("origin", std::string());
-                summary["origin"] = "core";
-                if (bindingCopy.contains("input_fingerprint") &&
-                    bindingCopy["input_fingerprint"].is_string() &&
-                    !bindingCopy["input_fingerprint"].get<std::string>().empty()) {
-                    summary["input_fingerprint"] = bindingCopy["input_fingerprint"];
-                } else {
-                    summary["input_fingerprint"] = nullptr;
-                }
-            }
-            // SF-02：把最新状态回填到绑定，供 GET /projects/{p}/state 的 active_jobs 使用。
-            {
-                std::lock_guard<std::mutex> lock(impl_->jobMutex);
-                const auto it = impl_->jobBindings.find(id);
-                if (it != impl_->jobBindings.end()) it->second["state"] = summary["state"];
-            }
-            jobs.push_back(summary);
-        }
-        Json data;
-        data["jobs"] = jobs;
-        data["total"] = ids.size();
-        data["offset"] = offset;
-        data["has_more"] = end < ids.size();
+        const Json data = ListProjectJobs(projectId, limit, offset);
         res.status = 200;
         send(res, SuccessEnvelope(MakeRequestId(), MakeTraceId(), data));
     });
@@ -3943,6 +4019,87 @@ GatewayServer::RetentionResult GatewayServer::RunSnapshotRetention(std::size_t k
         result.report.push_back(std::move(entry));
     }
     return result;
+}
+
+Json GatewayServer::ListProjectJobs(const std::string& projectId,
+                                    std::size_t limit,
+                                    std::size_t offset) const {
+    Json data;
+    data["jobs"] = Json::array();
+    data["total"] = 0;
+    data["offset"] = offset;
+    data["has_more"] = false;
+    if (!impl_) return data;
+    IJobService* service = impl_->jobServiceProvider ? impl_->jobServiceProvider() : nullptr;
+    if (service == nullptr) return data;
+
+    std::vector<std::string> ids;
+    {
+        std::lock_guard<std::mutex> lock(impl_->jobMutex);
+        for (const auto& binding : impl_->jobBindings) {
+            if (binding.second.value("project_id", std::string()) == projectId) {
+                ids.push_back(binding.first);
+            }
+        }
+    }
+    std::sort(ids.begin(), ids.end());
+    if (limit == 0) limit = 100;
+    if (limit > 500) limit = 500;
+    Json jobs = Json::array();
+    const std::size_t begin = std::min(offset, ids.size());
+    const std::size_t end = std::min(ids.size(), begin + limit);
+    for (std::size_t i = begin; i < end; ++i) {
+        const std::string& id = ids[i];
+        const auto record = service->get(id);
+        if (!record.has_value()) continue;
+        std::string bindingCapability;
+        Json bindingCopy = Json::object();
+        {
+            std::lock_guard<std::mutex> lock(impl_->jobMutex);
+            const auto it = impl_->jobBindings.find(id);
+            if (it != impl_->jobBindings.end()) {
+                bindingCapability = it->second.value("capability", std::string());
+                bindingCopy = it->second;
+            }
+        }
+        Json summary;
+        summary["job_id"] = id;
+        summary["project_id"] = projectId;
+        summary["job_type"] = record->request.jobType;
+        summary["plugin_id"] = record->request.pluginId;
+        summary["capability"] = bindingCapability;
+        summary["state"] = JobStateName(record->state);
+        summary["exit_code"] = record->exitCode;
+        summary["created_at"] = record->createdAt;
+        summary["updated_at"] = record->updatedAt;
+        if (bindingCopy.is_object() && !bindingCopy.empty()) {
+            summary["snapshot_id"] = bindingCopy.value("snapshot_id", std::string());
+            summary["revision"] = bindingCopy.value("revision", std::string());
+            summary["plan_hash"] = bindingCopy.value("plan_hash", std::string());
+            summary["grant_id"] = bindingCopy.value("grant_id", std::string());
+            summary["step_id"] = bindingCopy.value("step_id", std::string());
+            summary["binding_origin"] = bindingCopy.value("origin", std::string());
+            summary["origin"] = "core";
+            if (bindingCopy.contains("input_fingerprint") &&
+                bindingCopy["input_fingerprint"].is_string() &&
+                !bindingCopy["input_fingerprint"].get<std::string>().empty()) {
+                summary["input_fingerprint"] = bindingCopy["input_fingerprint"];
+            } else {
+                summary["input_fingerprint"] = nullptr;
+            }
+        }
+        {
+            std::lock_guard<std::mutex> lock(impl_->jobMutex);
+            const auto it = impl_->jobBindings.find(id);
+            if (it != impl_->jobBindings.end()) it->second["state"] = summary["state"];
+        }
+        jobs.push_back(summary);
+    }
+    data["jobs"] = jobs;
+    data["total"] = ids.size();
+    data["offset"] = offset;
+    data["has_more"] = end < ids.size();
+    return data;
 }
 
 // SF-02：把已登记 Agent Job 的状态变化转成事件。宿主按固定间隔调用即可（幂等）。

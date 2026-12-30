@@ -26,7 +26,6 @@ from typing import Any, Optional, Sequence, TextIO
 
 from .bootstrap import Bootstrap, BootstrapError, read_from_stream
 from .gateway_client import GatewayClient
-from .core_bridge import connect_teaching_core
 from .http_server import EduAgentState, ServerConfig, create_server
 from .model_client import ModelClient
 from .local_model_config import load_local_model_config, load_model_config
@@ -248,12 +247,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if args.selftest_fail in ("bad-health", "bad-health-protocol")
             else None
         ),
-        teaching_core=connect_teaching_core(
-            bootstrap.gateway_url,
-            bootstrap.gateway_token,
-            bootstrap.instance_id,
-            bootstrap.data_directory,
-        ),
         # Production teaching actions must be based on the Gateway's current
         # project/revision/capability/evidence view; fixture servers can opt
         # out explicitly when testing the standalone rule surface.
@@ -271,8 +264,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             config.secrets = tuple(config.secrets) + tuple(getattr(teaching.runtime.factory, 'model_secrets', ()))
         except Exception as error:
             if args.u2_teaching:
-                if config.teaching_core is not None:
-                    config.teaching_core.close()
                 sys.stderr.write('U2 teaching initialization failed; dependency or trusted configuration unavailable\n')
                 return EXIT_BOOTSTRAP_ERROR
             reason = 'teaching_dependency_unavailable' if isinstance(error, ImportError) else 'teaching_initialization_failed'

@@ -1,0 +1,87 @@
+{
+  "schema_version": "sigflow.n1.bundle-index/1",
+  "generated_at": "2026-12-10T11:48:36.362089+00:00",
+  "status": "candidate-not-approved",
+  "items": [
+    {
+      "task_id": "N1-T01",
+      "bundle": "tests/humannize/n1_acceptance/bundles/N1-T01/bundle.json",
+      "exit_code": 0,
+      "cases": 1,
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build-n1-fresh-proof",
+        "-R",
+        "^he9_n1_01_",
+        "--output-on-failure",
+        "--output-junit",
+        "E:\\EDA_Race\\Cangku\\new\\SigFlow_FPGA_Cmake\\tests\\humannize\\n1_acceptance\\bundles\\N1-T01\\junit.xml"
+      ]
+    },
+    {
+      "task_id": "N1-T02",
+      "bundle": "tests/humannize/n1_acceptance/bundles/N1-T02/bundle.json",
+      "exit_code": 0,
+      "cases": 3,
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build-n1-fresh-proof",
+        "-R",
+        "^he9_n1_02_",
+        "--output-on-failure",
+        "--output-junit",
+        "E:\\EDA_Race\\Cangku\\new\\SigFlow_FPGA_Cmake\\tests\\humannize\\n1_acceptance\\bundles\\N1-T02\\junit.xml"
+      ]
+    },
+    {
+      "task_id": "N1-T03",
+      "bundle": "tests/humannize/n1_acceptance/bundles/N1-T03/bundle.json",
+      "exit_code": 0,
+      "cases": 4,
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build-n1-fresh-proof",
+        "-R",
+        "^he9_n1_03_",
+        "--output-on-failure",
+        "--output-junit",
+        "E:\\EDA_Race\\Cangku\\new\\SigFlow_FPGA_Cmake\\tests\\humannize\\n1_acceptance\\bundles\\N1-T03\\junit.xml"
+      ]
+    },
+    {
+      "task_id": "N1-T04",
+      "bundle": "tests/humannize/n1_acceptance/bundles/N1-T04/bundle.json",
+      "exit_code": 0,
+      "cases": 4,
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build-n1-fresh-proof",
+        "-R",
+        "^he9_n1_04_",
+        "--output-on-failure",
+        "--output-junit",
+        "E:\\EDA_Race\\Cangku\\new\\SigFlow_FPGA_Cmake\\tests\\humannize\\n1_acceptance\\bundles\\N1-T04\\junit.xml"
+      ]
+    },
+    {
+      "task_id": "N1-T05",
+      "bundle": "tests/humannize/n1_acceptance/bundles/N1-T05/bundle.json",
+      "exit_code": 0,
+      "cases": 1,
+      "argv": [
+        "ctest",
+        "--test-dir",
+        "build-n1-fresh-proof",
+        "-R",
+        "^he9_n1_05_bundle_checks$",
+        "--output-on-failure",
+        "--output-junit",
+        "E:\\EDA_Race\\Cangku\\new\\SigFlow_FPGA_Cmake\\tests\\humannize\\n1_acceptance\\bundles\\N1-T05\\junit.xml"
+      ]
+    }
+  ]
+}

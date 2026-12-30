@@ -1,0 +1,329 @@
+{
+  "schema": "sigflow.verification-project.v1",
+  "case_id": "uart_link",
+  "title": "8N1 UART link -- first design class",
+  "design": {
+    "design_project": null,
+    "top_module": "sf_uart_link",
+    "sources": [
+      "rtl/debug/sf_uart_link.sv"
+    ],
+    "mutants": {
+      "idle_level_defect": [
+        "tests/verification/project/projects/mutants/sf_uart_link_idle_low.sv"
+      ],
+      "bit_order_defect": [
+        "tests/verification/project/projects/mutants/sf_uart_link_bit_order.sv"
+      ],
+      "stop_bit_defect": [
+        "tests/verification/project/projects/mutants/sf_uart_link_stop_low.sv"
+      ],
+      "busy_stuck_defect": [
+        "tests/verification/project/projects/mutants/sf_uart_link_busy_stuck.sv"
+      ]
+    }
+  },
+  "verification": {
+    "interfaces": [
+      "tests/verification/project/pkg/uart/uart_if.sv"
+    ],
+    "packages": [
+      "tests/verification/project/pkg/platform/platform_pkg.sv",
+      "tests/verification/project/pkg/platform/assert_pkg.sv",
+      "tests/verification/project/pkg/uart/sf_uart_pkg.sv"
+    ],
+    "tb_top": "tests/verification/project/pkg/tb/tb_uart_top.sv",
+    "tb_top_module": "tb_uart_top",
+    "properties": [
+      "tests/verification/project/pkg/uart/uart_props.sv"
+    ],
+    "coverage": false
+  },
+  "components": [
+    {
+      "package": "sf_platform_pkg",
+      "version": "0.1.0",
+      "role": "core",
+      "depends_on": []
+    },
+    {
+      "package": "sf_uart_pkg",
+      "version": "0.1.0",
+      "role": "protocol",
+      "depends_on": [
+        "sf_platform_pkg"
+      ]
+    }
+  ],
+  "config": {
+    "num_agents": 1,
+    "active": 1,
+    "uart_clk_hz": 12000,
+    "uart_baud": 1000,
+    "clk_period_ns": 10,
+    "budget_ns": 3000000
+  },
+  "tests": [
+    {
+      "id": "model_unit",
+      "test": "uart_model_unit_test",
+      "expect": "pass",
+      "markers": [
+        "UART_MODEL_UNIT_PASS"
+      ],
+      "require_scoreboard": false
+    },
+    {
+      "id": "tx_single",
+      "test": "uart_tx_single_test",
+      "expect": "pass",
+      "markers": [
+        "UART_TX_PASS"
+      ],
+      "min_matched": 1
+    },
+    {
+      "id": "rx_single",
+      "test": "uart_rx_single_test",
+      "expect": "pass",
+      "markers": [
+        "UART_RX_PASS"
+      ],
+      "min_matched": 1
+    },
+    {
+      "id": "duplex",
+      "test": "uart_duplex_test",
+      "expect": "pass",
+      "markers": [
+        "UART_DUPLEX_PASS"
+      ],
+      "min_matched": 2,
+      "min_coverage": {
+        "uart.cg_uart": 14.0
+      }
+    },
+    {
+      "id": "back_to_back",
+      "test": "uart_back_to_back_test",
+      "expect": "pass",
+      "markers": [
+        "UART_B2B_PASS"
+      ],
+      "min_matched": 3,
+      "min_coverage": {
+        "uart.cg_uart": 14.0
+      }
+    },
+    {
+      "id": "reset_mid_frame",
+      "test": "uart_reset_test",
+      "expect": "pass",
+      "markers": [
+        "UART_RESET_PASS"
+      ],
+      "args": [
+        "+SF_INJECT_RESET"
+      ],
+      "min_matched": 2
+    },
+    {
+      "id": "invalid_config",
+      "test": "uart_tx_single_test",
+      "expect": "uvm_fatal",
+      "markers": [
+        "config_rejected"
+      ],
+      "fatal_ids": [
+        "SF_CONFIG"
+      ],
+      "config": {
+        "uart_baud": 0
+      }
+    },
+    {
+      "id": "unbound_agent",
+      "test": "uart_tx_single_test",
+      "expect": "uvm_fatal",
+      "markers": [
+        "config_rejected"
+      ],
+      "fatal_ids": [
+        "SF_VIF"
+      ],
+      "config": {
+        "num_agents": 2
+      }
+    },
+    {
+      "id": "assertions_clean",
+      "test": "uart_tx_single_test",
+      "expect": "pass",
+      "markers": [
+        "SF_ASSERT_PACKAGE instance=uart_link version=0.1.0 properties=4",
+        "SF_ASSERT_REGISTRY assert_id=UA-01 req=UART-REQ-001",
+        "SF_ASSERT_REGISTRY assert_id=UA-04 req=UART-REQ-005",
+        "SF_ASSERT_SUMMARY total=0",
+        "UART_TX_PASS"
+      ],
+      "absent_markers": [
+        "SF_ASSERT_VIOLATION"
+      ]
+    },
+    {
+      "id": "idle_level_defect",
+      "test": "uart_tx_single_test",
+      "expect": "assertion_fail",
+      "markers": [
+        "SF_ASSERT_VIOLATION assert_id=UA-01"
+      ],
+      "mutant": "idle_level_defect"
+    },
+    {
+      "id": "bit_order_defect",
+      "test": "uart_tx_single_test",
+      "expect": "verification_fail",
+      "markers": [
+        "SF_SCOREBOARD scope=uvm_test_top.env.sb_0.tx"
+      ],
+      "error_ids": [
+        "SF_SCOREBOARD"
+      ],
+      "mutant": "bit_order_defect",
+      "args": [
+        "+SF_TX_BYTE=150"
+      ]
+    },
+    {
+      "id": "stop_bit_defect",
+      "test": "uart_tx_single_test",
+      "expect": "verification_fail",
+      "markers": [
+        "SF_DIAG kind=uart_framing_error",
+        "SF_FRAMING_ERRORS count=1"
+      ],
+      "error_ids": [
+        "SF_SCOREBOARD"
+      ],
+      "mutant": "stop_bit_defect"
+    },
+    {
+      "id": "busy_stuck_defect",
+      "test": "uart_tx_single_test",
+      "expect": "assertion_fail",
+      "markers": [
+        "SF_ASSERT_VIOLATION assert_id=UA-02"
+      ],
+      "mutant": "busy_stuck_defect"
+    },
+    {
+      "id": "coverage_sweep_random",
+      "test": "uart_coverage_sweep_test",
+      "expect": "pass",
+      "markers": [
+        "UART_SWEEP_PASS"
+      ],
+      "args": [
+        "+verilator+seed+11",
+        "+SF_SWEEP_DIRECTED=0"
+      ],
+      "config": {
+        "budget_ns": 4000000
+      }
+    },
+    {
+      "id": "coverage_sweep_directed",
+      "test": "uart_coverage_sweep_test",
+      "expect": "pass",
+      "markers": [
+        "UART_SWEEP_PASS"
+      ],
+      "args": [
+        "+verilator+seed+11",
+        "+SF_SWEEP_DIRECTED=1"
+      ],
+      "config": {
+        "budget_ns": 4000000
+      },
+      "min_coverage": {
+        "uart.cg_uart": 90.0
+      }
+    },
+    {
+      "id": "coverage_sweep_replay",
+      "test": "uart_coverage_sweep_test",
+      "expect": "pass",
+      "markers": [
+        "UART_SWEEP_PASS"
+      ],
+      "args": [
+        "+verilator+seed+101",
+        "+SF_SWEEP_DIRECTED=1"
+      ],
+      "config": {
+        "budget_ns": 4000000
+      },
+      "min_coverage": {
+        "uart.cg_uart": 90.0
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "id": "UART-REQ-001",
+      "statement": "the transmitter serialises the applied byte as 8N1 with LSB first",
+      "source": "rtl/debug/sf_uart_link.sv:TX",
+      "check": "SF-SC-UART-TX independent serial decoder vs applied byte",
+      "scenario": "tx_single",
+      "coverage": "COV-UART-TX (byte patterns)"
+    },
+    {
+      "id": "UART-REQ-002",
+      "statement": "the receiver decodes an 8N1 frame driven on the serial line",
+      "source": "rtl/debug/sf_uart_link.sv:RX",
+      "check": "SF-SC-UART-RX observed byte vs encoded byte",
+      "scenario": "rx_single",
+      "coverage": "COV-UART-RX (byte patterns)"
+    },
+    {
+      "id": "UART-REQ-003",
+      "statement": "transmit and receive operate concurrently without cross-matching",
+      "source": "rtl/debug/sf_uart_link.sv:TX/RX",
+      "check": "SF-SC-UART-TX and SF-SC-UART-RX independent checkers",
+      "scenario": "duplex",
+      "coverage": "COV-UART-DUPLEX"
+    },
+    {
+      "id": "UART-REQ-004",
+      "statement": "back-to-back frames are all decoded, none lost or duplicated",
+      "source": "rtl/debug/sf_uart_link.sv:TX",
+      "check": "SF-SC-UART-TX three in-order matches",
+      "scenario": "back_to_back",
+      "coverage": "COV-UART-B2B"
+    },
+    {
+      "id": "UART-REQ-005",
+      "statement": "a reset mid-frame clears outstanding expectations and the link recovers",
+      "source": "rtl/debug/sf_uart_link.sv:rst_n",
+      "check": "SF-SC-UART-TX reset cleanup with no false missing",
+      "scenario": "reset_mid_frame",
+      "coverage": "COV-UART-RESET"
+    },
+    {
+      "id": "UART-REQ-006",
+      "statement": "an illegal configuration is rejected explicitly instead of being silently defaulted",
+      "source": "P2-02 acceptance: illegal configuration rejected",
+      "check": "SF-SC-UART-CFG sf_config_base::must_be_valid",
+      "scenario": "invalid_config",
+      "coverage": "COV-UART-CFG (rejection)"
+    },
+    {
+      "id": "UART-REQ-007",
+      "statement": "a missing interface binding is rejected explicitly instead of being silently skipped",
+      "source": "P2-02 acceptance: binding error rejected",
+      "check": "SF-SC-UART-BIND agent vif lookup failure",
+      "scenario": "unbound_agent",
+      "coverage": "COV-UART-CFG (binding)"
+    }
+  ]
+}

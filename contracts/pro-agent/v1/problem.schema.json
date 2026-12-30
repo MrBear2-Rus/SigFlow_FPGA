@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "problem_id",
+    "scope",
+    "status",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "sigflow.pro.problem.v0"
+    },
+    "problem_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "snapshot_id",
+        "target_id"
+      ],
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "open",
+        "investigating",
+        "blocked_capability",
+        "awaiting_human",
+        "resolved",
+        "deferred",
+        "reopened"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

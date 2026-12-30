@@ -1,0 +1,845 @@
+[
+  {
+    "name": "context-valid",
+    "schema": "context",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.context.v0",
+      "context_id": "ctx-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "completeness": "unknown"
+    }
+  },
+  {
+    "name": "context-missing_id",
+    "schema": "context",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.context.v0",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "completeness": "unknown"
+    }
+  },
+  {
+    "name": "context-missing_target",
+    "schema": "context",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.context.v0",
+      "context_id": "ctx-1",
+      "scope": {
+        "snapshot_id": "snapshot-1"
+      },
+      "completeness": "unknown"
+    }
+  },
+  {
+    "name": "context-wrong_version",
+    "schema": "context",
+    "valid": false,
+    "document": {
+      "schema_version": "future",
+      "context_id": "ctx-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "completeness": "unknown"
+    }
+  },
+  {
+    "name": "context-empty_snapshot",
+    "schema": "context",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.context.v0",
+      "context_id": "ctx-1",
+      "scope": {
+        "snapshot_id": "",
+        "target_id": "uart-1"
+      },
+      "completeness": "unknown"
+    }
+  },
+  {
+    "name": "problem-valid",
+    "schema": "problem",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.problem.v0",
+      "problem_id": "prob-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "status": "open",
+      "summary": "investigate"
+    }
+  },
+  {
+    "name": "problem-missing_id",
+    "schema": "problem",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.problem.v0",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "status": "open",
+      "summary": "investigate"
+    }
+  },
+  {
+    "name": "problem-missing_target",
+    "schema": "problem",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.problem.v0",
+      "problem_id": "prob-1",
+      "scope": {
+        "snapshot_id": "snapshot-1"
+      },
+      "status": "open",
+      "summary": "investigate"
+    }
+  },
+  {
+    "name": "problem-wrong_version",
+    "schema": "problem",
+    "valid": false,
+    "document": {
+      "schema_version": "future",
+      "problem_id": "prob-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "status": "open",
+      "summary": "investigate"
+    }
+  },
+  {
+    "name": "problem-empty_snapshot",
+    "schema": "problem",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.problem.v0",
+      "problem_id": "prob-1",
+      "scope": {
+        "snapshot_id": "",
+        "target_id": "uart-1"
+      },
+      "status": "open",
+      "summary": "investigate"
+    }
+  },
+  {
+    "name": "evidence-valid",
+    "schema": "evidence",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete"
+    }
+  },
+  {
+    "name": "evidence-missing_id",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete"
+    }
+  },
+  {
+    "name": "evidence-missing_target",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete"
+    }
+  },
+  {
+    "name": "evidence-wrong_version",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "future",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete"
+    }
+  },
+  {
+    "name": "evidence-empty_snapshot",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete"
+    }
+  },
+  {
+    "name": "claim-unknown-valid",
+    "schema": "claim",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "unknown",
+      "assurance": "none",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-invalid-execution",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "invalid",
+      "check_result": "unknown",
+      "assurance": "none",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-invalid-check_result",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "invalid",
+      "assurance": "none",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-invalid-assurance",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "unknown",
+      "assurance": "invalid",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-invalid-applicability",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "unknown",
+      "assurance": "none",
+      "applicability": "invalid",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-invalid-kind",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "unknown",
+      "assurance": "none",
+      "applicability": "incomplete",
+      "kind": "invalid",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-invalid-epistemic_status",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "unknown",
+      "assurance": "none",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "invalid"
+    }
+  },
+  {
+    "name": "claim-missing-execution",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "check_result": "unknown",
+      "assurance": "none",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-missing-check_result",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "assurance": "none",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-missing-assurance",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "unknown",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-missing-applicability",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "unknown",
+      "assurance": "none",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-missing-kind",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "unknown",
+      "assurance": "none",
+      "applicability": "incomplete",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-missing-epistemic_status",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "unknown",
+      "assurance": "none",
+      "applicability": "incomplete",
+      "kind": "timing"
+    }
+  },
+  {
+    "name": "evidence-empty-locator",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {},
+      "completeness": "incomplete"
+    }
+  },
+  {
+    "name": "evidence-digest-whole",
+    "schema": "evidence",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha256",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coverage": "whole"
+      }
+    }
+  },
+  {
+    "name": "evidence-digest-prefix",
+    "schema": "evidence",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha256",
+        "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "coverage": "prefix"
+      }
+    }
+  },
+  {
+    "name": "evidence-digest-slice",
+    "schema": "evidence",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha256",
+        "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "coverage": "slice"
+      }
+    }
+  },
+  {
+    "name": "evidence-digest-bad-alg",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha1",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coverage": "whole"
+      }
+    }
+  },
+  {
+    "name": "evidence-digest-short",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha256",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coverage": "whole"
+      }
+    }
+  },
+  {
+    "name": "evidence-digest-uppercase",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha256",
+        "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "coverage": "whole"
+      }
+    }
+  },
+  {
+    "name": "evidence-digest-newline",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha256",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+        "coverage": "whole"
+      }
+    }
+  },
+  {
+    "name": "evidence-digest-bad-coverage",
+    "schema": "evidence",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.evidence.v0",
+      "evidence_id": "ev-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "kind": "report",
+      "locator": {
+        "line": 1
+      },
+      "completeness": "incomplete",
+      "content_digest": {
+        "algorithm": "sha256",
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "coverage": "full"
+      }
+    }
+  },
+  {
+    "name": "claim-combination-not-run-pass",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "pass",
+      "assurance": "none",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-combination-not-run-fail",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "fail",
+      "assurance": "none",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-combination-not-run-observed",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "unknown",
+      "assurance": "observed",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-combination-not-run-proved",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "not_run",
+      "check_result": "pass",
+      "assurance": "proved",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-combination-proved-unknown",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "completed",
+      "check_result": "unknown",
+      "assurance": "proved",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-combination-proved-failed-run",
+    "schema": "claim",
+    "valid": false,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "failed",
+      "check_result": "pass",
+      "assurance": "proved",
+      "applicability": "incomplete",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-combination-completed-proof",
+    "schema": "claim",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "completed",
+      "check_result": "pass",
+      "assurance": "proved",
+      "applicability": "valid",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  },
+  {
+    "name": "claim-combination-historical-proof-stale",
+    "schema": "claim",
+    "valid": true,
+    "document": {
+      "schema_version": "sigflow.pro.claim.v0",
+      "claim_id": "claim-1",
+      "scope": {
+        "snapshot_id": "snapshot-1",
+        "target_id": "uart-1"
+      },
+      "predicate": "tx idle",
+      "execution": "completed",
+      "check_result": "pass",
+      "assurance": "proved",
+      "applicability": "stale",
+      "kind": "timing",
+      "epistemic_status": "unknown"
+    }
+  }
+]

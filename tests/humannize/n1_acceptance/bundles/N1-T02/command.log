@@ -1,0 +1,13 @@
+$ ctest --test-dir build-n1-fresh-proof -R ^he9_n1_02_ --output-on-failure --output-junit E:\EDA_Race\Cangku\new\SigFlow_FPGA_Cmake\tests\humannize\n1_acceptance\bundles\N1-T02\junit.xml
+[exit 0]
+Test project E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-fresh-proof
+    Start 142: he9_n1_02_schema_cpp
+1/3 Test #142: he9_n1_02_schema_cpp .............   Passed    0.02 sec
+    Start 143: he9_n1_02_schema_parity
+2/3 Test #143: he9_n1_02_schema_parity ..........   Passed    0.01 sec
+    Start 144: he9_n1_02_schema_python
+3/3 Test #144: he9_n1_02_schema_python ..........   Passed    0.20 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   0.24 sec

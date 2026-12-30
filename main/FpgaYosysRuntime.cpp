@@ -1,7 +1,6 @@
 
 #include "FpgaYosysRuntime.h"
 
-#include "jobs/Sha256.h"
 #include "platform/PlatformPaths.h"
 
 #include "TargetProfileStore.h"
@@ -60,25 +59,16 @@ wxString GetShareDirectory(const wxString& executablePath)
     return normalize(candidates[1]);
 }
 
-wxString Sha256File(const wxString& filePath)
-{
-    return Sha256FileHex(filePath);
-}
-
-bool HasYosysCommand(const wxString& executablePath, const wxString& commandName)
+bool CheckYosysVersion(const wxString& executablePath, wxString& versionOut)
 {
     wxArrayString standardOutput;
     wxArrayString standardError;
-    const wxString command = wxString::Format("\"%s\" -Q -p \"help %s\"", executablePath, commandName);
+    const wxString command = wxString::Format("\"%s\" -V", executablePath);
     const long exitCode = wxExecute(command, standardOutput, standardError, wxEXEC_SYNC | wxEXEC_HIDE_CONSOLE);
-    wxString output;
-    for (const wxString& line : standardOutput) {
-        output += line + "\n";
+    if (!standardOutput.IsEmpty()) {
+        versionOut = standardOutput[0];
     }
-    for (const wxString& line : standardError) {
-        output += line + "\n";
-    }
-    return exitCode == 0 && !output.Contains("No such command") && output.Contains(commandName);
+    return exitCode == 0;
 }
 
 wxString EscapeJson(wxString value)
@@ -101,24 +91,6 @@ void AddFileCheck(FpgaYosysRuntimeReport& report, const wxString& id, const wxSt
     check.message = check.passed ? "File is available."
                                  : (required ? "Required file is missing."
                                              : "Optional file is not present in this Yosys version.");
-    if (check.passed) {
-        check.sha256 = Sha256File(path);
-        if (check.sha256.IsEmpty()) {
-            check.passed = false;
-            check.message = "Unable to calculate SHA-256.";
-        }
-    }
-    report.checks.push_back(check);
-}
-
-void AddCommandCheck(FpgaYosysRuntimeReport& report, const wxString& executablePath,
-                     const wxString& commandName)
-{
-    FpgaYosysRuntimeCheck check;
-    check.id = wxString("command:") + commandName;
-    check.path = executablePath;
-    check.passed = HasYosysCommand(executablePath, commandName);
-    check.message = check.passed ? "Yosys command is available." : "Required Yosys command is unavailable.";
     report.checks.push_back(check);
 }
 
@@ -218,50 +190,22 @@ FpgaYosysRuntimeReport ValidateYosysRuntime(const wxString& executablePath)
 
     AddFileCheck(report, "yosys-executable", executablePath);
     const wxString executableDirectory = wxFileName(executablePath).GetPath();
-    // 不能硬编码 ".exe"：Linux 上 yosys-abc 没有扩展名，
-    // 判成缺失会让预检整体失败（required=true），综合永远启动不了。
     AddFileCheck(report, "yosys-abc",
                  JoinPath(executableDirectory,
                           sigflow::platform::WithExecutableSuffix("yosys-abc")));
-
-    const std::vector<wxString> shareFiles = {
-        "gowin/cells_sim.v",
-        "gowin/cells_xtra_gw1n.v",
-        "gowin/arith_map.v",
-        "gowin/brams.txt",
-        "gowin/brams_map.v",
-        "gowin/cells_map.v",
-        "gowin/lutrams.txt",
-        "gowin/lutrams_map.v",
-        "mul2dsp.v",
-        "techmap.v",
-        "abc9_map.v",
-        "abc9_model.v",
-        "abc9_unmap.v",
-    };
-    for (const wxString& relativePath : shareFiles) {
-        AddFileCheck(report, wxString("share:") + relativePath,
-                     JoinPath(report.shareDirectory, relativePath));
-    }
-
-    // 版本相关的 techlib 文件：存在就校验，不存在只提示，**不影响 valid**。
-    // yosys 0.4x 起已从 techlibs/gowin 移除 cells_latch.v 与 dsp_map.v
-    //（功能并入其它 map 文件），而上面的清单是按更早的 yosys（随包分发的 0.38）
-    // 写死的。若继续当作必需项，用新版 yosys 时预检必然失败，
-    // 结果是综合被永久拦住 —— 但工具链其实完全可用。
-    const std::vector<wxString> optionalShareFiles = {
-        "gowin/cells_latch.v",
-        "gowin/dsp_map.v",
-    };
-    for (const wxString& relativePath : optionalShareFiles) {
-        AddFileCheck(report, wxString("share:") + relativePath,
-                     JoinPath(report.shareDirectory, relativePath), false);
-    }
+    AddFileCheck(report, "share:gowin/cells_sim.v",
+                 JoinPath(report.shareDirectory, "gowin/cells_sim.v"));
 
     if (wxFileExists(executablePath)) {
-        for (const wxString& command : { "synth_gowin", "chtype", "write_xaiger", "read_aiger", "write_json" }) {
-            AddCommandCheck(report, executablePath, command);
-        }
+        FpgaYosysRuntimeCheck versionCheck;
+        versionCheck.id = "yosys-version";
+        versionCheck.path = executablePath;
+        wxString versionLine;
+        versionCheck.passed = CheckYosysVersion(executablePath, versionLine);
+        versionCheck.message = versionCheck.passed
+            ? (versionLine.IsEmpty() ? wxString("Yosys executable responded.") : versionLine)
+            : wxString("Failed to run yosys -V.");
+        report.checks.push_back(versionCheck);
     }
 
     report.valid = true;

@@ -1,7 +1,5 @@
 #include "Composer.h"
 
-#include "ISigPlugin.h"
-#include "PluginManager.h"
 #include "eda-core/Toolchain.h"
 #include "VerilatorSimulator.h"
 
@@ -60,14 +58,7 @@ std::string Composer::LoadPlugins(const std::string& pluginDirectoryUtf8,
                                   const std::string& projectDirUtf8) {
     std::ostringstream report;
 
-    // 1) legacy ISigPlugin（DeepSeek 等，P3 再迁移到新契约）。
-    legacyManager_ = std::make_unique<PluginManager>();
-    legacyManager_->LoadPlugins(pluginDirectoryUtf8);
-    for (const auto& name : LegacyPluginNames()) {
-        report << name << " Loaded\n";
-    }
-
-    // 2) 新契约 IPluginInteraction：内置注册表 + 搜索链（bundled/用户/项目/env）发现。
+    // 新契约 IPluginInteraction：内置注册表 + 搜索链（bundled/用户/项目/env）发现。
     pluginHost_.AddSearchPath(eda::platform::PathFromUtf8(pluginDirectoryUtf8));
     if (!exeDirUtf8.empty() || !projectDirUtf8.empty()) {
         pluginHost_.AddDefaultSearchPaths(eda::platform::PathFromUtf8(exeDirUtf8),
@@ -319,25 +310,6 @@ void Composer::StoreDefaultProvider(const std::string& capability, const std::st
     config->Write(DefaultBackendConfigKey(capability),
                   wxString::FromUTF8(pluginId.c_str()));
     config->Flush();
-}
-
-ISigPlugin* Composer::LegacyPlugin(const std::string& name) const {
-    return legacyManager_ ? legacyManager_->GetPlugin(name) : nullptr;
-}
-
-// P2-8：legacy 插件名集中在此处，宿主不再散落硬编码。
-ISigPlugin* Composer::LegacyAssistant() const {
-    static const char* const kAssistantPluginName = "DeepSeek_Assistant";
-    return LegacyPlugin(kAssistantPluginName);
-}
-
-std::vector<std::string> Composer::LegacyPluginNames() const {
-    std::vector<std::string> names;
-    if (!legacyManager_) return names;
-    for (auto* plugin : legacyManager_->GetAllPlugins()) {
-        if (plugin) names.push_back(plugin->GetName());
-    }
-    return names;
 }
 
 std::vector<std::string> Composer::PluginNames() const {

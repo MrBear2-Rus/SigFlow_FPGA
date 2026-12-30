@@ -1,0 +1,79 @@
+{
+  "source_commit": "7f8336f6a507d550e0e745ccbd44fdf7f3de0fa2",
+  "scope": "explicit files and manually identified SYNTHESIS headers; not a proven full dependency closure",
+  "verilator_sha256": "4858709cdf813712cf3fffbcb12e5729735bb360c4b3c8e71cb30d771e380867",
+  "inputs": [
+    {
+      "path": "hw/ip/prim/rtl/prim_util_pkg.sv",
+      "sha256": "289380880a41fd33172b7e57a9763118bb686114f162385cb85bc66383902808"
+    },
+    {
+      "path": "hw/ip/prim/rtl/prim_count_pkg.sv",
+      "sha256": "7c6ea48cc121f1065f0b38d9daa6609479d9cf2c8673d7d7015c62e7489b48a0"
+    },
+    {
+      "path": "hw/ip/uart/rtl/uart_reg_pkg.sv",
+      "sha256": "0aa5047f82044669814e5cf4631a29e034f27e5f0fb7528f13e3d28d234b6942"
+    },
+    {
+      "path": "hw/ip/prim/rtl/prim_cdc_rand_delay.sv",
+      "sha256": "0ca295e85fbb845c7e6446996cd45c2818e8b091be28360afe0680aac81d7217"
+    },
+    {
+      "path": "hw/ip/prim_generic/rtl/prim_flop.sv",
+      "sha256": "f56fc86a92e3dac94e0255b95d3ba7ca4f98d1a6b01c27d3813eaec16f15af4a"
+    },
+    {
+      "path": "hw/ip/prim_generic/rtl/prim_flop_2sync.sv",
+      "sha256": "a5ed3214b2154bebb93f46501f83567e21f3a35658345228dc44f45b2f17871e"
+    },
+    {
+      "path": "hw/ip/prim/rtl/prim_count.sv",
+      "sha256": "27c4c1b12e44f1e5c7b8aeed618161c83f929de923d7fc5ff4d121327976e74b"
+    },
+    {
+      "path": "hw/ip/prim/rtl/prim_fifo_sync_cnt.sv",
+      "sha256": "b60e16e16ad6addbafb1f950988f5fdb925f40065581893a33de9e2b69fa7397"
+    },
+    {
+      "path": "hw/ip/prim/rtl/prim_fifo_sync.sv",
+      "sha256": "bc18628a1f9713fe148c46da3841518748b46d4a831e0fd86cc68b25addf0941"
+    },
+    {
+      "path": "hw/ip/prim/rtl/prim_intr_hw.sv",
+      "sha256": "522957e02c5e2e2532f8f77cc9f5db3283b6a89be3f744ac4513d5669f8ee7b9"
+    },
+    {
+      "path": "hw/ip/uart/rtl/uart_rx.sv",
+      "sha256": "c167aeabb5b333b4719ac1b0562d0e65a6ba27ed6f1653c195cc87956cf41849"
+    },
+    {
+      "path": "hw/ip/uart/rtl/uart_tx.sv",
+      "sha256": "ac46be1c9c8d1a8dcb988f7ef05eda2408632e8bd4c3242bb9f142cb801cb151"
+    },
+    {
+      "path": "hw/ip/uart/rtl/uart_core.sv",
+      "sha256": "eae5b741c536f5b01b3f76828df7c4dbec1a2994ebc352d9e7fec0bdd5877497"
+    },
+    {
+      "path": "hw/ip/prim/rtl/prim_assert.sv",
+      "sha256": "669a7d553e120a9f835df52b0cca2e55424e1456cb9f4d97184919b58b43a980"
+    },
+    {
+      "path": "hw/ip/prim/rtl/prim_fifo_assert.svh",
+      "sha256": "215412f8fa86561291a420fda334732a31d452aea55bde95184d435aa1a59f0d"
+    },
+    {
+      "path": "hw/ip/prim/rtl/prim_assert_dummy_macros.svh",
+      "sha256": "7dc245083b6b2fa28d1fb7b415aeb22000cbe1d662a421cda79b1539d9be4d69"
+    },
+    {
+      "path": "hw/ip/prim/rtl/prim_assert_sec_cm.svh",
+      "sha256": "9e2594576520a65852bfe5c07e2790928cf518db5431fb2524109eeda04dc742"
+    },
+    {
+      "path": "hw/ip/prim/rtl/prim_flop_macros.sv",
+      "sha256": "b988131f2eac936e9c6fe24cc20d5cda5577b57ba5f9ea5565b6e966217fb709"
+    }
+  ]
+}

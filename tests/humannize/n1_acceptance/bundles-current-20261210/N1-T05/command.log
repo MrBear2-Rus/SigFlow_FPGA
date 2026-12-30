@@ -1,0 +1,9 @@
+$ ctest --test-dir build-n1-fresh-proof -R ^he9_n1_05_bundle_checks$ --output-on-failure --output-junit E:\EDA_Race\Cangku\new\SigFlow_FPGA_Cmake\tests\humannize\n1_acceptance\bundles-current-20261210\N1-T05\junit.xml
+[exit 0]
+Test project E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-fresh-proof
+    Start 144: he9_n1_05_bundle_checks
+1/1 Test #144: he9_n1_05_bundle_checks ..........   Passed    0.20 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.22 sec

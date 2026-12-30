@@ -1,0 +1,140 @@
+{
+  "schema_version": "sigflow.pro.contract-families.v0",
+  "status": "draft",
+  "version_policy": "A family version is the schema/constant actually present in this repository. 'draft-0.0' means no production schema is frozen yet; it must not be cited as a compatibility guarantee.",
+  "owner_policy": "owner_role is the accountable engineering role, not a named person. A role becomes an assigned owner only when a task brief records a named person and reviewer.",
+  "families": [
+    {
+      "id": "C01",
+      "name": "Context/Entity/SourceAuthority",
+      "version": "sigflow.pro.context.v0",
+      "version_source": "contracts/pro-agent/v1/context.schema.json",
+      "owner_role": "pro-context-owner",
+      "reviewer_role": "independent-contract-reviewer",
+      "status": "minimal-draft",
+      "frozen": false,
+      "schema_files": ["context.schema.json"],
+      "initial_tasks": ["N1-T02", "N2-T01"]
+    },
+    {
+      "id": "C02",
+      "name": "Problem/Intent/Frame",
+      "version": "sigflow.pro.problem.v0",
+      "version_source": "contracts/pro-agent/v1/problem.schema.json",
+      "owner_role": "pro-problem-owner",
+      "reviewer_role": "independent-contract-reviewer",
+      "status": "minimal-draft",
+      "frozen": false,
+      "schema_files": ["problem.schema.json"],
+      "initial_tasks": ["N1-T02", "N5-T01"]
+    },
+    {
+      "id": "C03",
+      "name": "Task/Team/Blackboard",
+      "version": "draft-0.0",
+      "version_source": "none; not frozen",
+      "owner_role": "pro-task-owner",
+      "reviewer_role": "independent-contract-reviewer",
+      "status": "unfrozen",
+      "frozen": false,
+      "schema_files": [],
+      "initial_tasks": ["N4-T01", "N4-T02"]
+    },
+    {
+      "id": "C04",
+      "name": "Tool/Capability/Privacy",
+      "version": "draft-0.0",
+      "version_source": "none; not frozen",
+      "owner_role": "pro-tool-owner",
+      "reviewer_role": "security-reviewer",
+      "status": "unfrozen",
+      "frozen": false,
+      "schema_files": [],
+      "initial_tasks": ["N2-T04", "N4-T03"]
+    },
+    {
+      "id": "C05",
+      "name": "Edit/PatchSet/Candidate",
+      "version": "draft-0.0",
+      "version_source": "none; not frozen",
+      "owner_role": "pro-edit-owner",
+      "reviewer_role": "independent-contract-reviewer",
+      "status": "unfrozen",
+      "frozen": false,
+      "schema_files": [],
+      "initial_tasks": ["N5-T04", "N6-T01"]
+    },
+    {
+      "id": "C06",
+      "name": "Evidence/Claim/Applicability",
+      "version": "sigflow.pro.evidence.v0 + sigflow.pro.claim.v0",
+      "version_source": "contracts/pro-agent/v1/evidence.schema.json + claim.schema.json",
+      "owner_role": "pro-evidence-owner",
+      "reviewer_role": "independent-contract-reviewer",
+      "status": "minimal-draft",
+      "frozen": false,
+      "schema_files": ["evidence.schema.json", "claim.schema.json"],
+      "initial_tasks": ["N1-T02", "N2-T02", "N3-T02"]
+    },
+    {
+      "id": "C07",
+      "name": "VerificationSummary/Challenge",
+      "version": "draft-0.0",
+      "version_source": "none; not frozen",
+      "owner_role": "pro-verification-owner",
+      "reviewer_role": "independent-verification-reviewer",
+      "status": "unfrozen",
+      "frozen": false,
+      "schema_files": [],
+      "initial_tasks": ["N5-T03", "N7-T01"]
+    },
+    {
+      "id": "C08",
+      "name": "HumanDecision/Waiver",
+      "version": "draft-0.0",
+      "version_source": "none; not frozen",
+      "owner_role": "human-decision-owner",
+      "reviewer_role": "independent-contract-reviewer",
+      "status": "unfrozen",
+      "frozen": false,
+      "schema_files": [],
+      "initial_tasks": ["N3-T04", "N7-T02", "N7-T03"]
+    },
+    {
+      "id": "C09",
+      "name": "Grant/Approval/Commit",
+      "version": "draft-0.0",
+      "version_source": "none; not frozen",
+      "owner_role": "control-plane-owner",
+      "reviewer_role": "security-reviewer",
+      "status": "unfrozen",
+      "frozen": false,
+      "schema_files": [],
+      "initial_tasks": ["N2-T04", "N7-T04"]
+    },
+    {
+      "id": "C10",
+      "name": "Knowledge/Experiment",
+      "version": "draft-0.0",
+      "version_source": "none; not frozen",
+      "owner_role": "knowledge-owner",
+      "reviewer_role": "independent-contract-reviewer",
+      "status": "unfrozen",
+      "frozen": false,
+      "schema_files": [],
+      "initial_tasks": ["N8-T02", "N8-T04"]
+    },
+    {
+      "id": "C11",
+      "name": "Attention/EventCursor",
+      "version": "draft-0.0",
+      "version_source": "none; not frozen",
+      "owner_role": "attention-owner",
+      "reviewer_role": "independent-contract-reviewer",
+      "status": "unfrozen",
+      "frozen": false,
+      "schema_files": [],
+      "initial_tasks": ["N3-T03"]
+    }
+  ]
+}

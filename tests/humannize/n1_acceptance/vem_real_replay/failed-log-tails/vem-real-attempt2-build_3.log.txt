@@ -1,0 +1,16 @@
+      |                                                                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Vtb_fa_top_sf_fa_pkg__03a__03afa_coverage__02e__vlAnonCG_cg_fa__Vclpkg__0.cpp:25:83: warning: unknown escape sequence: '\s'
+   25 |     this->__PVT____Vcp_cp_combo.addSingleNamer(VlCovBinKind::KIND_NORMAL, "c111", "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-source-proof-v2/vem-real-attempt2/source/tests/verification/project/pkg/fa\sf_fa_pkg.sv", 138, 14);
+      |                                                                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Vtb_fa_top_sf_fa_pkg__03a__03afa_coverage__02e__vlAnonCG_cg_fa__Vclpkg__0.cpp:27:86: warning: unknown escape sequence: '\s'
+   27 |     this->__PVT____Vcp_cp_cout.addSingleNamer(VlCovBinKind::KIND_NORMAL, "no_carry", "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-source-proof-v2/vem-real-attempt2/source/tests/verification/project/pkg/fa\sf_fa_pkg.sv", 141, 14);
+      |                                                                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Vtb_fa_top_sf_fa_pkg__03a__03afa_coverage__02e__vlAnonCG_cg_fa__Vclpkg__0.cpp:28:83: warning: unknown escape sequence: '\s'
+   28 |     this->__PVT____Vcp_cp_cout.addSingleNamer(VlCovBinKind::KIND_NORMAL, "carry", "E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-source-proof-v2/vem-real-attempt2/source/tests/verification/project/pkg/fa\sf_fa_pkg.sv", 142, 14);
+      |                                                                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+E:/download/x86_64-12.2.0-release-posix-seh-rt_v10-rev0/mingw64/bin/../lib/gcc/x86_64-w64-mingw32/12.2.0/../../../../x86_64-w64-mingw32/bin/as.exe: Vtb_fa_top_vm_classes_0.o: section .xdata$_ZNKSt8_Rb_treeINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt4pairIKS5_10VlClassRefI46Vtb_fa_top_uvm_pkg__03a__03auvm_resource__Tz15EESt10_Select1stISB_ESt4lessIS5_ESaISB_EE8key_compEv: string table overflow at offset 10000075
+E:\EDA_Race\Cangku\new\SigFlow_FPGA_Cmake\build-n1-source-proof-v2\vem-real-attempt2\runtime\ccM6voXT.s: Assembler messages:
+E:\EDA_Race\Cangku\new\SigFlow_FPGA_Cmake\build-n1-source-proof-v2\vem-real-attempt2\runtime\ccM6voXT.s: Fatal error: Vtb_fa_top_vm_classes_0.o: file too big
+make: *** [D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/probes/verilator-v5.052-autoconf-src/include/verilated.mk:293: Vtb_fa_top_vm_classes_0.o] Error 1
+%Error: 'E:\\download\\x86_64-12.2.0-release-posix-seh-rt_v10-rev0\\mingw64\\bin\\make.exe -C E:/EDA_Race/n1-vem-attempt2/full_adder_20261210T121823.920200Z_3 -f Vtb_fa_top.mk -j 1' exited with 2
+        ... See the manual at https://verilator.org/verilator_doc.html?v=5.052 for more assistance.

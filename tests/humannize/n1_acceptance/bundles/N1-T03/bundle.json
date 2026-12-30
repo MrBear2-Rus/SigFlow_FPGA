@@ -1,0 +1,100 @@
+{
+  "schema_version": "sigflow.acceptance.v0",
+  "task_id": "N1-T03",
+  "requested_by": "n1-execution-agent",
+  "approved_by": null,
+  "approval": {
+    "status": "candidate",
+    "base_source_digest": "fa659f63a55bba94d071bcd10a9214d549b214fecc845a416b3043d44d8ee785",
+    "contract_digest": "61f199f2195e5a2fbc27ff5c7d144227472948b79749d68e55f17e70166d6a16",
+    "oracle_digest": "65736e8efc65af57024caca7a89a59671d29e47192272f0929f77a5e7f813afc",
+    "approved_at": null,
+    "expires_at": null
+  },
+  "approval_note": "Candidate evidence only. approved_by is null pending independent reviewer; no signature exists. N1-T06 remains unsigned.",
+  "oracle_paths": [
+    "tests/humannize/opentitan/uart_core_input_hashes.json",
+    "tests/humannize/opentitan/uart_top_dependencies.json",
+    "tests/humannize/opentitan/tx_oracle_draft.md",
+    "build-n1-opentitan/LICENSE",
+    "build-n1-opentitan/NOTICE"
+  ],
+  "source_digest": "fa659f63a55bba94d071bcd10a9214d549b214fecc845a416b3043d44d8ee785",
+  "build_digest": "58090d8e952cae8a91243fadb62ca0e4ca3d8afba14269902726086787f9c8a1",
+  "tool_digest": "853f5eb991748b9ba186090f1061d71ed24aa930b3176fe168fc868a7ee8934d",
+  "input_digest": "72f129dbab4102b6b99476200731ec1512e864bbaf3d651d36bd47d9f7b1b276",
+  "contract_digest": "61f199f2195e5a2fbc27ff5c7d144227472948b79749d68e55f17e70166d6a16",
+  "cwd": "E:\\EDA_Race\\Cangku\\new\\SigFlow_FPGA_Cmake",
+  "argv": [
+    "ctest",
+    "--test-dir",
+    "build-n1-fresh-proof",
+    "-R",
+    "^he9_n1_03_",
+    "--output-on-failure",
+    "--output-junit",
+    "E:\\EDA_Race\\Cangku\\new\\SigFlow_FPGA_Cmake\\tests\\humannize\\n1_acceptance\\bundles\\N1-T03\\junit.xml"
+  ],
+  "exit_code": 0,
+  "cases": [
+    {
+      "id": "he9_n1_03_uart_core_frontend",
+      "status": "passed",
+      "assertions": 1
+    },
+    {
+      "id": "he9_n1_03_uart_top_frontend",
+      "status": "passed",
+      "assertions": 1
+    },
+    {
+      "id": "he9_n1_03_uart_tx_sim",
+      "status": "passed",
+      "assertions": 1
+    },
+    {
+      "id": "he9_n1_03_slang_and_negatives",
+      "status": "passed",
+      "assertions": 1
+    }
+  ],
+  "negative_classes": [],
+  "direct_runs": [],
+  "known_skips": [],
+  "artifacts": [
+    {
+      "path": "build-manifest.txt",
+      "sha256": "58090d8e952cae8a91243fadb62ca0e4ca3d8afba14269902726086787f9c8a1"
+    },
+    {
+      "path": "command.log",
+      "sha256": "cc9a03d7dffe3ec47613d5be1f383c22931d455eb27f223ee2444bf5e7a21f23"
+    },
+    {
+      "path": "contract-manifest.txt",
+      "sha256": "61f199f2195e5a2fbc27ff5c7d144227472948b79749d68e55f17e70166d6a16"
+    },
+    {
+      "path": "input-manifest.txt",
+      "sha256": "72f129dbab4102b6b99476200731ec1512e864bbaf3d651d36bd47d9f7b1b276"
+    },
+    {
+      "path": "junit.xml",
+      "sha256": "30d1fc4e6e452951c0a3d9037bbbbd4ed32ea0c3fd55c5ba09ea7ba336ccb17a"
+    },
+    {
+      "path": "oracle-manifest.txt",
+      "sha256": "65736e8efc65af57024caca7a89a59671d29e47192272f0929f77a5e7f813afc"
+    },
+    {
+      "path": "source-manifest.txt",
+      "sha256": "fa659f63a55bba94d071bcd10a9214d549b214fecc845a416b3043d44d8ee785"
+    },
+    {
+      "path": "tool-manifest.txt",
+      "sha256": "853f5eb991748b9ba186090f1061d71ed24aa930b3176fe168fc868a7ee8934d"
+    }
+  ],
+  "assertion_unit": "ctest-test-verdict",
+  "notes": "Each case is one CTest verdict (assertions=1); internal assertion counts and full output are in command.log/junit.xml. known_skips records internal SKIP lines found in direct test stdout; a skipped internal case is not counted as a passed case."
+}

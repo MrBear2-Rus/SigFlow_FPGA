@@ -116,7 +116,7 @@ struct Path {
     }
 };
 
-using Shape = std::variant<Line, PolyShape, Circle, Text, Path, ArcShape, BezierShape, CubicBezierShape>;
+using Shape = std::variant<Line, PolyShape, Circle, struct Text, Path, ArcShape, BezierShape, CubicBezierShape>;
 
 
 class TopModuleBox {

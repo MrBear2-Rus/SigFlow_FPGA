@@ -33,8 +33,6 @@ add_library(eda_core STATIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-core/PluginRegistry.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-core/Toolchain.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-core/Project.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-core/DeclarativeTool.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-core/CommandBus.cpp"
 )
 
 target_link_libraries(eda_core PUBLIC eda_api eda_platform)
@@ -82,6 +80,33 @@ target_include_directories(eda_core PRIVATE
 set_target_properties(eda_platform PROPERTIES POSITION_INDEPENDENT_CODE ON)
 set_target_properties(eda_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+add_library(eda_rtl_project STATIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-project/FileIndexScanner.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-project/DependencyGraph.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-project/RtlProjectService.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-project/HierarchyService.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-project/SemanticZoomProjector.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-project/ConnectivityTraceService.cpp")
+target_link_libraries(eda_rtl_project PUBLIC eda_core eda_platform eda_api)
+target_include_directories(eda_rtl_project PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_include_directories(eda_rtl_project PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-platform")
+set_target_properties(eda_rtl_project PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+add_library(eda_rtl_sim STATIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-sim/SimTypes.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-sim/ClockRegistry.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-sim/CompiledSimWorker.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-sim/RtlilCellEval.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-sim/RtlilSeqEval.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-sim/RtlilNetlistSim.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-sim/CxxrtlSimBackend.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-sim/VerilatorSimBackend.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-sim/BackwardImpactCone.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-sim/SimulationSessionController.cpp")
+target_link_libraries(eda_rtl_sim PUBLIC eda_rtl_project eda_core eda_platform)
+target_include_directories(eda_rtl_sim PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+set_target_properties(eda_rtl_sim PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 # ---------------------------------------------------------------------------
 # 教育版 Agent Gateway（D-02 选型：cpp-httplib，单头 MIT，跨平台）
 #   SIGFLOW_BUILD_EDU_AGENT=ON 时装配；依赖 3rd/httplib/httplib.h（随 3rd.zip 分发）。
@@ -91,6 +116,7 @@ if(SIGFLOW_BUILD_EDU_AGENT)
     add_library(eda_agent_gateway STATIC
         "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/GatewayDto.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/GatewayServer.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/RtlSimGatewayService.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/UiAuthorizationService.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/EventStore.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/JobEventSource.cpp"
@@ -105,7 +131,7 @@ if(SIGFLOW_BUILD_EDU_AGENT)
         "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/DesignContextService.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/LegacyJobBridge.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/PathRedaction.cpp")
-    target_link_libraries(eda_agent_gateway PUBLIC eda_core eda_platform eda_api)
+    target_link_libraries(eda_agent_gateway PUBLIC eda_core eda_platform eda_api eda_rtl_project eda_rtl_sim)
     target_include_directories(eda_agent_gateway PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/src")
     target_include_directories(eda_agent_gateway PRIVATE

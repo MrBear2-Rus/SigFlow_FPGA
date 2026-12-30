@@ -1,0 +1,34 @@
+{
+  "fixture_id": "p3-01-sva",
+  "title": "SVA construct semantics: satisfied-silent and violated-fires per construct",
+  "top_module": "p3_sva_matrix",
+  "sources": [
+    "sva_matrix.sv"
+  ],
+  "build_args": [
+    "--assert"
+  ],
+  "run_args": [],
+  "markers": [
+    "SVA_MATRIX_DONE",
+    "SVA_COUNT construct=",
+    "SVA_MATRIX construct=same_cycle_implication satisfied_silent=1 violated_fired=1 verdict=SUPPORTED",
+    "SVA_MATRIX construct=next_cycle_implication satisfied_silent=1 violated_fired=1 verdict=SUPPORTED",
+    "SVA_MATRIX construct=delay_range satisfied_silent=1 violated_fired=1 verdict=SUPPORTED",
+    "SVA_MATRIX construct=rose_past satisfied_silent=1 violated_fired=1 verdict=SUPPORTED",
+    "SVA_MATRIX construct=fell_stable satisfied_silent=1 violated_fired=1 verdict=SUPPORTED",
+    "SVA_MATRIX construct=past_depth2 satisfied_silent=1 violated_fired=1 verdict=SUPPORTED",
+    "SVA_MATRIX construct=onehot satisfied_silent=1 violated_fired=1 verdict=SUPPORTED",
+    "SVA_MATRIX construct=throughout satisfied_silent=1 violated_fired=1 verdict=SUPPORTED",
+    "SVA_MATRIX construct=repetition satisfied_silent=1 violated_fired=1 verdict=SUPPORTED",
+    "SVA_MATRIX construct=not_operator satisfied_silent=1 violated_fired=1 verdict=SUPPORTED",
+    "SVA_MATRIX construct=immediate satisfied_silent=1 violated_fired=1 verdict=SUPPORTED",
+    "SVA_COVER_HITS",
+    "SVA_MATRIX construct=within satisfied_silent=1 violated_fired=0 verdict=UNCLAIMED",
+    "SVA_MATRIX_DONE supported=11 of 12"
+  ],
+  "absent": [
+    "SVA_FALSE_POSITIVE"
+  ],
+  "expect_clean": true
+}

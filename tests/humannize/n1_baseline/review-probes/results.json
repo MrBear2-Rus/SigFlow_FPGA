@@ -1,0 +1,5 @@
+{
+  "yosys_exit": 0,
+  "verilator_exit": 0,
+  "slang": "No standalone executable located; project tests exercise linked library, separate probe pending"
+}

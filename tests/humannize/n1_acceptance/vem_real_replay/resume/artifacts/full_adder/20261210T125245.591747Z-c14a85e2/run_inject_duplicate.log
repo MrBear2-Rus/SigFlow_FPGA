@@ -1,0 +1,65 @@
+UVM_INFO D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_root.svh(476) @ 0: reporter [UVM/RELNOTES] 
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  This implementation of the UVM Library deviates from the 1800.2-2020
+  standard.  See the DEVIATIONS.md file contained in the release
+  for more details.
+
+----------------------------------------------------------------
+Accellera:1800.2:UVM:2020.3.1
+
+All copyright owners for this kit are listed in NOTICE.txt
+All Rights Reserved Worldwide
+----------------------------------------------------------------
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+SF_ASSERT_REGISTRY assert_id=FA-01 req=FA-REQ-001 kind=SF_ASSERT_FUNCTIONAL instance=full_adder source=examples/full_adder/src/full_adder.v line=6
+SF_ASSERT_REGISTRY assert_id=FA-02 req=FA-REQ-002 kind=SF_ASSERT_FUNCTIONAL instance=full_adder source=examples/full_adder/src/full_adder.v line=7
+SF_ASSERT_PACKAGE instance=full_adder version=0.1.0 properties=2
+SF_ASSERT_REGISTRY assert_id=FA-01 req=FA-REQ-001 kind=SF_ASSERT_FUNCTIONAL instance=full_adder source=examples/full_adder/src/full_adder.v line=6
+SF_ASSERT_REGISTRY assert_id=FA-02 req=FA-REQ-002 kind=SF_ASSERT_FUNCTIONAL instance=full_adder source=examples/full_adder/src/full_adder.v line=7
+SF_ASSERT_PACKAGE instance=full_adder version=0.1.0 properties=2
+SF_INSTANCE role=dut index=0 name=dut_0 module=full_adder
+SF_INSTANCE role=dut index=1 name=dut_1 module=full_adder
+UVM_WARNING D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_root.svh(549) @ 0: reporter [NO_DPI_USED] We are thinking of removing support for UVM_NO_DPI.  Please try this test without it and evaluate the impact
+UVM_INFO D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_root.svh(552) @ 0: reporter [NO_DPI_TSTNAME] UVM_NO_DPI defined--getting UVM_TESTNAME directly, without DPI
+UVM_INFO @ 0: reporter [RNTST] Running test fa_inject_duplicate_test...
+SF_DIAG kind=agent_config scope=uvm_test_top.env.agent_0 detail=protocol=full_adder active=1 num_agents=1
+UVM_INFO D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_traversal.svh(345) @ 0: reporter [UVM/COMP/NAMECHECK] This implementation of the component name checks requires DPI to be enabled
+UVM_WARNING D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_traversal.svh(314) @ 0: reporter [NO_VISIT_CHECK] Because UVM_REGEX_NO_DPI is defined, no uvm component name constraints will be checked
+SF_DIAG kind=inject_duplicate scope=uvm_test_top.env.agent_0.mon detail=one observation repeated
+UVM_INFO D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_comparer.svh(527) @ 4000: reporter [MISCMP] obs@620 vs. exp@510
+UVM_INFO D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_comparer.svh(527) @ 4000: reporter [MISCMP] obs@620 vs. exp@598
+UVM_INFO D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_comparer.svh(527) @ 4000: reporter [MISCMP] obs@620 vs. exp@608
+SF_DIAG kind=duplicate scope=scoreboard detail=a=1 b=1 cin=0 -> sum=0 cout=1 [observed]
+SF_COVERAGE name=fa.cg_fa instance=uvm_test_top.env.agent_0.mon req=FA-REQ-001,FA-REQ-002 samples=8 coverage=100.00 bins=10 combo=8 cout=2 cross=0
+SF_SCOREBOARD scope=uvm_test_top.env.sb_0 matched=8 mismatch=0 missing=0 duplicate=1 unexpected=0 reset=0 timeout=0 pass=0
+UVM_ERROR E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-source-proof-v2/vem-real-attempt3/source/tests/verification/project/pkg/fa\sf_fa_pkg.sv(449) @ 10000: uvm_test_top.env.sb_0 [SF_SCOREBOARD] uvm_test_top.env.sb_0: verification failed (mismatch=0 missing=0 duplicate=1 unexpected=0)
+FA_INJECT_DUPLICATE_DETECTED duplicate=1 matched=8
+SF_CASE_PASS case=full_adder_inject_duplicate
+UVM_INFO D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_report_server.svh(1009) @ 10000: reporter [UVM/REPORT/SERVER] 
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :    7
+UVM_WARNING :    2
+UVM_ERROR :    1
+UVM_FATAL :    0
+** Report counts by id
+[MISCMP]     3
+[NO_DPI_TSTNAME]     1
+[NO_DPI_USED]     1
+[NO_VISIT_CHECK]     1
+[RNTST]     1
+[SF_SCOREBOARD]     1
+[UVM/COMP/NAMECHECK]     1
+[UVM/RELNOTES]     1
+
+- D:/REA_EDA_Research/SigFlow_Unified_Verification_System_Plan/baseline/upstream/uvm-core-2020.3.1/src\base\uvm_root.svh:633: Verilog $finish
+SF_ASSERT_LOCAL instance=full_adder version=0.1.0 FA-01=0 FA-02=0
+SF_ASSERT_SUMMARY total=0 distinct=0 registered=4
+SF_ASSERT_LOCAL instance=full_adder version=0.1.0 FA-01=0 FA-02=0
+- S i m u l a t i o n   R e p o r t: Verilator 5.052 2026-09-05
+- Verilator: $finish at 10ns; walltime 0.008 s; speed 1.250 us/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 14 MB
