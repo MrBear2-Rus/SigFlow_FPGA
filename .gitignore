@@ -48,3 +48,6 @@ __pycache__/
 /*.log
 /main/*.log
 
+
+# Lab_Bear2 is not Isabella's; keep local only, do not upload
+/Lab_Bear2/
