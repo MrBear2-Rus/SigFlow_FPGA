@@ -5,7 +5,7 @@
 > 目标：从 clone 到跑起来。**支持 CMake + MinGW-w64 GCC**（不再支持 Visual Studio/MSVC 构建）。
 > 已验证：Windows（MinGW-w64 GCC）+ CMake；Linux（系统 wxGTK）已在真机跑通。
 >
-> 当前状态：**工具链已插件化**（`InnerPlugin/` 9 个官方插件 + `eda_core`/`eda_platform` 底座）。
+> 当前状态：**工具链已插件化**（`InnerPlugin/` 8 个官方插件 + `eda_core`/`eda_platform` 底座）。
 > 构建会一并产出核心库与插件；启动时打印 `plugin host diagnostics:`（应见 `[Ready] eda-...`）。
 
 ---
@@ -68,11 +68,12 @@ $WX    = "E:/path/to/repo/3rd/wx-mingw"            # MinGW 版 wx 根目录（�
 cmake -S . -B build-gcc -G "MinGW Makefiles" `
   -DCMAKE_TOOLCHAIN_FILE="cmake/toolchains/mingw-gcc.cmake" `
   -DSIGFLOW_MINGW_ROOT="$MINGW" `
+  -DCMAKE_BUILD_TYPE=Debug -DSIGFLOW_CORE_BUILD=ON -DSIGFLOW_BUILD_CONTRACT_TESTS=OFF `
   -DSIGFLOW_USE_LOCAL_WX=OFF `
   -DSIGFLOW_WX_ROOT="$WX" `
   -DSIGFLOW_WX_CONFIG_DIR="$WX/debug/lib/mswud" `
   -DSIGFLOW_WX_LIB_DIR="$WX/debug/lib"
-# 注：不再需要 -DSIGFLOW_SLANG_ROOT（slang 已移除，见 §7）
+# 注：核心模式不需要 -DSIGFLOW_SLANG_ROOT（N1 独立契约测试除外）
 
 cmake --build build-gcc --target sigflow --parallel
 
@@ -98,10 +99,10 @@ Windows 构建在链接后会自动执行 `icacls <exe> /setintegritylevel Mediu
 | 目标 | 说明 |
 | --- | --- |
 | `eda_api` | 接口契约（header-only INTERFACE） |
-| `eda_core` | 核心内核（PluginHost/JobService/CommandBus/SchemaRegistry/…） |
+| `eda_core` | 核心内核（PluginHost/JobService/SchemaRegistry/…） |
 | `eda_platform` | 平台层（进程/动态库/SHA/平台原语） |
 | `eda-synth-yosys` / `eda-pnr-nextpnr` / `eda-pack-gowin` / `eda-program-openfpgaloader` | 工具链插件（综合/布线/打包/烧录） |
-| `eda-sim-verilator` / `eda-target-tangnano9k` / `eda-cst-gowin-cst` / `eda-wave-vcd` / `eda-lib-basic` | 仿真/目标板/约束/波形/元件库插件 |
+| `eda-sim-verilator` / `eda-target-tangnano9k` / `eda-cst-gowin-cst` / `eda-wave-vcd` | 仿真/目标板/约束/波形插件 |
 | `sigflow_tree_sitter` | tree-sitter 共享静态库（供 `sigflow` 与 `sig_tree_sync_smoke` 复用） |
 
 > 主程序启动时会打印 `plugin host diagnostics:`；**正常应看到各插件的 `[Ready] eda-...` 行**。
@@ -109,32 +110,19 @@ Windows 构建在链接后会自动执行 `icacls <exe> /setintegritylevel Mediu
 
 ## 5. 可选：跑单元测试
 
-CMake 构建下已注册以下测试目标（`ctest`）：
-
-| 测试 | 覆盖 |
-| --- | --- |
-| `eda_api_contract_smoke` | 契约/服务/`IProcessHost` |
-| `eda_job_service_smoke` | Job 服务 |
-| `eda_toolchain_project_smoke` | 工具发现/工程/内置注册 |
-| `eda_plugin_host_smoke` | 插件宿主（真加载 3 个测试插件） |
-| `eda_synth_yosys_smoke` / `eda_pnr_nextpnr_smoke` / `eda_pack_flash_smoke` / `eda_sim_verilator_smoke` / `eda_sim_frontend_smoke` | 工具链插件（综合/布线/打包/烧录/仿真） |
-| `eda_constraint_sheet_smoke` / `eda_gowin_cst_smoke` | 约束模型/CST 文件校验 |
-| `eda_target_profile_smoke` / `eda_component_library_smoke` | 目标板 profile/引脚库/元件库 |
-| `eda_wave_vcd_smoke` / `eda_wave_trace_adapter_smoke` | 波形后端/trace 适配 |
-| `eda_command_bus_smoke` / `eda_declarative_tool_smoke` / `eda_declarative_switch_smoke` | 命令总线/声明式工具（含"不重编译切换后端"） |
-| `sig_tree_sync_smoke` | 双向同步回归（解析→SFTree→`ToVerilog`） |
+核心配置运行 jobs、树同步和教育版契约测试。完整 Windows 回归的目标与筛选表达式见 [Windows 脚本](../../tools/windows.ps1)。
 
 ```powershell
 # 配置一个独立的测试构建目录（不会污染 build-gcc）
 cmake -S . -B build-contract -G "MinGW Makefiles" `
   -DCMAKE_TOOLCHAIN_FILE="cmake/toolchains/mingw-gcc.cmake" `
   -DSIGFLOW_MINGW_ROOT="$MINGW" `
+  -DCMAKE_BUILD_TYPE=Debug -DSIGFLOW_CORE_BUILD=ON -DSIGFLOW_BUILD_CONTRACT_TESTS=OFF `
   -DSIGFLOW_USE_LOCAL_WX=OFF `
   -DSIGFLOW_WX_ROOT="$WX" -DSIGFLOW_WX_CONFIG_DIR="$WX/debug/lib/mswud" -DSIGFLOW_WX_LIB_DIR="$WX/debug/lib"
 
-cmake --build build-contract --parallel
-ctest --test-dir build-contract -R "eda_|sig_tree" --output-on-failure
-# 期望：100% tests passed（当前 19 项）
+cmake --build build-contract --parallel --target sigflow job_tests sig_tree_sync_smoke edu_contract_smoke
+ctest --test-dir build-contract -R "^(job_tests|sig_tree_sync_smoke|edu_contract_smoke)$" --no-tests=error --output-on-failure
 ```
 
 > 旧的 `job_tests` 仍可单独构建：`cmake --build build-gcc --target job_tests`。
@@ -170,7 +158,7 @@ unzip -o 3rd.zip && unzip -o external.zip && unzip -o tools.zip
 #                 libwxgtk3.0-gtk3-dev libgtk-3-dev libgl1-mesa-dev libglu1-mesa-dev
 
 cmake -S . -B build-linux -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release \
-  -DSIGFLOW_USE_LOCAL_WX=OFF
+  -DSIGFLOW_CORE_BUILD=ON -DSIGFLOW_BUILD_CONTRACT_TESTS=OFF -DSIGFLOW_USE_LOCAL_WX=OFF
 cmake --build build-linux -j$(nproc) 2>&1 | tee build.log
 bash tools/smoke_linux.sh build-linux/sigflow 20
 ```
@@ -178,7 +166,7 @@ bash tools/smoke_linux.sh build-linux/sigflow 20
 > - Linux 下 `PlatformProcess` 走 POSIX 后端（`fork/exec` + `setpgid/killpg`），已在真机验证取消超时语义。
 > - `-DSIGFLOW_SLANG_*` 已废弃（slang 死码移除，见 §7）。
 > - GCC ≥ 14 追加：`-DCMAKE_C_FLAGS="-Wno-error=implicit-function-declaration -Wno-error=implicit-int"`。
-> - 可选跑测试：`cmake -S . -B build-contract -DSIGFLOW_USE_LOCAL_WX=OFF && cmake --build build-contract -j && ctest --test-dir build-contract -R "eda_|sig_tree"`。
+> - 可选跑测试：`cmake -S . -B build-contract -DSIGFLOW_CORE_BUILD=ON -DSIGFLOW_BUILD_CONTRACT_TESTS=OFF -DSIGFLOW_USE_LOCAL_WX=OFF && cmake --build build-contract -j && ctest --test-dir build-contract -R "eda_|sig_tree"`。
 
 ### 麒麟 / openKylin 等沙箱发行版（关键）
 
@@ -211,7 +199,7 @@ openKylin 2.0 的 **KARE 沙箱**把系统 wx 库放在 shadow overlay（不在 
 | `SIGFLOW_ALLOW_FETCH` | `ON` | 本地/系统缺失时是否允许从网络拉取；麒麟离线交付设 `OFF` |
 | `SIGFLOW_FETCH_MIRROR` | 空 | 替换 `https://github.com/`（内网镜像） |
 | `SIGFLOW_WX_SRC` | `3rd/wxWidgets-src` | wx 源码目录 |
-| `SIGFLOW_WX_FETCH_TAG` | `v3.2.9` | FetchContent 的 wx tag |
+| `SIGFLOW_WX_TAG` | `v3.2.9` | FetchContent 的 wx tag |
 
 wx 源码编译仍需开发包：`pkg-config libgtk-3-dev libgl1-mesa-dev libglu1-mesa-dev libcurl4-openssl-dev`（+ 可选 `libftdi1-dev`）。
 
@@ -251,7 +239,7 @@ Compress-Archive -Path "$stage" -DestinationPath wx-mingw.zip
 
 Python 选择项目内 `agent/.venv/Scripts/python.exe`；产品预设与脚本按自身位置定位。另提供 `SigFlow: test without Conda` 和 `SigFlow: run without Conda` 任务。CMake Tools 选择 `windows-msvcrt-debug` preset。构建及运行入口使用项目 GCC、`3rd/build-tools/mingw32-make.exe`、系统 CMake、Windows 和独立 Python，清除进程内 Conda、Python 和 CMake/include/lib 注入变量，退出后恢复调用终端环境。
 
-Windows Debug 预设面向仅有仓库源码和构建依赖的环境。手动配置同一范围时传入 `-DSIGFLOW_BUILD_RTL_VIEWER=OFF -DSIGFLOW_BUILD_CONTRACT_TESTS=OFF`。前者排除另行分发的 Lab_Bear2 引擎、查看器、Atlas 和图编辑验收，后者排除 tests/contract 和 tests/plugins（Windows N1 需要独立 slang profile）。两项在普通配置中默认开启。教育版契约冒烟仍由 tests/agent 注册。
+Windows Debug 预设面向仅有仓库源码和构建依赖的环境。手动配置同一范围时传入 `-DSIGFLOW_CORE_BUILD=ON -DSIGFLOW_BUILD_RTL_VIEWER=OFF -DSIGFLOW_BUILD_CONTRACT_TESTS=OFF`。核心模式不编译未随仓库分发的 RTL 工程、仿真服务与授权路由、验证中心和额外 GUI 组件测试，仍运行教育版 Gateway 和原生阅读测试。第二项排除另行分发的 Lab_Bear2 引擎、查看器、Atlas 和图编辑验收，第三项排除 tests/contract 和 tests/plugins（Windows N1 需要独立 slang profile）。普通配置默认关闭核心模式并开启后两项。教育版契约冒烟仍由 tests/agent 注册。
 
 ### 本地依赖
 

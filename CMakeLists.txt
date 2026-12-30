@@ -50,8 +50,10 @@ option(SIGFLOW_USE_LOCAL_WX
 # ---------------------------------------------------------------------------
 option(SIGFLOW_FETCH_WX
     "Fetch wxWidgets source via FetchContent when no local source tree is present" ON)
-set(SIGFLOW_WX_TAG "v3.2.9" CACHE STRING
-    "wxWidgets git tag to fetch (应与 3rd/wxWidgets-* 的版本一致)")
+if(NOT DEFINED SIGFLOW_WX_FETCH_TAG)
+    set(SIGFLOW_WX_TAG "v3.2.9" CACHE STRING
+        "wxWidgets git tag to fetch (应与 3rd/wxWidgets-* 的版本一致)")
+endif()
 set(SIGFLOW_WX_URL
     "https://codeload.github.com/wxWidgets/wxWidgets/tar.gz/refs/tags/${SIGFLOW_WX_TAG}"
     CACHE STRING "wxWidgets 源码包 URL")
@@ -189,7 +191,6 @@ if(SIGFLOW_WX_LOCAL)
     # wx 会在有后端时自动开启（Windows=WinHTTP；Linux=libcurl，需 libcurl 开发包），
     # 无后端时自动关闭。强行 set(... CACHE ... FORCE) 会触发 wx 的
     # wx_option_force_value 报 "FORCE specified without CACHE"（见 build/cmake/functions.cmake）。
-    # 插件是否装配由下面的 find_package(CURL) 决定。
     if(SIGFLOW_WX_FETCHED)
         # 已由 FetchContent_MakeAvailable 加入构建，勿重复 add_subdirectory。
         message(STATUS "wxWidgets: already added via FetchContent")
@@ -537,6 +538,11 @@ target_include_directories(eda_api INTERFACE
 target_compile_features(eda_api INTERFACE cxx_std_20)
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/EdaPlugin.cmake")
+option(SIGFLOW_CORE_BUILD "Build without out-of-tree RTL services, verification panel and auxiliary GUI tests" OFF)
+if(SIGFLOW_CORE_BUILD)
+    message(STATUS "Core build: excluding separate RTL services, verification panel and auxiliary GUI tests")
+    add_compile_definitions(SIGFLOW_CORE_BUILD=1)
+endif()
 add_subdirectory(core)
 add_subdirectory(InnerPlugin/eda-synth-yosys)
 add_subdirectory(InnerPlugin/eda-pnr-nextpnr)
@@ -598,6 +604,8 @@ foreach(_eda_dep
         eda-wave-vcd
         eda-sim-verilator)
     if(TARGET ${_eda_dep})
+        # link_libraries only applies to targets created later.
+        target_link_libraries(sigflow PRIVATE ${_eda_dep})
         link_libraries(${_eda_dep})
     endif()
 endforeach()
@@ -614,9 +622,11 @@ target_sources(sigflow PRIVATE
     main/virtual/VirtualUartPanel.cpp
     main/virtual/VirtualCaptureArtifacts.cpp
     main/virtual/VirtualTeachingPanel.cpp
-    main/virtual/FaultInjectionPanel.cpp
-    main/verification/VerificationCenterPanel.cpp
-    main/verification/VerificationArtifacts.cpp)
+    main/virtual/FaultInjectionPanel.cpp)
+if(NOT SIGFLOW_CORE_BUILD)
+    target_sources(sigflow PRIVATE main/verification/VerificationCenterPanel.cpp
+                                  main/verification/VerificationArtifacts.cpp)
+endif()
 target_link_libraries(sigflow PRIVATE sigflow_tree_sitter)
 # 注：官方插件库的 include 与链接已由上方全局 include_directories/link_libraries 统一提供，此处不再重复。
 # 教育版 Agent（SIGFLOW_BUILD_EDU_AGENT=ON 时链接 EDA Gateway）。
@@ -751,7 +761,7 @@ endfunction()
 #     大数十进制版本、等级快照、demo/live 隔离、订阅释放、共享草稿等行为；
 #   * 由 SIGFLOW_BUILD_TESTS 控制（与既有测试一致，默认 ON）。
 # ---------------------------------------------------------------------------
-if(SIGFLOW_BUILD_TESTS)
+if(SIGFLOW_BUILD_TESTS AND NOT SIGFLOW_CORE_BUILD)
     add_executable(agent_view_model_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent/agent_view_model_smoke.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentViewModel.cpp")
@@ -800,7 +810,7 @@ endif()
 #     字体构造 / 主题订阅」这些有意义的关系，不复述常量；
 #   * 不写用户配置（不调用 UiTheme::SetMode）。
 # ---------------------------------------------------------------------------
-if(SIGFLOW_BUILD_TESTS)
+if(SIGFLOW_BUILD_TESTS AND NOT SIGFLOW_CORE_BUILD)
     add_executable(agent_tokens_smoke
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/agent/agent_tokens_smoke.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/main/agent/gui/AgentTokens.cpp"
@@ -823,8 +833,8 @@ if(SIGFLOW_BUILD_TESTS)
         target_link_libraries(agent_tokens_smoke PRIVATE wx::core wx::base)
     elseif(WIN32)
         target_include_directories(agent_tokens_smoke PRIVATE
-            "${SIGFLOW_WX_INCLUDE_DIR}"
-            "${SIGFLOW_WX_CONFIG_DIR}")
+            "${SIGFLOW_WX_CONFIG_DIR}"
+            "${SIGFLOW_WX_INCLUDE_DIR}")
         target_link_libraries(agent_tokens_smoke PRIVATE
             "${SIGFLOW_WX_CORE_LIBRARY}"
             "${SIGFLOW_WX_BASE_LIBRARY}")
@@ -896,8 +906,8 @@ if(SIGFLOW_BUILD_TESTS OR SIGFLOW_BUILD_AGENT_GUI_GALLERY)
         target_link_libraries(agui_components PUBLIC wx::core wx::base)
     elseif(WIN32)
         target_include_directories(agui_components PUBLIC
-            "${SIGFLOW_WX_INCLUDE_DIR}"
-            "${SIGFLOW_WX_CONFIG_DIR}")
+            "${SIGFLOW_WX_CONFIG_DIR}"
+            "${SIGFLOW_WX_INCLUDE_DIR}")
         target_link_libraries(agui_components PUBLIC
             "${SIGFLOW_WX_CORE_LIBRARY}"
             "${SIGFLOW_WX_BASE_LIBRARY}")
@@ -914,7 +924,7 @@ if(SIGFLOW_BUILD_TESTS OR SIGFLOW_BUILD_AGENT_GUI_GALLERY)
     endif()
 endif()
 
-if(SIGFLOW_BUILD_TESTS)
+if(SIGFLOW_BUILD_TESTS AND NOT SIGFLOW_CORE_BUILD)
     # AGUI-T12: the restricted rich-text parser is a pure module (no wxWidgets), so
     # its test links only that translation unit instead of the component library.
     add_executable(agent_rich_text_smoke
@@ -1125,7 +1135,7 @@ message(STATUS "[edition] ${SIGFLOW_EDITION}")
 
 # The separately distributed RTL workspace is absent from a Git-only checkout.
 option(SIGFLOW_BUILD_RTL_VIEWER "Build the Lab_Bear2 RTL engine, viewer and dependent tools" ON)
-if(SIGFLOW_BUILD_RTL_VIEWER)
+if(SIGFLOW_BUILD_RTL_VIEWER AND NOT SIGFLOW_CORE_BUILD)
 # ---------------------------------------------------------------- rtlviewer
 # Standalone RTL schematic viewer: load a .v, synthesize with the bundled yosys,
 # draw the netlist as a schematic.  See Lab_Bear2/RTL_Viewer_Bear2/src/main.cpp and
@@ -1643,7 +1653,7 @@ if(SIGFLOW_WX_LOCAL)
     target_link_libraries(rtlviewer PRIVATE wx::core wx::base)
 elseif(WIN32)
     target_include_directories(rtlviewer PRIVATE
-        "${SIGFLOW_WX_INCLUDE_DIR}" "${SIGFLOW_WX_CONFIG_DIR}")
+        "${SIGFLOW_WX_CONFIG_DIR}" "${SIGFLOW_WX_INCLUDE_DIR}")
     target_link_libraries(rtlviewer PRIVATE
         "${SIGFLOW_WX_CORE_LIBRARY}" "${SIGFLOW_WX_BASE_LIBRARY}")
 else()

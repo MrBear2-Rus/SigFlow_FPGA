@@ -8,7 +8,9 @@
 #include "LegacyJobBridge.h"
 #include "PathRedaction.h"
 #include "ReportNormalizer.h"
+#ifndef SIGFLOW_CORE_BUILD
 #include "RtlSimGatewayService.h"
+#endif
 #include "SnapshotService.h"
 
 #include <eda/api/build_info.h>
@@ -702,7 +704,9 @@ struct GatewayServer::Impl {
     IdempotencyStore idempotency;
     ReceiptStore receipts;
     // Phase 6: rtl.hierarchy.v1 / rtl.sim.v1 / rtl.timecone.v1 (optional, set before Start).
+#ifndef SIGFLOW_CORE_BUILD
     std::shared_ptr<RtlSimGatewayService> rtlSim;
+#endif
     WaveformService waveformService;
     ArtifactService artifactService;
     // SF-02：Job 生命周期事件源（宿主经 PollJobEvents 驱动）。
@@ -937,9 +941,12 @@ GatewayServer::GatewayServer(GatewayConfig config, ReadyPluginProvider provider)
 
 GatewayServer::~GatewayServer() {
     Stop();
+#ifndef SIGFLOW_CORE_BUILD
     if (impl_ && impl_->rtlSim) impl_->rtlSim->SetEventPublisher({});
+#endif
 }
 
+#ifndef SIGFLOW_CORE_BUILD
 void GatewayServer::SetRtlSimService(std::shared_ptr<RtlSimGatewayService> service) {
     if (!impl_) return;
     if (impl_->rtlSim) impl_->rtlSim->SetEventPublisher({});
@@ -954,6 +961,7 @@ void GatewayServer::SetRtlSimService(std::shared_ptr<RtlSimGatewayService> servi
         });
     }
 }
+#endif
 
 void GatewayServer::SetJobServiceProvider(JobServiceProvider provider) {
     if (impl_) impl_->jobServiceProvider = std::move(provider);
@@ -1331,13 +1339,16 @@ bool GatewayServer::Start(std::string& error) {
             BuildCapabilitiesData(config.instanceId, config.protocolVersion, config.edition,
                                   config.build.empty() ? BuildInfo() : config.build,
                                   capabilities));
+#ifndef SIGFLOW_CORE_BUILD
         if (impl_->rtlSim && envelope.contains("data") && envelope["data"].is_object()) {
             envelope["data"]["extensions"] = RtlSimGatewayService::SupportedExtensions();
         }
+#endif
         res.status = 200;
         send(res, envelope);
     });
 
+#ifndef SIGFLOW_CORE_BUILD
     // Simulation grants are issued only by the native UI identity. They are
     // ephemeral and cannot be issued or revoked with the Agent bearer token.
     impl_->server->Post(R"(/api/v1/projects/([^/]+)/sim/grants)",
@@ -1456,6 +1467,7 @@ bool GatewayServer::Start(std::string& error) {
         impl_->server->Post(rtlSimPattern, forward);
         impl_->server->Delete(rtlSimPattern, forward);
     }
+#endif
 
     // SF-05：GET /projects/{p}/context —— UI 线程预先生成的不可变工程 DTO。
     impl_->server->Get(R"(/api/v1/projects/([^/]+)/context)",

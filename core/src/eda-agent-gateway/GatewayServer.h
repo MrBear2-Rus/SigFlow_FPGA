@@ -133,7 +133,9 @@ public:
     // Phase 6：注入 rtl.hierarchy.v1 / rtl.sim.v1 / rtl.timecone.v1 扩展服务（应在 Start 之前调用）。
     // 注入时事件走本 Gateway 的 EventStore。仿真 grant 检查器由宿主单独配置；
     // 没有配置检查器时仿真写操作拒绝执行。
+#ifndef SIGFLOW_CORE_BUILD
     void SetRtlSimService(std::shared_ptr<class RtlSimGatewayService> service);
+#endif
 
     // SF-08：注入波形 backend 工厂（应在 Start 之前调用）。
     void SetWaveformBackendFactory(WaveformBackendFactory factory);

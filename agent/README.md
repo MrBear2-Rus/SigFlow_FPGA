@@ -14,7 +14,7 @@
 - 支持 Python >= 3.9；已在 Windows x64 实测 3.9.13、3.10.11、3.11.9、3.12.9、
   3.13.16、3.14.8。Windows 与 Linux 使用同一份代码，只更换启动器。
 
-本地 U2 联调可显式使用 `--u2-teaching`，组合独立的 `sigflow_u2` 包，要求 Python >=3.11。
+本地 U2 联调可显式使用 `--u2-teaching`，组合独立的 `sigflow_teaching_core` 包，要求 Python >=3.11。
 该开关默认关闭；它提供带单独版本标识的 `/api/v1/u2` 教学扩展，不改变下文基础
 `edu.api.v1` 的默认路由和发布范围。[B 阶段登记](../docs/edu-agent/ucagent/b-stage-scope.md)
 中的联合契约、UI 和平台签收仍待完成，不能将本地组合测试当作已发布能力。
@@ -45,8 +45,7 @@ export SIGFLOW_EDU_AGENT_EXECUTABLE=<repo>/agent/bin/sigflow-edu-agent
 
 宿主只需设置这一个环境变量，然后以 `<executable> --bootstrap-stdin` 启动。启动器会：
 
-1. 用 `%SIGFLOW_EDU_AGENT_PYTHON%`（Windows）或 `${SIGFLOW_EDU_AGENT_PYTHON:-python3}`（POSIX）
-   选择解释器，默认分别是 `python` 与 `python3`；
+1. Windows 通过 `select-python.cmd` 选择显式指定的 `SIGFLOW_EDU_AGENT_PYTHON`、随附解释器、项目 `agent/.venv` 或 `runtime/python`，要求独立 CPython 3.11+，不回退到 PATH。POSIX 默认用 `python3`，可用同名环境变量覆盖。
 2. 把包目录 `<launcher dir>/../src` 前置到 `PYTHONPATH`；
 3. `exec` 到 `python -m sigflow_edu_agent <args>` 并透传退出码。
 
@@ -61,7 +60,7 @@ cd agent/src && python -m sigflow_edu_agent --bootstrap-stdin
 | 参数 | 默认值 | 说明 |
 |---|---|---|
 | `--bootstrap-stdin` | 关闭 | **正常启动必须提供**。从 stdin 读恰好一行 UTF-8 JSON bootstrap。 |
-| `--u2-teaching` | 关闭 | 本地 U2 可选组合；Python >=3.11，独立 `sigflow_u2` 包，扩展未计入基础发布验收。 |
+| `--u2-teaching` | 关闭 | 本地 U2 可选组合；Python >=3.11，独立 `sigflow_teaching_core` 包，扩展未计入基础发布验收。 |
 | `--port N` | `0` | 绑定的 loopback 端口；0 表示由系统分配。 |
 | `--agent-version X` | 包版本 | 覆盖 ready 记录与 `/health` 上报的版本（供版本失配测试使用）。 |
 | `--selftest-fail MODE` | `none` | **仅测试**的故障注入，见下文。 |

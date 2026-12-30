@@ -8,7 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = ROOT / "cmake/WindowsRuntime.cmake"
 MAKE = Path(os.environ.get("SIGFLOW_TEST_MAKE", str(ROOT / "3rd/build-tools/mingw32-make.exe")))
-COMPILER = ROOT / "3rd/mingw-msvcrt/mingw64/bin/g++.exe"
+COMPILER = Path(os.environ.get("SIGFLOW_TEST_MINGW_ROOT", ROOT / "3rd/mingw-msvcrt/mingw64")) / "bin/g++.exe"
 
 @unittest.skipUnless(os.name == "nt" and MAKE.exists(), "requires a working Windows Make")
 class RuntimeTests(unittest.TestCase):

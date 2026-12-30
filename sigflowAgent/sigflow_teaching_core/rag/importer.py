@@ -648,10 +648,10 @@ def build_index(resources_dir: Path = DEFAULT_RESOURCES_DIR,
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build the single current course database")
     parser.add_argument("--resources", type=Path, default=DEFAULT_RESOURCES_DIR)
-    parser.add_argument("--db", type=Path, default=DEFAULT_DB_PATH)
+    parser.add_argument('--course-db', '--db', help='课程数据库路径（--db 已弃用）', type=Path, default=DEFAULT_DB_PATH)
     parser.add_argument("--snapshot-dir", type=Path, required=True)
     args = parser.parse_args()
-    print(json.dumps(build_index(args.resources, args.db, snapshot_dir=args.snapshot_dir), ensure_ascii=False, indent=2))
+    print(json.dumps(build_index(args.resources, args.course_db, snapshot_dir=args.snapshot_dir), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

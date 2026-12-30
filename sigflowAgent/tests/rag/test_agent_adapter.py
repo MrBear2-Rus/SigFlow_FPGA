@@ -12,7 +12,9 @@ from sigflow_teaching_core.rag.agent_adapter import prepare_course_context, reso
 from sigflow_teaching_core.rag.citations import CitationValidationError, render_citations
 from sigflow_teaching_core.rag.importer import build_index, DEFAULT_RESOURCES_DIR
 import os
-SNAPSHOT_DIR = Path(os.environ.get('SIGFLOW_COURSE_SNAPSHOT', str(Path(__file__).resolve().parents[4] / 'doc/sources/ysyx/2607')))
+SNAPSHOT_DIR = Path(os.environ.get("SIGFLOW_COURSE_SNAPSHOT") or
+                    os.environ.get("SIGFLOW_YSYX_SNAPSHOT") or
+                    Path(__file__).resolve().parents[4] / "doc/sources/ysyx/2607")
 
 from sigflow_teaching_core.rag.retriever import retrieve_course_passages
 

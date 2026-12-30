@@ -35,7 +35,9 @@
 #include "fpga/FpgaPinBindingPanel.h"
 
 #include "wave/TraceViewPanel.h"
+#ifndef SIGFLOW_CORE_BUILD
 #include "verification/VerificationCenterPanel.h"   // P5-04 Verification Center
+#endif
 
 #include "TerminalCtrl.h"
 
@@ -134,6 +136,7 @@ private:
 #if defined(SIGFLOW_BUILD_EDU_AGENT)
     // Gateway 与 Python sidecar 都由 IDE 生命周期持有；sidecar 不可用不影响既有 EDA 流程。
     std::unique_ptr<eda::agent::GatewayServer> m_agentGateway;
+#ifndef SIGFLOW_CORE_BUILD
     std::shared_ptr<eda::agent::RtlSimGatewayService> m_agentRtlSimService;
     std::shared_ptr<eda::rtl::RtlProjectService> m_agentRtlProjectService;
     std::string m_agentRtlProjectServicePath;
@@ -143,6 +146,7 @@ private:
     std::string m_agentRtlPendingUnregisterProjectId;
     bool m_agentRtlSyncPending = false;
     bool m_agentRtlClearPending = false;
+#endif
     std::unique_ptr<AgentServiceController> m_agentSidecar;
     agent::ModelSettings m_agentModelSettings;
     std::shared_ptr<const AgentApiClient> m_agentApiClient;
@@ -180,8 +184,10 @@ private:
     bool m_agentPageActive = false;           // full-page Agent mode owns the docks
     void ConfigureAgentProjectStorage();
     void RefreshAgentProjectSnapshotState(bool dirty, bool synchronized);
+#ifndef SIGFLOW_CORE_BUILD
     void RefreshAgentRtlProject(bool dirty, bool synchronized);
     void RetryAgentRtlProjectSync();
+#endif
     // AGUI-T07: full-page Agent mode hides the three business docks; leaving the
     // page restores them from the persisted layout state (never from a guess).
     void SetAgentPagePanesHidden(bool hidden);
@@ -245,8 +251,10 @@ public:
     // AGUI-T08: Center/Dock are the full page; Float/Pet overlay the workbench
     // with the same workspace instance.
     bool SetAgentForm(agent::gui::AgentForm form);
+#ifndef SIGFLOW_CORE_BUILD
     void IssueAgentRtlSimulationGrant();
     void RevokeAgentRtlSimulationGrant();
+#endif
     // AGUI-T07: the fourth activity-rail entry. Exposed so fixtures can drive the
     // same wxEVT_TOOL path the rail uses instead of hard-coding a numeric id.
     int AgentRailToolId() const;
@@ -480,7 +488,9 @@ private:
     sigflow::virtual_lab::VirtualUartPanel* m_virtualUartPanel = nullptr;
     sigflow::virtual_lab::VirtualTeachingPanel* m_virtualTeachingPanel = nullptr;
     // P5-04: read-only Verification Center (stable view model).
+#ifndef SIGFLOW_CORE_BUILD
     sigflow::verification::VerificationCenterPanel* m_verificationCenterPanel = nullptr;
+#endif
     size_t m_virtualWaveSubscription = 0;
     std::weak_ptr<sigflow::trace::TraceSource> m_virtualSourceSeen;
     void OpenVirtualBoard();

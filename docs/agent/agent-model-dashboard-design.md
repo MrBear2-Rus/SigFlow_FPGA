@@ -26,7 +26,7 @@ Agent UI 目前没有任何模型凭据的界面配置入口，也没有任何�
 
 ## 2. 非目标
 
-- 不管理 `Plugin_DeepSeek` 插件的 Key（`SIGFLOW_DEEPSEEK_API_KEY` / `deepseek.key` 是另一子系统）。
+- 旧 `Plugin_DeepSeek` 已退役，其凭据不迁入教育版。
 - 不读取或复用 `sigflowAgent/` 的 DPAPI 配置（那是另一条 teaching 服务）。
 - 不做历史用量回填、调用明细列表、费用估算、预算告警、CSV 导出。
 - 不实现 Linux 密钥库；非 Windows 只读环境变量。

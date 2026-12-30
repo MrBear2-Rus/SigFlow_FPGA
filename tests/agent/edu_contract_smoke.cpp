@@ -175,6 +175,13 @@ int main(int argc, char** argv) {
             schemaId = schemaId.substr(0, schemaId.size() - suffix.size()) + ".json";
         }
         std::string error;
+        // Validate additions to the golden set against their own schema too.
+        if (!registry.HasSchema(schemaId)) {
+            const bool localName = schemaFile.find_first_of("/\\:") == std::string::npos &&
+                                   schemaFile.ends_with(suffix);
+            Check(localName && RegisterSchemaFile(registry, dir + "/schemas/" + schemaFile, schemaId),
+                  ("register " + schemaFile).c_str());
+        }
         const bool ok = registry.Validate(schemaId, fixture["document"], error);
         Check(ok, (name + " validates against " + schemaFile).c_str());
         if (!ok) {
@@ -251,12 +258,16 @@ int main(int argc, char** argv) {
               "numeric tick rejected (decimal string required)");
     }
 
-    // 正例：未知可选字段必须被忽略（向前兼容），空数组合法，超限/中文路径可表达。
+    // grant 是封闭对象，agent-capabilities 允许向前兼容的扩展。
     {
         std::string error;
         eda::Json withExtra = activeGrant;  // grant.active
         withExtra["future_optional_field"] = "ignored";
-        const bool extraOk = registry.Validate("grant.json", withExtra, error);
+        Check(!registry.Validate("grant.json", withExtra, error),
+              "unknown grant field rejected by additionalProperties=false");
+        withExtra = fixtureNamed("agent-capabilities");
+        withExtra["future_optional_field"] = "ignored";
+        const bool extraOk = registry.Validate("agent-capabilities.json", withExtra, error);
         Check(extraOk, "unknown optional field is ignored (forward compatible)");
         if (!extraOk) std::cout << "      reason: " << error << "\n";
 

@@ -13,7 +13,9 @@ from sigflow_teaching_core.rag.database import open_database
 from sigflow_teaching_core.rag.importer import ImportValidationError, build_index, content_hash, DEFAULT_RESOURCES_DIR
 from sigflow_teaching_core.rag.retriever import format_agent_context, retrieve_course_passages
 import os
-SNAPSHOT_DIR = Path(os.environ.get('SIGFLOW_COURSE_SNAPSHOT', str(Path(__file__).resolve().parents[4] / 'doc/sources/ysyx/2607')))
+SNAPSHOT_DIR = Path(os.environ.get("SIGFLOW_COURSE_SNAPSHOT") or
+                    os.environ.get("SIGFLOW_YSYX_SNAPSHOT") or
+                    Path(__file__).resolve().parents[4] / "doc/sources/ysyx/2607")
 
 
 

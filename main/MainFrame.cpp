@@ -29,8 +29,10 @@
 #include "agent/gui/AgentWorkspace.h"
 #include "agent/gui/AgentWorkspaceHost.h"
 #include "agent/gui/AgentWireProjection.h"
+#ifndef SIGFLOW_CORE_BUILD
 #include "eda-agent-gateway/RtlSimGatewayService.h"
 #include "eda-rtl-project/RtlProjectService.h"
+#endif
 #endif
 #include <wx/utils.h>
 #include <wx/process.h>
@@ -53,8 +55,10 @@
 #include "virtual/VirtualUartPanel.h"
 #include "virtual/VirtualTeachingPanel.h"
 #include "virtual/FaultInjectionPanel.h"
+#ifndef SIGFLOW_CORE_BUILD
 #include "verification/VerificationCenterPanel.h"
 #include "verification/VerificationArtifacts.h"
+#endif
 #include <wx/display.h>  // T-660：wxDisplay / wxDisplay::GetClientArea（工作区校验 PLT-010）
 #include "ui/UiFocusTrace.h"
 #include "ui/UiToolBarKeyboard.h"
@@ -941,6 +945,7 @@ MainFrame::MainFrame()
         m_agentGateway->SetWaveformBackendFactory([]() -> std::shared_ptr<eda::IWaveformBackend> {
             return std::make_shared<eda::wave::VcdWaveformBackend>();
         });
+#ifndef SIGFLOW_CORE_BUILD
         m_agentRtlSimService = std::make_shared<eda::agent::RtlSimGatewayService>();
         m_agentRtlSimService->SetNetlistProvider(
             [](const eda::rtl::RtlProjectModel& model, const std::string& topModule,
@@ -1005,6 +1010,7 @@ MainFrame::MainFrame()
                        netlistOut["modules"].is_object();
             });
         m_agentGateway->SetRtlSimService(m_agentRtlSimService);
+#endif
         std::string gatewayError;
         if (m_agentGateway->Start(gatewayError)) {
             m_agentGateway->RunAsync();
@@ -1395,6 +1401,7 @@ MainFrame::MainFrame()
     m_virtualUartPanel=new sigflow::virtual_lab::VirtualUartPanel(bottomNotebook,m_virtualController);
     bottomNotebook->AddPage(m_virtualUartPanel,wxString::FromUTF8("虚拟串口"));
     m_virtualTeachingPanel=new sigflow::virtual_lab::VirtualTeachingPanel(bottomNotebook,m_virtualController,m_virtualBoardPanel,m_wavePanel);bottomNotebook->AddPage(m_virtualTeachingPanel,wxString::FromUTF8("教学与虚拟 TraceBridge"));
+#ifndef SIGFLOW_CORE_BUILD
     // P5-04: Verification Center -- a read-only view over the verification artifacts
     // (tests, latest results, coverage, failure debug links). It reads the stable view
     // model, so the panel and the headless CI report show the same numbers.
@@ -1420,6 +1427,7 @@ MainFrame::MainFrame()
             return m_wavePanel->JumpToTime(static_cast<sigflow::trace::TimeValue>(tick));
         });
     bottomNotebook->AddPage(m_verificationCenterPanel, wxString::FromUTF8("验证中心"));
+#endif
     // 教学 Agent 联动：脱敏证据经既有 edu-agent 通道提交；助教不接触
     // faults.private.json，判分仍由可信侧 teaching.grade.submit 裁决。
     m_virtualTeachingPanel->SetAgentBridge([this](const eda::Json& evidence){

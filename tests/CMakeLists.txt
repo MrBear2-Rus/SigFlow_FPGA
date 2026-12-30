@@ -203,8 +203,10 @@ add_subdirectory(agent)
 
 # P2 双向同步回归（非 GUI）
 add_subdirectory(ir)
-add_subdirectory(rtl_project)
-add_subdirectory(rtl_sim)
+if(NOT SIGFLOW_CORE_BUILD)
+    add_subdirectory(rtl_project)
+    add_subdirectory(rtl_sim)
+endif()
 add_subdirectory(virtual/k1)
 add_subdirectory(virtual/k2)
 add_subdirectory(virtual/k3)

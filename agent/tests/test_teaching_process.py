@@ -12,9 +12,9 @@ if sys.version_info < (3, 11):
     raise unittest.SkipTest('optional U2 composition requires Python 3.11+')
 sys.path.append(str(ROOT/'sigflowAgent'))
 try:
-    _u2_spec = importlib.util.find_spec('sigflow_u2')
+    _u2_spec = importlib.util.find_spec('sigflow_teaching_core')
 except ModuleNotFoundError as error:
-    if error.name != 'sigflow_u2':
+    if error.name != 'sigflow_teaching_core':
         raise
     _u2_spec = None
 if _u2_spec is None:
@@ -50,7 +50,12 @@ class TeachingProcessTests(unittest.TestCase):
                         connection.request(method,'/api/v1/'+path,headers={'Authorization':'Bearer u1-ui'})
                         response=connection.getresponse();reply=json.loads(response.read())
                         self.assertEqual(response.status,202 if method=='POST' else 200)
-                        if method=='GET':self.assertEqual(reply['data']['teaching']['schema_version'],'u1.u2-teaching.v1')
+                        if method=='GET':
+                            teaching = reply['data']['teaching']
+                            self.assertEqual(teaching['schema_version'], 'u1.u2-teaching.v1')
+                            self.assertEqual(teaching['model_source'], 'none')
+                            self.assertEqual(teaching['model_connectivity'], 'unverified')
+                            self.assertTrue(teaching['model_reason'])
                     finally:connection.close()
                 process.wait(timeout=8)
                 self.assertEqual(process.returncode,0)

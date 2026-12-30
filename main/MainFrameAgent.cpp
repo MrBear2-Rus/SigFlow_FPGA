@@ -29,8 +29,10 @@
 #include "agent/gui/AgentWorkspace.h"
 #include "agent/gui/AgentWorkspaceHost.h"
 #include "agent/gui/AgentWireProjection.h"
+#ifndef SIGFLOW_CORE_BUILD
 #include "eda-agent-gateway/RtlSimGatewayService.h"
 #include "eda-rtl-project/RtlProjectService.h"
+#endif
 #endif
 #include <wx/utils.h>
 #include <wx/process.h>
@@ -53,8 +55,10 @@
 #include "virtual/VirtualUartPanel.h"
 #include "virtual/VirtualTeachingPanel.h"
 #include "virtual/FaultInjectionPanel.h"
+#ifndef SIGFLOW_CORE_BUILD
 #include "verification/VerificationCenterPanel.h"
 #include "verification/VerificationArtifacts.h"
+#endif
 #include <wx/display.h>  // T-660：wxDisplay / wxDisplay::GetClientArea（工作区校验 PLT-010）
 #include "ui/UiFocusTrace.h"
 #include "ui/UiToolBarKeyboard.h"
@@ -403,6 +407,7 @@ void MainFrame::ConfigureAgentProjectStorage()
     }
 }
 
+#ifndef SIGFLOW_CORE_BUILD
 void MainFrame::RefreshAgentRtlProject(bool dirty, bool synchronized)
 {
     if (!m_agentRtlSimService) return;
@@ -484,10 +489,13 @@ void MainFrame::RetryAgentRtlProjectSync()
         m_agentRtlSyncPending = false;
     }
 }
+#endif
 
 void MainFrame::OnAgentEventTimer(wxTimerEvent& event)
 {
+#ifndef SIGFLOW_CORE_BUILD
     RetryAgentRtlProjectSync();
+#endif
     if (m_agentGateway) {
         m_agentGateway->PollJobEvents();
         // NG-08：快照保留调度。内部按 5 分钟节流，因此可以跟着 500 ms 定时器一起调用；
@@ -1253,7 +1261,9 @@ void MainFrame::RefreshAgentProjectSnapshotState(bool dirty, bool synchronized)
     }
     m_agentContextFingerprint.clear();
     MarkAgentContextDirty();
+#ifndef SIGFLOW_CORE_BUILD
     RefreshAgentRtlProject(dirty, synchronized);
+#endif
 }
 #endif
 

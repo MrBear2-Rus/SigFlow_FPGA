@@ -20,7 +20,7 @@ $py = '.\.venv\Scripts\python.exe'
 ```powershell
 & .\.venv\Scripts\hf.exe download google/embeddinggemma-2 --revision f9972ac22e696a105c482202646979e33e4b5a1e --local-dir ./local_models/embeddinggemma-2
 Copy-Item settings.example.json settings.local.json
-& $py tools/build_gemma_index.py --course-db ./data/course.sqlite --model ./local_models/embeddinggemma-2 --output ./data/course-gemma-v2.sqlite
+& $py tools/build_gemma_index.py --course-db ./data/course.sqlite --gemma-model ./local_models/embeddinggemma-2 --output ./data/course-gemma-v2.sqlite
 & $py tools/unified_demo.py ./settings.local.json '为什么组合逻辑会推断出锁存器？' --mode gemma_dense
 ```
 

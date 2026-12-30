@@ -18,6 +18,7 @@ $wxRoot = "E:/path/to/repo/3rd/wx-mingw"
 cmake -S . -B build-gcc -G "MinGW Makefiles" `
   -DCMAKE_TOOLCHAIN_FILE="cmake/toolchains/mingw-gcc.cmake" `
   -DSIGFLOW_MINGW_ROOT="$mingwRoot" `
+  -DCMAKE_BUILD_TYPE=Debug -DSIGFLOW_CORE_BUILD=ON -DSIGFLOW_BUILD_CONTRACT_TESTS=OFF `
   -DSIGFLOW_USE_LOCAL_WX=OFF `
   -DSIGFLOW_WX_ROOT="$wxRoot" `
   -DSIGFLOW_WX_CONFIG_DIR="$wxRoot/debug/lib/mswud" `
@@ -27,7 +28,7 @@ cmake --build build-gcc --target sigflow --parallel
 
 Windows 构建还需要项目负责人分发的 MinGW 版 wxWidgets；解压位置及其他目录布局见构建指南。Linux、离线构建、运行与测试命令也以该指南为准。
 
-当前构建不再编译或链接 slang，旧的 `SIGFLOW_SLANG_ROOT` 配置不再需要。
+以上核心构建不依赖 slang。独立 Windows N1 契约测试仍需 `SIGFLOW_SLANG_ROOT`。
 
 ## 文档与目录基线入口
 

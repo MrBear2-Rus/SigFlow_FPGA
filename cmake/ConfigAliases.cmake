@@ -11,6 +11,7 @@ macro(sigflow_config_alias current legacy)
 endmacro()
 
 sigflow_config_alias(SIGFLOW_MINGW_ROOT MINGW_ROOT)
+sigflow_config_alias(SIGFLOW_WX_TAG SIGFLOW_WX_FETCH_TAG)
 sigflow_config_alias(SIGFLOW_BUILD_VERILOG_ATLAS SIGFLOW_VERILOG_ATLAS)
 if(NOT DEFINED MINGW_ROOT)
     set(SIGFLOW_MINGW_ROOT "" CACHE PATH "MinGW-w64 installation root")

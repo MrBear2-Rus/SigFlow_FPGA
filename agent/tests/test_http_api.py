@@ -490,6 +490,9 @@ class SidecarApiTests(unittest.TestCase):
         self.assertTrue(data["ready"])
         self.assertEqual(data["agent_version"], "0.1.0")
         self.assertFalse(data["model"]["available"])
+        self.assertEqual(data["model"]["source"], "none")
+        self.assertEqual(data["model"]["connectivity"], "unverified")
+        self.assertTrue(data["model"]["reason"])
         self.assertIsNone(data["model"]["provider"])
 
     def test_health_accepts_an_authorization_header(self) -> None:
@@ -512,6 +515,9 @@ class SidecarApiTests(unittest.TestCase):
         self.assertIsInstance(data["execution"]["note"], str)
         self.assertTrue(data["execution"]["note"].strip())
         self.assertFalse(data["model"]["available"])
+        self.assertEqual(data["model"]["source"], "none")
+        self.assertEqual(data["model"]["connectivity"], "unverified")
+        self.assertTrue(data["model"]["reason"])
 
     def test_capabilities_requires_auth(self) -> None:
         response = self.fixture.request("GET", "/api/v1/capabilities", token=None)

@@ -28,7 +28,9 @@ from sigflow_teaching_core.rag.retriever import retrieve_course_passages
 
 ROOT = Path(__file__).resolve().parents[1]
 RESOURCES = RESOURCE_ROOT
-SNAPSHOT = Path(os.environ.get("SIGFLOW_YSYX_SNAPSHOT", r"D:\EDA\doc\sources\ysyx\2607"))
+SNAPSHOT = Path(os.environ.get("SIGFLOW_COURSE_SNAPSHOT") or
+                    os.environ.get("SIGFLOW_YSYX_SNAPSHOT") or
+                    Path(__file__).resolve().parents[3] / "doc/sources/ysyx/2607")
 
 
 class Source:
@@ -44,7 +46,7 @@ class ExternalMaterialIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if not SNAPSHOT.is_dir() or not (SNAPSHOT / "manifest.jsonl").is_file():
-            raise unittest.SkipTest("set SIGFLOW_YSYX_SNAPSHOT to the pinned YSYX snapshot for full external-material DB tests")
+            raise unittest.SkipTest("set SIGFLOW_COURSE_SNAPSHOT to the pinned YSYX snapshot for full external-material DB tests")
         parent = ROOT / "tests" / ".rag-tmp"
         parent.mkdir(exist_ok=True)
         cls.temp = tempfile.TemporaryDirectory(dir=parent)

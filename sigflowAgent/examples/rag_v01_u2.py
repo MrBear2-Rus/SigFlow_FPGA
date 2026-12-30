@@ -16,11 +16,11 @@ class FixtureSource:
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--db',type=Path,default=Path('data/course.sqlite'))
+    parser.add_argument('--course-db', '--db', help='课程数据库路径（--db 已弃用）', type=Path,default=Path('data/course.sqlite'))
     parser.add_argument('--question',default='Verilator UNDRIVEN 是什么意思？')
     args=parser.parse_args()
     state=TeachingLoop(RunRequest('example','frozen','example',args.question),FixtureSource(),
-                       course_provider=SQLiteCourseProvider(args.db)).run_until_pause()
+                       course_provider=SQLiteCourseProvider(args.course_db)).run_until_pause()
     print(json.dumps({'stage':state.stage,'status':state.status,'course_status':state.course_status,
                       'course_diagnostics':state.course_diagnostics,
                       'note':'debug.packed_evidence lists the admitted chunk allowlist. Rule fallback makes no course citations.'},

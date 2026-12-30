@@ -936,16 +936,23 @@ int main() {
                                {"expected_revision", jobRevision2},
                                {"capability", "eda.sim.run"},
                                {"grant_id", simGrantId},
-                               {"params", eda::Json{{"top_module", "top"}}}};
+                               {"params", eda::Json::object()}};
             PostJson("127.0.0.1", server.Port(), jobsBase + "/jobs", "test-token", runBody,
                      status, runIdem);
             Check(status == 400, "sim run without build_job_id rejected (400)");
 
+            // The top module is bound to the build, never overridden by the run.
+            {
+                eda::Json overrideTop = runBody;
+                overrideTop["params"]["top_module"] = "top";
+                PostJson("127.0.0.1", server.Port(), jobsBase + "/jobs", "test-token", overrideTop,
+                         status, runIdem);
+                Check(status == 422, "sim run rejects a second top_module");
+            }
             // sim.run build_job_id 未知 -> 422。
             {
                 eda::Json bad = runBody;
-                bad["params"] = eda::Json{{"top_module", "top"},
-                                          {"build_job_id", "job-unknown"}};
+                bad["params"] = eda::Json{{"build_job_id", "job-unknown"}};
                 PostJson("127.0.0.1", server.Port(), jobsBase + "/jobs", "test-token", bad,
                          status, runIdem);
                 Check(status == 422, "sim run with unknown build job rejected (422)");
@@ -953,8 +960,7 @@ int main() {
             // sim.run 引用尚未成功的 build -> 422。
             {
                 eda::Json notReady = runBody;
-                notReady["params"] = eda::Json{{"top_module", "top"},
-                                               {"build_job_id", buildJobId}};
+                notReady["params"] = eda::Json{{"build_job_id", buildJobId}};
                 PostJson("127.0.0.1", server.Port(), jobsBase + "/jobs", "test-token",
                          notReady, status, runIdem);
                 Check(status == 422, "sim run against unfinished build rejected (422)");
@@ -963,8 +969,7 @@ int main() {
             fakeJobs.Succeed(buildJobId);
             {
                 eda::Json ok = runBody;
-                ok["params"] = eda::Json{{"top_module", "top"},
-                                         {"build_job_id", buildJobId}};
+                ok["params"] = eda::Json{{"build_job_id", buildJobId}};
                 const eda::Json runSubmitted = PostJson(
                     "127.0.0.1", server.Port(), jobsBase + "/jobs", "test-token", ok, status,
                     runIdem);

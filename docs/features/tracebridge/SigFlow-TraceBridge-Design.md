@@ -828,7 +828,7 @@ flowchart LR
 - [x] 自动重连与同步校准序列（`DebugProtocol::SyncCalibrate`：0x55/0xAA 前导 + PING 校验；
   `Reconnect`/`SetAutoReconnect`：断链后重开 + 重新校准，换对传输测试覆盖）。
 - [x] 单测：虚拟串口/管道回环（PipeTransport 覆盖 ITransport 契约；
-  真实 COM 环回由 `SIGFLOW_COM_LOOPBACK` 环境变量按需启用）。
+  历史方案拟用 `SIGFLOW_COM_LOOPBACK` 启用真实 COM 环回，当前仓库无该开关）。
 
 **T-P3-02 `DebugProtocol`（[P1]）**
 

@@ -69,7 +69,7 @@ python -m pip install -e ".[course-build]"
 python -m sigflow_teaching_core.rag.importer --snapshot-dir D:/path/to/ysyx/2607
 ```
 
-`--snapshot-dir` 必填，不再猜测原文所在目录。可指定 `--resources` 和 `--db`。构建会验证原文快照和登记范围，筛掉不完整材料，生成内容标识，整理 FTS 索引并压缩空闲页。PyYAML 仅供构建及章节登记使用，运行检索不需要第三方依赖。
+`--snapshot-dir` 必填，不再猜测原文所在目录。可指定 `--resources` 和 `--course-db`。构建会验证原文快照和登记范围，筛掉不完整材料，生成内容标识，整理 FTS 索引并压缩空闲页。PyYAML 仅供构建及章节登记使用，运行检索不需要第三方依赖。
 
 ## 历史验证与发布边界
 

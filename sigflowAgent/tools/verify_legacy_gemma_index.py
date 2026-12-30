@@ -58,7 +58,7 @@ def migrate(model: Path, source: Path, output: Path) -> dict:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--model', type=Path, required=True)
+    parser.add_argument('--gemma-model', '--model', help='Gemma 模型目录（--model 已弃用）', type=Path, required=True)
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--dependencies', type=Path)
@@ -67,7 +67,7 @@ def main():
         sys.path.insert(0, str(args.dependencies))
     import torch
     torch.set_num_threads(4)
-    print(json.dumps(migrate(args.model, args.source, args.output), indent=2))
+    print(json.dumps(migrate(args.gemma_model, args.source, args.output), indent=2))
 
 
 if __name__ == '__main__':

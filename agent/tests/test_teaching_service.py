@@ -4,14 +4,20 @@ import importlib.util
 from pathlib import Path
 import tempfile,time,unittest
 
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+# Match agent/bin/sigflow-edu-agent.cmd even when this test runs alone.
+for source in (ROOT/'agent/src', ROOT/'sigflowAgent',
+               ROOT/'sigflowAgent/ua10_module/vendor', ROOT/'sigflowAgent/ua10_module/src'):
+    if source.is_dir() and str(source) not in sys.path:
+        sys.path.insert(0, str(source))
+
 from sigflow_edu_agent.errors import AgentError
 from sigflow_edu_agent.teaching_store import BindingStore
 
-ROOT=Path(__file__).resolve().parents[2]
-import sys
 if sys.version_info < (3, 11):
     raise unittest.SkipTest('optional U2 composition requires Python 3.11+')
-sys.path.append(str(ROOT/'sigflowAgent'))
 try:
     _u2_spec = importlib.util.find_spec('sigflow_teaching_core')
 except ModuleNotFoundError as error:

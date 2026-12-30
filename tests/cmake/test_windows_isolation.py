@@ -8,7 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 PYTHON = ROOT / 'agent/.venv/Scripts/python.exe'
-GCC = ROOT / '3rd/mingw-msvcrt/mingw64/bin/gcc.exe'
+GCC = Path(os.environ.get("SIGFLOW_TEST_MINGW_ROOT", ROOT / "3rd/mingw-msvcrt/mingw64")) / "bin/gcc.exe"
 
 @unittest.skipUnless(os.name == 'nt' and PYTHON.exists(), 'requires project standalone venv')
 class LauncherTests(unittest.TestCase):

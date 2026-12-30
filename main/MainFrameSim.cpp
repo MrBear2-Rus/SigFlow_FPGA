@@ -29,8 +29,10 @@
 #include "agent/gui/AgentWorkspace.h"
 #include "agent/gui/AgentWorkspaceHost.h"
 #include "agent/gui/AgentWireProjection.h"
+#ifndef SIGFLOW_CORE_BUILD
 #include "eda-agent-gateway/RtlSimGatewayService.h"
 #include "eda-rtl-project/RtlProjectService.h"
+#endif
 #endif
 #include <wx/utils.h>
 #include <wx/process.h>
@@ -53,8 +55,10 @@
 #include "virtual/VirtualUartPanel.h"
 #include "virtual/VirtualTeachingPanel.h"
 #include "virtual/FaultInjectionPanel.h"
+#ifndef SIGFLOW_CORE_BUILD
 #include "verification/VerificationCenterPanel.h"
 #include "verification/VerificationArtifacts.h"
+#endif
 #include <wx/display.h>  // T-660：wxDisplay / wxDisplay::GetClientArea（工作区校验 PLT-010）
 #include "ui/UiFocusTrace.h"
 #include "ui/UiToolBarKeyboard.h"

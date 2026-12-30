@@ -80,6 +80,7 @@ target_include_directories(eda_core PRIVATE
 set_target_properties(eda_platform PROPERTIES POSITION_INDEPENDENT_CODE ON)
 set_target_properties(eda_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+if(NOT SIGFLOW_CORE_BUILD)
 add_library(eda_rtl_project STATIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-project/FileIndexScanner.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-rtl-project/DependencyGraph.cpp"
@@ -106,6 +107,7 @@ add_library(eda_rtl_sim STATIC
 target_link_libraries(eda_rtl_sim PUBLIC eda_rtl_project eda_core eda_platform)
 target_include_directories(eda_rtl_sim PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 set_target_properties(eda_rtl_sim PROPERTIES POSITION_INDEPENDENT_CODE ON)
+endif()
 
 # ---------------------------------------------------------------------------
 # 教育版 Agent Gateway（D-02 选型：cpp-httplib，单头 MIT，跨平台）
@@ -116,7 +118,6 @@ if(SIGFLOW_BUILD_EDU_AGENT)
     add_library(eda_agent_gateway STATIC
         "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/GatewayDto.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/GatewayServer.cpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/RtlSimGatewayService.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/UiAuthorizationService.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/EventStore.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/JobEventSource.cpp"
@@ -131,7 +132,11 @@ if(SIGFLOW_BUILD_EDU_AGENT)
         "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/DesignContextService.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/LegacyJobBridge.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/eda-agent-gateway/PathRedaction.cpp")
-    target_link_libraries(eda_agent_gateway PUBLIC eda_core eda_platform eda_api eda_rtl_project eda_rtl_sim)
+    target_link_libraries(eda_agent_gateway PUBLIC eda_core eda_platform eda_api)
+    if(NOT SIGFLOW_CORE_BUILD)
+        target_sources(eda_agent_gateway PRIVATE src/eda-agent-gateway/RtlSimGatewayService.cpp)
+        target_link_libraries(eda_agent_gateway PUBLIC eda_rtl_project eda_rtl_sim)
+    endif()
     target_include_directories(eda_agent_gateway PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/src")
     target_include_directories(eda_agent_gateway PRIVATE

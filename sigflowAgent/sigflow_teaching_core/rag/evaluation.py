@@ -110,9 +110,9 @@ def run_evaluation(path: Path = DEFAULT_DATASET, db_path: Path | None = None) ->
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the small development retrieval set; it is not the final teacher set.")
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
-    parser.add_argument("--db", type=Path, default=None)
+    parser.add_argument('--course-db', '--db', help='课程数据库路径（--db 已弃用）', type=Path, default=None)
     args = parser.parse_args()
-    print(json.dumps(run_evaluation(args.dataset, args.db), ensure_ascii=False, indent=2))
+    print(json.dumps(run_evaluation(args.dataset, args.course_db), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

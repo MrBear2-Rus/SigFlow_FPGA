@@ -17,3 +17,4 @@
 - 桌面及 U2 DeepSeek 按组选择四个 `SIGFLOW_EDU_MODEL_*` 输入（PROVIDER、API_KEY、NAME、BASE_URL），任一存在即不从旧组补值。旧组单独使用仍生效。CONFIG_SOURCE 只描述来源。独立 U1 还支持 OpenAI 兼容端点，选 DeepSeek 时务必显式提供对应地址和模型。`SIGFLOW_EDU_LOCAL_MODEL_CONFIG` 为启动器 JSON，`SIGFLOW_DEEPSEEK_CONFIG` 是加密存储路径，两者不可互换。
 - `SIGFLOW_PYTHON3` 用于工具子进程，`SIGFLOW_EDU_AGENT_PYTHON` 用于隔离的教学服务。`SIGFLOW_ROOT` 属于仿真路径，`SIGFLOW_REPOSITORY_ROOT` 属于虚拟工程。Shell 环境和 CMake 缓存即使同名也须分别传值。`SIGFLOW_SLANG_ROOT` 仅用于独立 N1 契约测试。
 - 新增或迁移时先查重，在同一提交中更新 CSV、使用方、示例与回归。外部旧名移除须经维护者评审并给出迁移说明，禁止把真实凭据写入表或日志。
+- 课程 SQLite 文件统一用 `--course-db`，Gemma 本地模型目录用 `--gemma-model`，DeepSeek 的 `--model` 仍表示服务端模型 ID。命令行别名与新名共用同一个参数，重复传入时沿用 argparse 的最后一次赋值。课程测试快照用 `SIGFLOW_COURSE_SNAPSHOT`，兼容 `SIGFLOW_YSYX_SNAPSHOT`。
