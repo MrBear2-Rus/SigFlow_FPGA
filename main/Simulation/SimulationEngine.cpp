@@ -152,7 +152,8 @@ PlatformProcessResult SimulationEngine::RunTool(const wxString& executable,
 wxString SimulationEngine::FindVerilatorPath() const
 {
     wxString configuredPath;
-    if (wxGetEnv("VERILATOR_BIN", &configuredPath) && wxFileExists(configuredPath)) {
+    if ((wxGetEnv("SIGFLOW_VERILATOR", &configuredPath) && wxFileExists(configuredPath)) ||
+        (wxGetEnv("VERILATOR_BIN", &configuredPath) && wxFileExists(configuredPath))) {
         return configuredPath;
     }
 
@@ -381,7 +382,7 @@ SimulationCompileResult SimulationEngine::Compile(const wxString& topModule,
     if (verilatorPath.IsEmpty()) {
         SIGFLOW_LOG("ERROR: Verilator not found\n");
         result.errorMessage = wxT("找不到 Verilator：请安装 Verilator 并加入 PATH，"
-                                  "或设置环境变量 VERILATOR_BIN，"
+                                  "或设置环境变量 SIGFLOW_VERILATOR，"
                                   "或将 Verilator 放到 tools\\verilator 目录下。");
         ReportProgress(0, result.errorMessage);
         return result;

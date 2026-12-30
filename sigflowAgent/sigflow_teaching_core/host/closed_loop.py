@@ -19,6 +19,7 @@ import time
 from .http import strict_json
 from .acceptance_support import RunFailure, require, wait_for
 from .runtime import parse_plan
+from ..deepseek import LEGACY_ENV, UNIFIED_ENV
 from ..contracts.plan import build_plan_card
 
 
@@ -27,7 +28,7 @@ def sidecar_environment(directory, mode, inherited=None):
     env['PYTHONPATH'] = str(Path(__file__).resolve().parents[2])
     env.pop('SIGFLOW_U2_ANCHORS', None)
     if mode == 'rule':
-        for key in ('DEEPSEEK_API_KEY', 'DEEPSEEK_BASE_URL', 'DEEPSEEK_MODEL'):
+        for key in UNIFIED_ENV + LEGACY_ENV:
             env.pop(key, None)
         env['SIGFLOW_DEEPSEEK_CONFIG'] = str(directory / 'missing-model.json')
     return env

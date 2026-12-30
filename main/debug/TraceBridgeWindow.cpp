@@ -178,7 +178,8 @@ std::string QuoteProcessArg(const std::string& value) {
 
 std::string FindBundledVerilator() {
     wxString configured;
-    if (wxGetEnv("VERILATOR_BIN", &configured) && wxFileExists(configured)) {
+    if ((wxGetEnv("SIGFLOW_VERILATOR", &configured) && wxFileExists(configured)) ||
+        (wxGetEnv("VERILATOR_BIN", &configured) && wxFileExists(configured))) {
         return ToUtf8(configured);
     }
 

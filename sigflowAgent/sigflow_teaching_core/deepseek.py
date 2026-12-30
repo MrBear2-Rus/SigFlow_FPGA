@@ -111,6 +111,15 @@ def _extract_usage(payload):
     return values
 
 
+UNIFIED_ENV = ('SIGFLOW_EDU_MODEL_PROVIDER', 'SIGFLOW_EDU_MODEL_API_KEY',
+               'SIGFLOW_EDU_MODEL_NAME', 'SIGFLOW_EDU_MODEL_BASE_URL')
+LEGACY_ENV = ('DEEPSEEK_API_KEY', 'DEEPSEEK_MODEL', 'DEEPSEEK_BASE_URL')
+
+
+def model_environment_present():
+    return any(key in os.environ for key in UNIFIED_ENV + LEGACY_ENV)
+
+
 class DeepSeekProvider:
     requires_host_reservation = True
     MAX_REQUEST_BYTES = 16384
@@ -134,8 +143,7 @@ class DeepSeekProvider:
     @classmethod
     def from_settings(cls, *, usage_recorder=None):
         selected = os.environ.get('SIGFLOW_EDU_MODEL_PROVIDER', '').strip().lower()
-        unified = any(key in os.environ for key in (
-            'SIGFLOW_EDU_MODEL_API_KEY', 'SIGFLOW_EDU_MODEL_BASE_URL', 'SIGFLOW_EDU_MODEL_NAME'))
+        unified = any(key in os.environ for key in UNIFIED_ENV)
         if selected and selected != cls.PROVIDER:
             # OpenCode/Codex provider settings are never implicitly treated as
             # business teaching credentials.  A caller must select DeepSeek
@@ -143,7 +151,7 @@ class DeepSeekProvider:
             raise ProviderError('model_unconfigured')
         if unified or selected:
             return cls.from_env(unified=True, usage_recorder=usage_recorder)
-        if any(key in os.environ for key in ('DEEPSEEK_API_KEY','DEEPSEEK_MODEL','DEEPSEEK_BASE_URL')):
+        if any(key in os.environ for key in LEGACY_ENV):
             return cls.from_env(usage_recorder=usage_recorder)
         from .credentials import load_config,CredentialError
         try:

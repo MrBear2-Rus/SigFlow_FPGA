@@ -3,12 +3,11 @@ from dataclasses import asdict
 import argparse
 import getpass
 import json
-import os
 import sys
 import warnings
 
 from .credentials import CredentialError,save_config
-from .deepseek import DeepSeekConfig,DeepSeekProvider
+from .deepseek import DeepSeekConfig,DeepSeekProvider,model_environment_present
 from .demo import FixtureSource
 from .domain import CardContext,ProviderError
 from .pedagogy import checked_card
@@ -41,11 +40,11 @@ def main(argv=None):
                 key=getpass.getpass('DeepSeek API Key (hidden): ')
             save_config(DeepSeekConfig(key,args.model))
             print(json.dumps(dict(saved=True,storage='windows-current-user-dpapi',
-                environment_override=any(k in os.environ for k in ('DEEPSEEK_API_KEY','DEEPSEEK_MODEL','DEEPSEEK_BASE_URL')))))
+                environment_override=model_environment_present())))
             return 0
         provider=DeepSeekProvider.from_settings()
         if args.command=='status':
-            source='environment' if any(k in os.environ for k in ('DEEPSEEK_API_KEY','DEEPSEEK_MODEL','DEEPSEEK_BASE_URL')) else 'encrypted_file'
+            source='environment' if model_environment_present() else 'encrypted_file'
             _output(dict(configured=True,model=provider.config.model,source=source),provider.config.api_key)
             return 0
         context=CardContext('如何核对这个教学示例中的存储行为？',1,FixtureSource().collect('demo','r1'))

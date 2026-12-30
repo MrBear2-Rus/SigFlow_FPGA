@@ -47,7 +47,7 @@ try {
         Invoke-Checked $Python @('-m','unittest','discover','-s','tests/cmake','-p','test_*.py','-v')
     }
     if ($Action -eq 'run') {
-        Invoke-Checked $Python @((Join-Path $Repo 'tools/check_pe_import_names.py'),'--binary',(Join-Path $Build 'sigflow.exe'),'--binary',(Join-Path $Build 'plugins/DeepSeek_Assistant.dll'),'--runtime-dir',$Build)
+        Invoke-Checked $Python @((Join-Path $Repo 'tools/check_pe_import_names.py'),'--binary',(Join-Path $Build 'sigflow.exe'),'--runtime-dir',$Build)
         Start-Process -FilePath (Join-Path $Build 'sigflow.exe') -WorkingDirectory $Build
     }
 } finally {

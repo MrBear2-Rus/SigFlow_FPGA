@@ -114,7 +114,7 @@ def main():
     runtime.mkdir()
     for key in ('TEMP', 'TMP', 'LOCALAPPDATA'):
         env[key] = str(runtime)
-    compiler_root = next(o.split('=',1)[1] for o in options if o.startswith('-DMINGW_ROOT='))
+    compiler_root = next(o.split('=',1)[1] for o in options if o.startswith(('-DSIGFLOW_MINGW_ROOT=', '-DMINGW_ROOT=')))
     # No previous build tree in PATH. Preserve only explicit tools and OS directories.
     system = Path(os.environ.get('SystemRoot', '/'))
     path = [build, build/'tests/agent', build/'wxWidgets/lib', Path(compiler_root)/'bin',

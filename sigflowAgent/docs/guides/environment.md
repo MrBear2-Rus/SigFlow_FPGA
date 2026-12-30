@@ -92,6 +92,6 @@ $env:SIGFLOW_UCAGENT_SOURCE = (Resolve-Path '..\..\UCAgent\UCAgent').Path
 ## 联调前置条件
 
 - Windows 上的 HTTPS 环境可用 `python -c "import ssl; print(ssl.OPENSSL_VERSION)"` 检查。请使用实际运行联调的解释器执行检查。若虚拟环境加载 `_ssl` 失败，可先验证另一个 Python 3.11+ 解释器，再通过 `SIGFLOW_EDU_AGENT_PYTHON` 为本次 DeepSeek 或 UA-10 联调指定该解释器的绝对路径。
-- DeepSeek：配置 `DEEPSEEK_API_KEY`、`DEEPSEEK_MODEL`，由账户实际可用模型决定模型 ID；本次未调用真实 API。
+- DeepSeek：按[环境配置](deepseek-local-config.md)设置完整的 `SIGFLOW_EDU_MODEL_*` 组，由账户实际可用模型决定模型 ID；本次未调用真实 API。
 - Gateway：宿主提供端口、Bearer token 和预期 instance_id，运行于同机 127.0.0.1；不从无认证 health 自动接受新实例。
 - EDA：本批不启动真实 Job；后续真实综合/仿真需由 SigFlow provider 配置工具链，不能用 Python smoke 替代工具链验收。

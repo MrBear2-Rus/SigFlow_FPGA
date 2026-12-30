@@ -17,11 +17,11 @@
 #   tools/build_verilator_msys2.sh
 #
 # 可覆盖的环境变量：
-#   VERILATOR_REF=v5.052          要构建的 tag/commit（默认 v5.052）
-#   VERILATOR_SRC_DIR=<dir>       源码目录（默认 <repo>/external/fpga-tools/src/verilator）
+#   SIGFLOW_VERILATOR_TAG=v5.052          要构建的 tag/commit（默认 v5.052）
+#   SIGFLOW_VERILATOR_SRC_DIR=<dir>       源码目录（默认 <repo>/external/fpga-tools/src/verilator）
 #   SIGFLOW_FPGA_RUNTIME_DIR=<dir> 落位目录（默认 <repo>/external/fpga-tools/runtime）
-#   VERILATOR_JOBS=<n>            并行任务数（默认 nproc）
-#   VERILATOR_FORCE=1             已有源码时仍重新 fetch/checkout
+#   SIGFLOW_VERILATOR_JOBS=<n>            并行任务数（默认 nproc）
+#   SIGFLOW_VERILATOR_FORCE=1             已有源码时仍重新 fetch/checkout
 #
 # 退出码：0 = 成功；非 0 = 失败
 set -u
@@ -29,12 +29,12 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-VERILATOR_REF="${VERILATOR_REF:-v5.052}"
-VERILATOR_SRC_DIR="${VERILATOR_SRC_DIR:-$REPO_ROOT/external/fpga-tools/src/verilator}"
-VERILATOR_TARBALL_URL="${VERILATOR_TARBALL_URL:-https://codeload.github.com/verilator/verilator/tar.gz/refs/tags/${VERILATOR_REF}}"
+VERILATOR_REF="${SIGFLOW_VERILATOR_TAG:-${VERILATOR_REF:-v5.052}}"
+VERILATOR_SRC_DIR="${SIGFLOW_VERILATOR_SRC_DIR:-${VERILATOR_SRC_DIR:-$REPO_ROOT/external/fpga-tools/src/verilator}}"
+VERILATOR_TARBALL_URL="${SIGFLOW_VERILATOR_TARBALL_URL:-${VERILATOR_TARBALL_URL:-https://codeload.github.com/verilator/verilator/tar.gz/refs/tags/${VERILATOR_REF}}}"
 RUNTIME_DIR="${SIGFLOW_FPGA_RUNTIME_DIR:-$REPO_ROOT/external/fpga-tools/runtime}"
 STAGE="$RUNTIME_DIR/verilator"
-JOBS="${VERILATOR_JOBS:-$(nproc 2>/dev/null || echo 4)}"
+JOBS="${SIGFLOW_VERILATOR_JOBS:-${VERILATOR_JOBS:-$(nproc 2>/dev/null || echo 4)}}"
 
 ok()   { printf '  [ OK ] %s\n' "$*"; }
 bad()  { printf '  [FAIL] %s\n' "$*"; }
@@ -94,12 +94,12 @@ fetch_tarball() {
 }
 
 if [ -d "$VERILATOR_SRC_DIR/.git" ]; then
-    if [ "${VERILATOR_FORCE:-0}" = "1" ]; then
+    if [ "${SIGFLOW_VERILATOR_FORCE:-${VERILATOR_FORCE:-0}}" = "1" ]; then
         note "重新 fetch $VERILATOR_REF"
         git -C "$VERILATOR_SRC_DIR" fetch --tags --force origin || note "fetch 失败（沿用本地已有提交）"
     fi
     git -C "$VERILATOR_SRC_DIR" checkout "$VERILATOR_REF" || die "checkout $VERILATOR_REF 失败"
-elif [ -f "$VERILATOR_SRC_DIR/configure.ac" ] && [ "${VERILATOR_FORCE:-0}" != "1" ]; then
+elif [ -f "$VERILATOR_SRC_DIR/configure.ac" ] && [ "${SIGFLOW_VERILATOR_FORCE:-${VERILATOR_FORCE:-0}}" != "1" ]; then
     note "复用已有源码目录（非 git）：$VERILATOR_SRC_DIR"
 else
     mkdir -p "$(dirname "$VERILATOR_SRC_DIR")"

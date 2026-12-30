@@ -67,7 +67,7 @@ $WX    = "E:/path/to/repo/3rd/wx-mingw"            # MinGW 版 wx 根目录（�
 
 cmake -S . -B build-gcc -G "MinGW Makefiles" `
   -DCMAKE_TOOLCHAIN_FILE="cmake/toolchains/mingw-gcc.cmake" `
-  -DMINGW_ROOT="$MINGW" `
+  -DSIGFLOW_MINGW_ROOT="$MINGW" `
   -DSIGFLOW_USE_LOCAL_WX=OFF `
   -DSIGFLOW_WX_ROOT="$WX" `
   -DSIGFLOW_WX_CONFIG_DIR="$WX/debug/lib/mswud" `
@@ -128,7 +128,7 @@ CMake 构建下已注册以下测试目标（`ctest`）：
 # 配置一个独立的测试构建目录（不会污染 build-gcc）
 cmake -S . -B build-contract -G "MinGW Makefiles" `
   -DCMAKE_TOOLCHAIN_FILE="cmake/toolchains/mingw-gcc.cmake" `
-  -DMINGW_ROOT="$MINGW" `
+  -DSIGFLOW_MINGW_ROOT="$MINGW" `
   -DSIGFLOW_USE_LOCAL_WX=OFF `
   -DSIGFLOW_WX_ROOT="$WX" -DSIGFLOW_WX_CONFIG_DIR="$WX/debug/lib/mswud" -DSIGFLOW_WX_LIB_DIR="$WX/debug/lib"
 
@@ -146,9 +146,7 @@ ctest --test-dir build-contract -R "eda_|sig_tree" --output-on-failure
 | `Cannot find source file: 3rd/json/jsoncpp.cpp` | 没解压 `3rd.zip` → §2 |
 | wx 链接大量 undefined / 找不到 `wx/setup.h` | 用了 MSVC 版 wx → 必须用 §3 的 **MinGW 版 wx** |
 | `Found package configuration file ... MSVC` 之类 | 同上，wx 目录指错 |
-| 编译 `main/FpgaYosysRuntime.h: wx/string.h: No such file` | 目标缺 wx 头目录；已在 CMake 中对 `sigflow_deepseek`/`fpga_flow_probe` 补齐（使用 `SIGFLOW_WX_INCLUDE_DIR`/`SIGFLOW_WX_CONFIG_DIR`） |
-| `undefined reference to wxWebRequest...` / `wxEVT_WEBREQUEST_STATE` | DeepSeek 插件需链 **wxNet**（`libwxbase33ud_net.a`）；已在 `Plugin_DeepSeek/CMakeLists.txt` 补齐 |
-| 运行时报缺少 `libstdc++-6.dll`/`libgcc_s_seh-1.dll` | 构建时给了 `-DMINGW_ROOT` 会自动拷贝；否则把 MinGW `bin` 加入 PATH |
+| 运行时报缺少 `libstdc++-6.dll`/`libgcc_s_seh-1.dll` | 构建时给了 `-DSIGFLOW_MINGW_ROOT` 会自动拷贝；否则把 MinGW `bin` 加入 PATH |
 | CMake 报 “只支持 GCC” | 用 `-G "MinGW Makefiles"` + 上面的 toolchain 文件，别用 VS 生成器 |
 | 启动后 `plugin host diagnostics:` 里**没有** `[Ready] eda-...` 行（Help → Toolchain Backends 为空） | 静态自注册被链接器丢弃 / 插件库未链入。已由 `eda_plugin_force_link_*` 锚点 + `link_libraries` 全部官方插件修复；若仍空，检查是否漏链某个 `InnerPlugin/*` |
 
@@ -241,34 +239,9 @@ Compress-Archive -Path "$stage" -DestinationPath wx-mingw.zip
 
 ---
 
-## 附录 B：DeepSeek AI 助手插件（跨平台，可选）
-
-插件源码在 `Plugin_DeepSeek/`。**默认"能装就装"**：Windows 恒装配；Linux 需 libcurl
-且 wx 启用了 `wxUSE_WEBREQUEST`（configure 会打印是否装配）。手动开关：
-
-```bash
-cmake -S . -B build -DSIGFLOW_BUILD_DEEPSEEK_PLUGIN=ON -DSIGFLOW_EDITION=pro
-cmake --build build -j
-```
-
-- 产物输出到 `<可执行文件目录>/plugins/DeepSeek_Assistant.(dll|so)`，主程序 `PluginManager`
-  自动扫描加载（右侧 "DeepSeek Assistant" 面板）。
-- **Windows 预编译 wx 路径**（`SIGFLOW_USE_LOCAL_WX=OFF`）下，插件需额外链接 **wxNet**
-  （`libwxbase33ud_net.a`，提供 `wxWebRequest`）；已在 `Plugin_DeepSeek/CMakeLists.txt` 处理。
-- 版本标识 `SIGFLOW_EDITION=edu|pro|dev`（编译期宏 `SIGFLOW_EDITION`）；AI 助手为两版共享能力。
-- **API Key 不再硬编码**：优先环境变量 `SIGFLOW_DEEPSEEK_API_KEY`，其次用户数据目录下的
-  `deepseek.key`（一行）。
-- 跨平台 HTTP 走 `wxWebRequest`：Windows 用 WinHTTP（自带）；**Linux 需 libcurl 开发包**，
-  且 wx 构建时启用 `wxUSE_WEBREQUEST`（本仓库本地构建 wx 已 `set(wxUSE_WEBREQUEST ON)`）。
-  缺失时插件编译会给出明确 `#error`，提示重建 wx。
-  - Ubuntu/Debian：`sudo apt install libcurl4-openssl-dev`
-  - Arch：`sudo pacman -S curl`
-- 已知降级：wxWebRequest 不提供逐块回调，流式输出降级为"完成后一次性回传"（内容一致）。
-
-
 ## Windows 迁移后构建与 Conda 隔离
 
-当前工作目录是 `C:/dev/01_projects/SuperEDA/SigFlow_Cmake`。旧桌面目录为指向它的兼容 junction；构建辅助入口会解析真实目录。新的输出统一为 `build-windows-debug`，不复用搬迁前的 `build-main-msvcrt` 缓存。
+构建辅助入口会解析真实目录。新的输出统一为 `build-windows-debug`，不复用搬迁前的 `build-main-msvcrt` 缓存。
 
 ```powershell
 .\tools\windows.ps1 build
@@ -276,7 +249,9 @@ cmake --build build -j
 .\tools\windows.ps1 run
 ```
 
-父工作区 VS Code 的本机 sourceDirectory 绑定真实 C:/dev 目录，Python 选择项目内 `agent/.venv/Scripts/python.exe`；产品预设与脚本按自身位置定位。另提供 `SigFlow: test without Conda` 和 `SigFlow: run without Conda` 任务。CMake Tools 选择 `windows-msvcrt-debug` preset。构建及运行入口使用项目 GCC、`3rd/build-tools/mingw32-make.exe`、系统 CMake、Windows 和独立 Python，清除进程内 Conda、Python 和 CMake/include/lib 注入变量，退出后恢复调用终端环境。
+Python 选择项目内 `agent/.venv/Scripts/python.exe`；产品预设与脚本按自身位置定位。另提供 `SigFlow: test without Conda` 和 `SigFlow: run without Conda` 任务。CMake Tools 选择 `windows-msvcrt-debug` preset。构建及运行入口使用项目 GCC、`3rd/build-tools/mingw32-make.exe`、系统 CMake、Windows 和独立 Python，清除进程内 Conda、Python 和 CMake/include/lib 注入变量，退出后恢复调用终端环境。
+
+Windows Debug 预设面向仅有仓库源码和构建依赖的环境。手动配置同一范围时传入 `-DSIGFLOW_BUILD_RTL_VIEWER=OFF -DSIGFLOW_BUILD_CONTRACT_TESTS=OFF`。前者排除另行分发的 Lab_Bear2 引擎、查看器、Atlas 和图编辑验收，后者排除 tests/contract 和 tests/plugins（Windows N1 需要独立 slang profile）。两项在普通配置中默认开启。教育版契约冒烟仍由 tests/agent 注册。
 
 ### 本地依赖
 
@@ -290,7 +265,7 @@ cmake --build build -j
 
 ### 验证边界
 
-默认 preset 构建 `sigflow_check_runtime`：先构建宿主/插件，再用 `tools/check_pe_import_names.py` 检查传递导入、位数及非系统导出符号。检查器只查程序目录、显式 runtime 目录和 System32，不借用环境 PATH。API-set、系统转发、动态 LoadLibrary 和序号导入的覆盖边界写在工具和 JSON 报告中；实际加载及 Agent 握手须结合 native 回归验证。
+默认 preset 构建 `sigflow_check_runtime`：先构建宿主，再用 `tools/check_pe_import_names.py` 检查传递导入、位数及非系统导出符号。检查器只查程序目录、显式 runtime 目录和 System32，不借用环境 PATH。API-set、系统转发、动态 LoadLibrary 和序号导入的覆盖边界写在工具和 JSON 报告中；实际加载及 Agent 握手须结合 native 回归验证。
 
 所有 Agent `.cmd` 入口共用 `select-python.cmd`，默认从项目 venv 或明确的嵌入 Python 选择解释器，缺失时明确失败，不退回裸 `python`。可用 `SIGFLOW_EDU_AGENT_PYTHON` 显式指定独立 Python；解释器必须 >=3.11 且 base_prefix 不为 Conda。
 

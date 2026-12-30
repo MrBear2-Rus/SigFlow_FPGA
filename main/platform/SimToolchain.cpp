@@ -110,7 +110,7 @@ bool SimToolchain::CompileSharedLibrary(const SharedLibRequest& req,
         return false;
     }
     if (verilatorIncludeDir.IsEmpty()) {
-        error = "无法定位 Verilator 运行时目录；请设置 VERILATOR_ROOT 或 VERILATOR_BIN。";
+        error = "无法定位 Verilator 运行时目录；请设置 VERILATOR_ROOT 或 SIGFLOW_VERILATOR。";
         return false;
     }
 
@@ -193,7 +193,7 @@ bool SimToolchain::CompileExecutable(const ExecutableRequest& req,
         return false;
     }
     if (verilatorIncludeDir.IsEmpty()) {
-        error = "无法定位 Verilator 运行时目录；请设置 VERILATOR_ROOT 或 VERILATOR_BIN。";
+        error = "无法定位 Verilator 运行时目录；请设置 VERILATOR_ROOT 或 SIGFLOW_VERILATOR。";
         return false;
     }
 

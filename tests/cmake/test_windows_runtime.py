@@ -81,7 +81,7 @@ sigflow_add_runtime_stage(stage "${{CMAKE_BINARY_DIR}}/{config}" ${{dlls}})
     def test_toolchain_uses_existing_mingw_make_name(self):
         script = self.root / "toolchain.cmake"
         toolchain = ROOT / "cmake/toolchains/mingw-gcc.cmake"
-        script.write_text(f'''set(MINGW_ROOT "{COMPILER.parent.parent.as_posix()}" CACHE PATH "")
+        script.write_text(f'''set(SIGFLOW_MINGW_ROOT "{COMPILER.parent.parent.as_posix()}" CACHE PATH "")
 include("{toolchain.as_posix()}")
 if(NOT EXISTS "${{CMAKE_MAKE_PROGRAM}}")
  message(FATAL_ERROR "Toolchain selected nonexistent make: ${{CMAKE_MAKE_PROGRAM}}")
@@ -94,12 +94,12 @@ endif()
         script = self.root / "probe.cmake"
         script.write_text(f'''include("{MODULE.as_posix()}")
 set(CMAKE_CXX_COMPILER "{COMPILER.as_posix()}")
-set(MINGW_ROOT "${{ROOT_OVERRIDE}}")
+set(SIGFLOW_MINGW_ROOT "${{ROOT_OVERRIDE}}")
 sigflow_gcc_runtime(dlls)
 file(WRITE "${{CMAKE_CURRENT_LIST_DIR}}/result.txt" "${{dlls}}")
 ''', encoding="utf-8")
         output = self.run_cmake(f"-DROOT_OVERRIDE={self.root.as_posix()}", "-P", script, ok=False)
-        self.assertIn("MINGW_ROOT", output)
+        self.assertIn("SIGFLOW_MINGW_ROOT", output)
         self.run_cmake("-P", script)
         self.assertIn("libstdc++-6.dll", (self.root / "result.txt").read_text())
 

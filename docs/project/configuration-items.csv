@@ -1,27 +1,425 @@
-ci_id,name,type,owner,canonical_path,source_version,status,scope,aliases,verification,related_items
-CI-01,需求与接口（顶层）,contract-group,待核实,contracts/edu-agent/v1/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,教育版 OpenAPI/Schema/golden fixtures 与 C++ ABI 契约头文件,include/eda/api/; plugin_sdk/,B-010/R-001 存在性与引用核验通过（本批未重跑契约测试）,"CI-01.1,CI-01.2,CI-03,CI-07"
-CI-01.1,教育版 Agent/Gateway 机器可读契约,openapi-schema,待核实,contracts/edu-agent/v1/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,"agent.openapi.yaml, sigflow.openapi.yaml, u2.host.openapi.yaml, schemas/, fixtures/, CHANGELOG.md",无（唯一权威源，禁止复制）,被 agent/tests、sigflowAgent/tests、tests/agent 及 tools/package_agent_release.py 直接引用,"CI-01,CI-03,CI-07"
-CI-01.2,核心与插件编译期 ABI 契约,c-api-headers,待核实,include/eda/api/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,core 与 InnerPlugin/Plugin_DeepSeek 共享接口头文件,plugin_sdk/,R-001 路径存在性核验,"CI-01,CI-02"
-CI-02,桌面与工具（顶层）,source-group,待核实,main/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,桌面主程序、核心库、内置插件、DeepSeek插件与调试 RTL,core/; InnerPlugin/; Plugin_DeepSeek/; rtl/,R-001 只读快照通过（本批未重编）,"CI-02.1,CI-02.2,CI-04,CI-05"
-CI-02.1,桌面端原生 Agent GUI 与控制层,cpp-source,待核实,main/agent/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,AgentApiClient/AgentServiceController 与 main/agent/gui/ 原生 wxWidgets 实现,无,R-001 目录清单与 GUI/ 溯源注释核验,"CI-02,CI-03,CI-08"
-CI-02.2,TraceBridge 调试 RTL,rtl-source,待核实,rtl/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,sf_micro_ila/sf_uart_link 等板上采集 RTL,无,R-001 存在性核验（关联文档见 CI-07.2）,"CI-02,CI-07.2"
-CI-03,教学服务（顶层）,service-group,待核实,agent/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,教育版 sidecar 与 U2 教学核心服务,sigflowAgent/; examples/edu_agent/,R-001 源码/启动器引用核验（未运行运行时测试）,"CI-03.1,CI-03.2,CI-03.3,CI-01.1"
-CI-03.1,Edu-Agent Sidecar（标准库）,python-package,待核实,agent/src/sigflow_edu_agent/,0.1.0（文档标称）/ HEAD 891d8007,active,22 个 Python 源码模块，实现 edu.api.v1 loopback sidecar 及 --u2-teaching 挂载,agent/bin/sigflow-edu-agent.cmd; agent/bin/select-python.cmd,R-001 确认 22/22 源文件仅存在于 agent/src/sigflow_edu_agent/,"CI-03,CI-03.2,CI-03.3,CI-01.1"
-CI-03.2,U2 教学核心（sigflowAgent）,python-package,待核实,sigflowAgent/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,sigflow_teaching_core、sigflow_u2、ua10_module、embedding_module、integration 及启动器,"sigflowAgent/bin/sigflow-{deepseek,shared-u2,u2-host}.cmd",R-001 确认 sigflowAgent/bin/*.cmd 全部调用 agent/bin/select-python.cmd 或 sigflow-edu-agent.cmd,"CI-03,CI-03.1,CI-03.3"
-CI-03.3,sigflowAgent 内遗留 sigflow_edu_agent 目录,bytecode-cache,待核实,sigflowAgent/sigflow_edu_agent/,无（仅历史 .pyc）,generated,仅含陈旧 __pycache__/*.pyc，无任何 .py 源文件,无,R-001 实测 0 个 .py 源文件（见 gaps.md）,"CI-03.1,CI-03.2,CI-10"
-CI-04,构建环境与工具链（顶层）,build-group,待核实,CMakeLists.txt,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,CMake 配置、预设、工具链模块、工具脚本与外部依赖,CMakePresets.json; cmake/; tools/; helper.sh; 3rd/; external/; 3rd.zip; external.zip; tools.zip,R-001 只读快照与跟踪分类核验,"CI-04.1,CI-04.2,CI-04.3,CI-04.4"
-CI-04.1,第三方编译依赖（3rd）,external-input,待核实,3rd/,3rd.zip + Git HEAD 891d8007,external-input,httplib 与 vcd 随库跟踪，其余解压目录（wx-mingw/mingw-msvcrt/nlohmann等）由 .gitignore 排除,3rd.zip,R-001 git ls-files 实测 3rd 跟踪顶层目录为 [httplib, vcd],CI-04
-CI-04.2,外部 FPGA 工具链运行时（external/fpga-tools）,external-input,待核实,external/fpga-tools/,external.zip,external-input,yosys/nextpnr/apicula/openfpgaloader 运行时,external.zip,R-001 存在性核验，严禁并入 3rd/,CI-04
-CI-04.3,遗留 slang SDK（external/slang-*）,legacy-sdk,待核实,external/slang-sdk/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,historical,CMakeLists.txt L264 声明已移出构建；但 slang-sdk/include 与 svlang.dll/svlang.lib 仍被 Git 跟踪,external/slang-gcc/; external/slang-src/,R-001 git ls-files 确认大量 slang-sdk 文件仍受控,CI-04
-CI-04.4,工程级工具脚本（tools/）,tool-group,待核实,tools/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,打包、Windows 隔离、wx SDK 暂存、PE 检查、tools/virtual/ 验证脚本与 tools/verilator/,tools.zip,R-001 存在性与关键引用核验,"CI-04,CI-06"
-CI-05,实验、测试与注册表,test-group,待核实,tests/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,CTest/冒烟测试、示例工程与虚拟板卡注册表,examples/; registry/,R-001 路径核验（本批不重跑 380 项测试）,"CI-02,CI-04"
-CI-06,生产与交付,release-group,待核实,tools/package_agent_release.py,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,Agent 发布打包脚本（引用 contracts/edu-agent/v1）；既有 build-main-msvcrt/sigflow.exe 非正式候选,build-main-msvcrt/sigflow.exe（历史参考）,R-001 核验 package_agent_release.py 对 contracts/ 的引用,"CI-01.1,CI-03.1,CI-04.4"
-CI-07,项目文档与规范体系（顶层）,doc-group,待核实,docs/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,needs-review,项目总文档、构建/调试指南、历史计划、虚拟板卡报告、doc/TraceBridge 与 sigflowAgent/docs,README.md; README_VIRTRO.md; doc/; sigflowAgent/docs/,R-001 完成全量只读盘点、哈希查重与权威矩阵,"CI-07.1,CI-07.2,CI-07.3,CI-07.4,CI-07.5"
-CI-07.1,仓库总入口与构建/调试指南,doc-guide,待核实,docs/guides/build.md,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,README.md、docs/BUILD.md、docs/Debug-Synth-Guide.md、docs/FPGA工具链构建.md,docs/BUILD.md（单跳兼容存根）; README_VIRTRO.md（虚拟FPGA专题入口，单跳兼容存根）,R-002/R-002-A-001 已物化权威正文至 docs/guides/build.md，旧路径 docs/BUILD.md 保留单跳兼容存根,CI-07
-CI-07.2,TraceBridge 专题文档,doc-feature,待核实,docs/features/tracebridge/TraceBridge-升级与拓展候选清单-2026-10-09.md,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,TraceBridge 候选清单（doc/）、设计与验收（docs/）,doc/TraceBridge/TraceBridge-升级与拓展候选清单-2026-10-09.md（单跳兼容存根）; docs/features/tracebridge/SigFlow-TraceBridge-Design.md; docs/SigFlow-TraceBridge-Design.md（单跳兼容存根）; docs/evidence/tracebridge/TraceBridge-*.md,R-002/R-002-A-001 已物化权威正文至 docs/features/tracebridge/，旧路径保留单跳兼容存根,"CI-07,CI-02.2"
-CI-07.3,Edu-Agent 与 Agent GUI 文档（docs/）,doc-group,待核实,docs/edu-agent/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,跨团队决策、sidecar 启动协议、b-stage-scope、Agent 模型仪表盘与 GUI 规格,docs/agent/,R-001 确认 agent/README.md、RELEASE.md、__main__.py 及 main/agent/gui/*.h 多处引用原路径,"CI-07,CI-03.1,CI-01.1"
-CI-07.4,sigflowAgent 模块文档（已分类权威）,doc-group,待核实,sigflowAgent/docs/README.md,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,已建立 guides/interfaces/features/reference/history/evidence 六类体系及 10 个重定向存根,sigflowAgent/docs/documentation-layout-plan.md,R-001 核验重定向存根单跳无环,"CI-07,CI-03.2"
-CI-07.5,虚拟 FPGA 阶段报告与证据,doc-evidence,待核实,docs/virtual/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,historical,K0–K5/U0–U1/Phase1–5 报告与 evidence/ JSON/日志/截图,README_VIRTRO.md,R-001 确认由 archive_stage_evidence.py 管理并记录 GUI/ 哈希,"CI-07,CI-05,CI-08"
-CI-08,界面原型与设计资产,design-asset,待核实,GUI/,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,OpenDesign HTML 原型（app.html/index.html/virtual-sfvb-player.html）、SPEC 与落地指南,无,R-001 确认被 verify_phase5.py 直接调用、被 main/ui 注释溯源及 P2–P5 哈希锁定,"CI-02.1,CI-07.5"
-CI-09,配置样例与依赖锁定模板,config-example,待核实,sigflowAgent/.env.example,Git HEAD 891d80077c56ab2af5f3a7cffbca08b0036f81be,active,模块就近存放的配置模板与依赖锁定文件（不含真实密钥/个人配置）,sigflowAgent/settings.example.json; sigflowAgent/constraints-gemma-tested.txt; sigflowAgent/requirements-ucagent-smoke.txt,R-001 仅登记路径与元数据；真实 .local/ 与密钥未读取正文,CI-03.2
-CI-10,本地生成物与历史归档,generated-archive,待核实,out/（未来约定，尚未迁移）,本地快照（非受控/历史）,generated,build-gcc/; build-main/; build-main-msvcrt/; build-windows-debug/; build.log; run.log; _gcc.txt; docs/edu-agent.zip,无,R-001 只读保留，不搬动、不删除、不转换旧 CMakeCache,"CI-04,CI-06,CI-07"
+ci_id,name,type,owner,canonical_path,source_version,status,scope,aliases,verification,related_items,old_name,default,interface
+CI-01,需求与接口（顶层）,contract-group,待核实,contracts/edu-agent/v1/,1229-v1,active,教育版 OpenAPI/Schema/golden fixtures 与 C++ ABI 契约头文件,include/eda/api/,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-01.1,CI-01.2,CI-03,CI-07",,不适用,asset
+CI-01.1,教育版 Agent/Gateway 机器可读契约,openapi-schema,待核实,contracts/edu-agent/v1/,1229-v1,active,"agent.openapi.yaml, sigflow.openapi.yaml, u2.host.openapi.yaml, schemas/, fixtures/, CHANGELOG.md",无（唯一权威源，禁止复制）,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-01,CI-03,CI-07",,不适用,asset
+CI-01.2,核心与插件编译期 ABI 契约,c-api-headers,待核实,include/eda/api/,1229-v1,active,core 与 InnerPlugin 共享接口头文件,无,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-01,CI-02",,不适用,asset
+CI-02,桌面与工具（顶层）,source-group,待核实,main/,1229-v1,active,桌面主程序、核心库、内置插件、调试 RTL,core/; InnerPlugin/rtl/,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-02.1,CI-02.2,CI-04,CI-05",,不适用,asset
+CI-02.1,桌面端原生 Agent GUI 与控制层,cpp-source,待核实,main/agent/,1229-v1,active,AgentApiClient/AgentServiceController 与 main/agent/gui/ 原生 wxWidgets 实现,无,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-02,CI-03,CI-08",,不适用,asset
+CI-02.2,TraceBridge 调试 RTL,rtl-source,待核实,rtl/,1229-v1,active,sf_micro_ila/sf_uart_link 等板上采集 RTL,无,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-02,CI-07.2",,不适用,asset
+CI-03,教学服务（顶层）,service-group,待核实,agent/,1229-v1,active,教育版 sidecar 与 U2 教学核心服务,sigflowAgent/; examples/edu_agent/,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-03.1,CI-03.2,CI-03.3,CI-01.1",,不适用,asset
+CI-03.1,Edu-Agent Sidecar（标准库）,python-package,待核实,agent/src/sigflow_edu_agent/,1229-v1,active,edu.api.v1 loopback sidecar 和可选 U2 教学,agent/bin/sigflow-edu-agent.cmd; agent/bin/select-python.cmd,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-03,CI-03.2,CI-03.3,CI-01.1",,不适用,asset
+CI-03.2,U2 教学核心（sigflowAgent）,python-package,待核实,sigflowAgent/,1229-v1,active,sigflow_teaching_core、sigflow_u2、ua10_module、embedding_module、integration 及启动器,"sigflowAgent/bin/sigflow-{deepseek,shared-u2,u2-host}.cmd",按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-03,CI-03.1,CI-03.3",,不适用,asset
+CI-03.3,sigflowAgent 内遗留 sigflow_edu_agent 目录,bytecode-cache,待核实,sigflowAgent/sigflow_edu_agent/,1229-v1,generated,历史缓存位置，不是 Python 包,无,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-03.1,CI-03.2,CI-10",,不适用,asset
+CI-04,构建环境与工具链（顶层）,build-group,待核实,CMakeLists.txt,1229-v1,active,CMake 配置、预设、工具链模块、工具脚本与外部依赖,CMakePresets.json; cmake/; tools/; helper.sh; 3rd/; external/; 3rd.zip; external.zip; tools.zip,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-04.1,CI-04.2,CI-04.3,CI-04.4",,不适用,asset
+CI-04.1,第三方编译依赖（3rd）,external-input,待核实,3rd/,1229-v1,external-input,httplib 与 vcd 随库跟踪，其余解压目录（wx-mingw/mingw-msvcrt/nlohmann等）由 .gitignore 排除,3rd.zip,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,CI-04,,不适用,asset
+CI-04.2,外部 FPGA 工具链运行时（external/fpga-tools）,external-input,待核实,external/fpga-tools/,1229-v1,external-input,yosys/nextpnr/apicula/openfpgaloader 运行时,external.zip,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,CI-04,,不适用,asset
+CI-04.3,遗留 slang SDK（external/slang-*）,legacy-sdk,待核实,external/slang-sdk/,1229-v1,historical,主线已删除，路径仅供追溯,无,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,CI-04,,不适用,asset
+CI-04.4,工程级工具脚本（tools/）,tool-group,待核实,tools/,1229-v1,active,打包、Windows 隔离、wx SDK 暂存、PE 检查、tools/virtual/ 验证脚本与 tools/verilator/,tools.zip,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-04,CI-06",,不适用,asset
+CI-05,实验、测试与注册表,test-group,待核实,tests/,1229-v1,active,CTest/冒烟测试、示例工程与虚拟板卡注册表,examples/; registry/,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-02,CI-04",,不适用,asset
+CI-06,生产与交付,release-group,待核实,tools/package_agent_release.py,1229-v1,active,Agent 发布打包脚本（引用 contracts/edu-agent/v1）；既有 build-main-msvcrt/sigflow.exe 非正式候选,build-main-msvcrt/sigflow.exe（历史参考）,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-01.1,CI-03.1,CI-04.4",,不适用,asset
+CI-07,项目文档与规范体系（顶层）,doc-group,待核实,docs/,1229-v1,needs-review,项目总文档、构建/调试指南、历史计划、虚拟板卡报告、doc/TraceBridge 与 sigflowAgent/docs,README.md; README_VIRTRO.md; doc/; sigflowAgent/docs/,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-07.1,CI-07.2,CI-07.3,CI-07.4,CI-07.5",,不适用,asset
+CI-07.1,仓库总入口与构建/调试指南,doc-guide,待核实,docs/guides/build.md,1229-v1,active,README.md、docs/BUILD.md、docs/Debug-Synth-Guide.md、docs/FPGA工具链构建.md,docs/BUILD.md（单跳兼容存根）; README_VIRTRO.md（虚拟FPGA专题入口，单跳兼容存根）,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,CI-07,,不适用,asset
+CI-07.2,TraceBridge 专题文档,doc-feature,待核实,docs/features/tracebridge/TraceBridge-升级与拓展候选清单-2026-10-09.md,1229-v1,active,TraceBridge 候选清单（doc/）、设计与验收（docs/）,doc/TraceBridge/TraceBridge-升级与拓展候选清单-2026-10-09.md（单跳兼容存根）; docs/features/tracebridge/SigFlow-TraceBridge-Design.md; docs/SigFlow-TraceBridge-Design.md（单跳兼容存根）; docs/evidence/tracebridge/TraceBridge-*.md,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-07,CI-02.2",,不适用,asset
+CI-07.3,Edu-Agent 与 Agent GUI 文档（docs/）,doc-group,待核实,docs/edu-agent/,1229-v1,active,跨团队决策、sidecar 启动协议、b-stage-scope、Agent 模型仪表盘与 GUI 规格,docs/agent/,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-07,CI-03.1,CI-01.1",,不适用,asset
+CI-07.4,sigflowAgent 模块文档（已分类权威）,doc-group,待核实,sigflowAgent/docs/README.md,1229-v1,active,已建立 guides/interfaces/features/reference/history/evidence 六类体系及 10 个重定向存根,sigflowAgent/docs/documentation-layout-plan.md,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-07,CI-03.2",,不适用,asset
+CI-07.5,虚拟 FPGA 阶段报告与证据,doc-evidence,待核实,docs/virtual/,1229-v1,historical,虚拟 FPGA 历史验收及证据，含已退役原型的哈希,README_VIRTRO.md,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-07,CI-05,CI-08",,不适用,asset
+CI-08,界面原型与设计资产,design-asset,待核实,GUI/,1229-v1,historical,主线已删除，路径仅供追溯,无,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-02.1,CI-07.5",,不适用,asset
+CI-09,配置样例与依赖锁定模板,config-example,待核实,sigflowAgent/.env.example,1229-v1,active,模块就近存放的配置模板与依赖锁定文件（不含真实密钥/个人配置）,sigflowAgent/settings.example.json; sigflowAgent/constraints-gemma-tested.txt; sigflowAgent/requirements-ucagent-smoke.txt,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,CI-03.2,,不适用,asset
+CI-10,本地生成物与历史归档,generated-archive,待核实,out/（未来约定，尚未迁移）,1229-v1,generated,build-gcc/; build-main/; build-main-msvcrt/; build-windows-debug/; build.log; run.log; _gcc.txt; docs/edu-agent.zip,无,按 canonical_path 核对。历史、生成物和外部输入不要求在树。,"CI-04,CI-06,CI-07",,不适用,asset
+CFG-0001,SIGFLOW_ALLOW_FETCH,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,ON,cmake
+CFG-0002,SIGFLOW_USE_LOCAL_WX,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,ON,cmake
+CFG-0003,SIGFLOW_FETCH_WX,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,ON,cmake
+CFG-0004,SIGFLOW_EMBED_LOCAL_MODEL,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,OFF,cmake
+CFG-0005,SIGFLOW_BUILD_U2_INTEGRATION,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,OFF,cmake
+CFG-0006,SIGFLOW_BUILD_TESTS,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,ON,cmake
+CFG-0007,SIGFLOW_STRICT_WARNINGS,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,OFF,cmake
+CFG-0008,SIGFLOW_BUILD_AGENT_GUI_TESTS,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,OFF,cmake
+CFG-0009,SIGFLOW_BUILD_AGENT_GUI_GALLERY,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,OFF,cmake
+CFG-0010,SIGFLOW_BUILD_RTL_VIEWER,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,ON,cmake
+CFG-0011,SIGFLOW_RTL_VIEWER_WXGL,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,OFF,cmake
+CFG-0012,SIGFLOW_BUILD_VERILOG_ATLAS,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,SIGFLOW_VERILOG_ATLAS,ON,cmake
+CFG-0013,SIGFLOW_ATLAS_DEBUG_SYMBOLS,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,ON,cmake
+CFG-0014,SIGFLOW_WX_ROOT,PATH,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,${SIGFLOW_3RD_DIR}/wxWidgets-3.2.9,cmake
+CFG-0015,SIGFLOW_WX_SRC,PATH,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,${SIGFLOW_3RD_DIR}/wxWidgets-src,cmake
+CFG-0016,SIGFLOW_FETCH_MIRROR,STRING,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,空,cmake
+CFG-0017,SIGFLOW_WX_TAG,STRING,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,v3.2.9,cmake
+CFG-0018,SIGFLOW_WX_URL,STRING,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,https://codeload.github.com/wxWidgets/wxWidgets/tar.gz/refs/tags/${SIGFLOW_WX_TAG},cmake
+CFG-0019,SIGFLOW_NANOSVG_URL,STRING,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,https://codeload.github.com/memononen/nanosvg/tar.gz/refs/heads/master,cmake
+CFG-0020,SIGFLOW_WX_CONFIG_DIR,PATH,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,空,cmake
+CFG-0021,SIGFLOW_WX_LIB_DIR,PATH,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,空,cmake
+CFG-0022,wxBUILD_SHARED,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,ON,cmake
+CFG-0023,wxBUILD_MONOLITHIC,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,OFF,cmake
+CFG-0024,wxBUILD_SAMPLES,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,OFF,cmake
+CFG-0025,wxBUILD_DEMOS,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,OFF,cmake
+CFG-0026,wxBUILD_TESTS,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,OFF,cmake
+CFG-0027,wxBUILD_PRECOMP,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,OFF,cmake
+CFG-0028,wxUSE_OPENGL,BOOL,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,ON,cmake
+CFG-0029,SIGFLOW_LIBFTDI_ROOT,PATH,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,${CMAKE_CURRENT_SOURCE_DIR}/external/fpga-tools/runtime/deps/libftdi,cmake
+CFG-0030,SIGFLOW_RUNTIME_LIBS_DIR,PATH,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,${CMAKE_CURRENT_SOURCE_DIR}/external/fpga-tools/runtime/deps/sigflow-libs,cmake
+CFG-0031,SIGFLOW_EDITION,STRING,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,dev,cmake
+CFG-0032,SIGFLOW_WX_CORE_LIBRARY,FILEPATH,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0033,SIGFLOW_WX_AUI_LIBRARY,FILEPATH,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0034,SIGFLOW_WX_STC_LIBRARY,FILEPATH,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0035,SIGFLOW_WX_GL_LIBRARY,FILEPATH,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0036,SIGFLOW_WX_BASE_LIBRARY,FILEPATH,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0037,SIGFLOW_WX_XML_LIBRARY,FILEPATH,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0038,SIGFLOW_LIBFTDI_INCLUDE_DIR,PATH,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0039,SIGFLOW_LIBFTDI_LIBRARY,FILEPATH,待核实,CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0040,SIGFLOW_MINGW_ROOT,PATH,待核实,cmake/ConfigAliases.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,MINGW_ROOT,空,cmake
+CFG-0041,SIGFLOW_FETCH_FPGA_TOOLS,BOOL,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,OFF,cmake
+CFG-0042,SIGFLOW_FETCH_FPGA_TOOLS_AS_DEPENDENCY,BOOL,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,OFF,cmake
+CFG-0043,SIGFLOW_FETCH_NEXTPNR_DEPS,BOOL,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,ON,cmake
+CFG-0044,SIGFLOW_FETCH_OPENFPGALOADER,BOOL,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,ON,cmake
+CFG-0045,SIGFLOW_FPGA_TOOLS_URL_PREFIX,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,空,cmake
+CFG-0046,SIGFLOW_YOSYS_REPO,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,YosysHQ/yosys,cmake
+CFG-0047,SIGFLOW_YOSYS_SUBMODULES,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,abc,cmake
+CFG-0048,SIGFLOW_YOSYS_SHALLOW,BOOL,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,FALSE,cmake
+CFG-0049,SIGFLOW_YOSYS_TAG,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,v0.49,cmake
+CFG-0050,SIGFLOW_NEXTPNR_REPO,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,YosysHQ/nextpnr,cmake
+CFG-0051,SIGFLOW_NEXTPNR_TAG,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,nextpnr-0.7,cmake
+CFG-0052,SIGFLOW_APICULA_REPO,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,YosysHQ/apicula,cmake
+CFG-0053,SIGFLOW_APICULA_TAG,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,0.32,cmake
+CFG-0054,SIGFLOW_BOOST_VERSION,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,1.85.0,cmake
+CFG-0055,SIGFLOW_BOOST_URL,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,https://github.com/boostorg/boost/releases/download/boost-${SIGFLOW_BOOST_VERSION}/boost-${SIGFLOW_BOOST_VERSION}-cmake.tar.xz,cmake
+CFG-0056,SIGFLOW_BOOST_LIBRARIES,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,program_options;iostreams;thread,cmake
+CFG-0057,SIGFLOW_ABC_URL,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,https://codeload.github.com/YosysHQ/abc/tar.gz/cac8f99eaa220a5e3db5caeb87cef0a975c953a2,cmake
+CFG-0058,SIGFLOW_CXXOPTS_URL,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,https://codeload.github.com/jarro2783/cxxopts/tar.gz/refs/tags/v3.2.0,cmake
+CFG-0059,SIGFLOW_EIGEN_REPO,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,https://gitlab.com/libeigen/eigen.git,cmake
+CFG-0060,SIGFLOW_EIGEN_TAG,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,3.4.0,cmake
+CFG-0061,SIGFLOW_VERILATOR_REPO,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,verilator/verilator,cmake
+CFG-0062,SIGFLOW_VERILATOR_TAG,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,v5.052,cmake
+CFG-0063,SIGFLOW_FPGA_TOOLS_JOBS,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,空,cmake
+CFG-0064,SIGFLOW_FPGA_RUNTIME_DIR,PATH,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,${CMAKE_CURRENT_SOURCE_DIR}/external/fpga-tools/runtime,cmake
+CFG-0065,SIGFLOW_LIBFTDI_URL,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,https://www.intra2net.com/en/developer/libftdi/download/libftdi1-1.5.tar.bz2,cmake
+CFG-0066,SIGFLOW_OPENFPGALOADER_URL,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,https://codeload.github.com/trabucayre/openFPGALoader/tar.gz/refs/tags/v1.1.1,cmake
+CFG-0067,SIGFLOW_MAKE,FILEPATH,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0068,LDD_EXE,FILEPATH,待核实,cmake/StageRuntimeLibs.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0069,READELF_EXE,FILEPATH,待核实,cmake/StageRuntimeLibs.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0070,CMAKE_C_COMPILER,FILEPATH,待核实,cmake/toolchains/mingw-gcc.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,${SIGFLOW_MINGW_ROOT}/bin/gcc.exe,cmake
+CFG-0071,CMAKE_CXX_COMPILER,FILEPATH,待核实,cmake/toolchains/mingw-gcc.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,${SIGFLOW_MINGW_ROOT}/bin/g++.exe,cmake
+CFG-0072,CMAKE_RC_COMPILER,FILEPATH,待核实,cmake/toolchains/mingw-gcc.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,${SIGFLOW_MINGW_ROOT}/bin/windres.exe,cmake
+CFG-0073,CMAKE_MAKE_PROGRAM,FILEPATH,待核实,cmake/toolchains/mingw-gcc.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,${_sigflow_make},cmake
+CFG-0074,SIGFLOW_BUILD_EDU_AGENT,BOOL,待核实,core/CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,ON,cmake
+CFG-0075,SIGFLOW_BUILD_CONTRACT_TESTS,BOOL,待核实,tests/CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,ON,cmake
+CFG-0076,JOB_TESTS_WX_BASE_LIBRARY,FILEPATH,待核实,tests/CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0077,SIGFLOW_POWERSHELL_EXE,FILEPATH,待核实,tests/contract/CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0078,SIGFLOW_SLANG_ROOT,PATH,待核实,tests/contract/n1_slang_profile.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,${CMAKE_SOURCE_DIR}/external/slang-gcc,cmake
+CFG-0079,SIGFLOW_ENABLE_WSL_TSAN,BOOL,待核实,tests/virtual/k3/CMakeLists.txt,1229-v1,active,,,按声明和对应回归核验,CI-04,,OFF,cmake
+CFG-0080,windows-msvcrt-debug,preset,待核实,CMakePresets.json,1229-v1,active,,,按声明和对应回归核验,CI-04,,${sourceDir}/build-windows-debug,preset-configure
+CFG-0081,CMAKE_BUILD_TYPE,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,Debug,preset-cacheVariables
+CFG-0082,CMAKE_C_COMPILER,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,${sourceDir}/3rd/mingw-msvcrt/mingw64/bin/gcc.exe,preset-cacheVariables
+CFG-0083,CMAKE_CXX_COMPILER,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,${sourceDir}/3rd/mingw-msvcrt/mingw64/bin/g++.exe,preset-cacheVariables
+CFG-0084,CMAKE_MAKE_PROGRAM,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,${sourceDir}/3rd/build-tools/mingw32-make.exe,preset-cacheVariables
+CFG-0085,SIGFLOW_MINGW_ROOT,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,${sourceDir}/3rd/mingw-msvcrt/mingw64,preset-cacheVariables
+CFG-0086,SIGFLOW_USE_LOCAL_WX,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,OFF,preset-cacheVariables
+CFG-0087,SIGFLOW_FETCH_WX,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,OFF,preset-cacheVariables
+CFG-0088,CMAKE_RC_COMPILER,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,${sourceDir}/3rd/mingw-msvcrt/mingw64/bin/windres.exe,preset-cacheVariables
+CFG-0089,SIGFLOW_ALLOW_FETCH,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,OFF,preset-cacheVariables
+CFG-0090,SIGFLOW_WX_SRC,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,${sourceDir}/3rd/wx-source-3.3.1,preset-cacheVariables
+CFG-0091,Python3_EXECUTABLE,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,${sourceDir}/agent/.venv/Scripts/python.exe,preset-cacheVariables
+CFG-0092,wxUSE_LIBTIFF,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,builtin,preset-cacheVariables
+CFG-0093,wxUSE_LIBPNG,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,builtin,preset-cacheVariables
+CFG-0094,wxUSE_LIBJPEG,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,builtin,preset-cacheVariables
+CFG-0095,wxUSE_ZLIB,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,builtin,preset-cacheVariables
+CFG-0096,wxUSE_EXPAT,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,builtin,preset-cacheVariables
+CFG-0097,wxUSE_REGEX,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,builtin,preset-cacheVariables
+CFG-0098,SIGFLOW_BUILD_RTL_VIEWER,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,OFF,preset-cacheVariables
+CFG-0099,SIGFLOW_BUILD_CONTRACT_TESTS,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,OFF,preset-cacheVariables
+CFG-0100,SIGFLOW_BUILD_EDU_AGENT,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,ON,preset-cacheVariables
+CFG-0101,SIGFLOW_BUILD_AGENT_GUI_TESTS,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,ON,preset-cacheVariables
+CFG-0102,CMAKE_EXPORT_COMPILE_COMMANDS,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,ON,preset-cacheVariables
+CFG-0103,CMAKE_FIND_USE_PACKAGE_REGISTRY,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,OFF,preset-cacheVariables
+CFG-0104,CMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,OFF,preset-cacheVariables
+CFG-0105,SIGFLOW_WX_ROOT,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,${sourceDir}/3rd/wx-clean,preset-cacheVariables
+CFG-0106,SIGFLOW_WX_CONFIG_DIR,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,${sourceDir}/3rd/wx-clean/debug/lib/mswud,preset-cacheVariables
+CFG-0107,SIGFLOW_WX_LIB_DIR,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,${sourceDir}/3rd/wx-clean/debug/lib,preset-cacheVariables
+CFG-0108,PATH,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,${sourceDir}/agent/.venv/Scripts;${sourceDir}/3rd/mingw-msvcrt/mingw64/bin;${sourceDir}/3rd/build-tools;$env{ProgramFiles}/CMake/bin;$env{SystemRoot}/System32;$env{SystemRoot},preset-environment
+CFG-0109,PYTHONHOME,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0110,PYTHONPATH,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0111,CONDA_PREFIX,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0112,CONDA_DEFAULT_ENV,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0113,CONDA_SHLVL,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0114,TEMP,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,${sourceDir}/build-windows-debug,preset-environment
+CFG-0115,TMP,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,${sourceDir}/build-windows-debug,preset-environment
+CFG-0116,TMPDIR,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,${sourceDir}/build-windows-debug,preset-environment
+CFG-0117,CMAKE_PREFIX_PATH,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0118,CMAKE_INCLUDE_PATH,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0119,CMAKE_LIBRARY_PATH,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0120,CPATH,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0121,CPLUS_INCLUDE_PATH,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0122,C_INCLUDE_PATH,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0123,LIBRARY_PATH,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0124,LIB,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0125,INCLUDE,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0126,PKG_CONFIG_PATH,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0127,PKG_CONFIG_LIBDIR,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0128,CONDA_PYTHON_EXE,override,待核实,CMakePresets.json,1229-v1,active,windows-msvcrt-debug,,按声明和对应回归核验,CI-04,,清除,preset-environment
+CFG-0129,windows-msvcrt-debug,preset,待核实,CMakePresets.json,1229-v1,active,,,按声明和对应回归核验,CI-04,,sigflow_check_runtime / jobs=4,preset-build
+CFG-0130,SIGFLOW_PYTHON3,path,待核实,InnerPlugin/eda-sim-verilator/src/VerilatorSimulator.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,SIGFLOW_PYTHON; PYTHON3,自动探测,env
+CFG-0131,SIGFLOW_SH,path,待核实,InnerPlugin/eda-sim-verilator/src/VerilatorSimulator.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0132,SIGFLOW_VERILATOR,path,待核实,InnerPlugin/eda-sim-verilator/src/VerilatorSimulator.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,VERILATOR_BIN,自动探测,env
+CFG-0133,VERILATOR_ROOT,path,待核实,main/Simulation/SimulationEngine.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0134,SIGFLOW_ROOT,path,待核实,main/Simulation/SimulationEngine.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0135,SIGFLOW_GOWIN_SH,path,待核实,main/MainFrame.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0136,SIGFLOW_GOWIN,path,待核实,main/MainFrame.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0137,SIGFLOW_EDU_AGENT_EXECUTABLE,path,待核实,main/MainFrame.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0138,SIGFLOW_REPOSITORY_ROOT,path,待核实,main/virtual/VirtualProjectSessionBuilder.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,,自动定位,env
+CFG-0139,SIGFLOW_USE_JOB_SERVICE,bool,待核实,main/Composer.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,,按版本选择,env
+CFG-0140,SIGFLOW_PLUGIN_PATH,path,待核实,core/src/eda-core/PluginHost.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0141,SIGFLOW_GOWIN_PACK,path,待核实,InnerPlugin/eda-pack-gowin/src/GowinPacker.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,,自动探测,env
+CFG-0142,SIGFLOW_NEXTPNR,path,待核实,InnerPlugin/eda-pnr-nextpnr/src/NextpnrPlaceRouter.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,,自动探测,env
+CFG-0143,SIGFLOW_OPENFPGALOADER,path,待核实,InnerPlugin/eda-program-openfpgaloader/src/OpenFpgaLoaderProgrammer.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,,自动探测,env
+CFG-0144,SIGFLOW_YOSYS,path,待核实,InnerPlugin/eda-synth-yosys/src/YosysSynthesizer.cpp,1229-v1,active,,,按声明和对应回归核验,CI-09,,自动探测,env
+CFG-0145,SIGFLOW_EDU_AGENT_PYTHON,path,待核实,agent/bin/select-python.cmd,1229-v1,active,,,按声明和对应回归核验,CI-09,,内嵌或项目 venv,env
+CFG-0146,SIGFLOW_EDU_AGENT_STDERR_LOG,path,待核实,agent/bin/sigflow-edu-agent.cmd,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0147,SIGFLOW_EDU_LOCAL_MODEL_CONFIG,path,待核实,agent/bin/sigflow-edu-agent.cmd,1229-v1,active,,,按声明和对应回归核验,CI-09,,存在时 agent/.local/deepseek.json,env
+CFG-0148,SIGFLOW_EDU_LOCAL_MODEL_DISABLE,非空禁用,待核实,agent/src/sigflow_edu_agent/local_model_config.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0149,SIGFLOW_EDU_MODEL_PROVIDER,str,待核实,agent/src/sigflow_edu_agent/model_client.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,未指定,env
+CFG-0150,SIGFLOW_EDU_MODEL_CONFIG_SOURCE,str,待核实,agent/src/sigflow_edu_agent/model_client.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,environment,env
+CFG-0151,SIGFLOW_EDU_MODEL_API_KEY,secret,待核实,agent/src/sigflow_edu_agent/model_client.py,1229-v1,active,,,按声明和对应回归核验,CI-09,DEEPSEEK_API_KEY,未设置,env
+CFG-0152,SIGFLOW_EDU_MODEL_BASE_URL,str,待核实,agent/src/sigflow_edu_agent/model_client.py,1229-v1,active,,,按声明和对应回归核验,CI-09,DEEPSEEK_BASE_URL,独立 U1 https://api.openai.com/v1，U2/桌面 https://api.deepseek.com,env
+CFG-0153,SIGFLOW_EDU_MODEL_NAME,str,待核实,agent/src/sigflow_edu_agent/model_client.py,1229-v1,active,,,按声明和对应回归核验,CI-09,DEEPSEEK_MODEL,独立 U1 gpt-4o-mini，U2 必填，桌面 deepseek-chat,env
+CFG-0154,SIGFLOW_DEEPSEEK_CONFIG,path,待核实,sigflowAgent/sigflow_teaching_core/credentials.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,用户加密文件,env
+CFG-0155,SIGFLOW_GATEWAY_PORT,int,待核实,sigflowAgent/sigflow_teaching_core/clients/probe.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,必填,env
+CFG-0156,SIGFLOW_GATEWAY_TOKEN,secret,待核实,sigflowAgent/sigflow_teaching_core/clients/probe.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,必填,env
+CFG-0157,SIGFLOW_GATEWAY_INSTANCE,str,待核实,sigflowAgent/sigflow_teaching_core/clients/probe.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0158,SIGFLOW_PROJECT_ID,str,待核实,sigflowAgent/sigflow_teaching_core/clients/probe.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0159,SIGFLOW_JOB_ID,str,待核实,sigflowAgent/sigflow_teaching_core/clients/probe.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0160,SIGFLOW_REVISION,str,待核实,sigflowAgent/sigflow_teaching_core/clients/probe.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0161,SIGFLOW_SNAPSHOT_ID,str,待核实,sigflowAgent/sigflow_teaching_core/clients/probe.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0162,SIGFLOW_U2_ANCHORS,path,待核实,sigflowAgent/sigflow_teaching_core/host/__main__.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0163,SIGFLOW_U2_UI_TOKEN,secret,待核实,sigflowAgent/sigflow_teaching_core/host/probe.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0164,SIGFLOW_UCAGENT_SOURCE,path,待核实,sigflowAgent/sigflow_teaching_core/runtime/smoke.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,未设置,env
+CFG-0165,SIGFLOW_COURSE_DB,path,待核实,sigflowAgent/sigflow_teaching_core/rag/database.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,sigflowAgent/data/course.sqlite,env
+CFG-0166,SIGFLOW_U2_MEMORY_DISABLE,1 禁用,待核实,agent/src/sigflow_edu_agent/teaching_factory.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,0,env
+CFG-0167,SIGFLOW_FPGA_RUNTIME_DIR,path,待核实,tools/build_yosys_msys2.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,,external/fpga-tools/runtime,env
+CFG-0168,SIGFLOW_YOSYS_TAG,str,待核实,tools/build_yosys_msys2.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,YOSYS_REF,v0.49,env
+CFG-0169,SIGFLOW_YOSYS_SRC_DIR,path,待核实,tools/build_yosys_msys2.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,YOSYS_SRC_DIR,external/fpga-tools/src/yosys,env
+CFG-0170,SIGFLOW_YOSYS_JOBS,int,待核实,tools/build_yosys_msys2.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,YOSYS_JOBS,nproc 或 4,env
+CFG-0171,SIGFLOW_YOSYS_FORCE,bool,待核实,tools/build_yosys_msys2.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,YOSYS_FORCE,0,env
+CFG-0172,SIGFLOW_FPGA_RUNTIME_DIR,path,待核实,tools/build_verilator_msys2.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,,external/fpga-tools/runtime,env
+CFG-0173,SIGFLOW_VERILATOR_TAG,str,待核实,tools/build_verilator_msys2.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,VERILATOR_REF,v5.052,env
+CFG-0174,SIGFLOW_VERILATOR_SRC_DIR,path,待核实,tools/build_verilator_msys2.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,VERILATOR_SRC_DIR,external/fpga-tools/src/verilator,env
+CFG-0175,SIGFLOW_VERILATOR_JOBS,int,待核实,tools/build_verilator_msys2.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,VERILATOR_JOBS,nproc 或 4,env
+CFG-0176,SIGFLOW_VERILATOR_FORCE,bool,待核实,tools/build_verilator_msys2.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,VERILATOR_FORCE,0,env
+CFG-0177,SIGFLOW_VERILATOR_TARBALL_URL,url,待核实,tools/build_verilator_msys2.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,VERILATOR_TARBALL_URL,按 TAG 生成 GitHub tar.gz 地址,env
+CFG-0178,course_db,path,待核实,sigflowAgent/settings.example.json,1229-v1,active,,,按声明和对应回归核验,CI-09,,./data/course.sqlite,sample
+CFG-0179,model_path,path,待核实,sigflowAgent/settings.example.json,1229-v1,active,,,按声明和对应回归核验,CI-09,,./local_models/embeddinggemma-2,sample
+CFG-0180,vector_index,path,待核实,sigflowAgent/settings.example.json,1229-v1,active,,,按声明和对应回归核验,CI-09,,./data/course-gemma-v2.sqlite,sample
+CFG-0181,base_url,str,待核实,agent/src/sigflow_edu_agent/local_model_config.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,必填,local-json
+CFG-0182,api_key,secret,待核实,agent/src/sigflow_edu_agent/local_model_config.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,必填,local-json
+CFG-0183,model,str,待核实,agent/src/sigflow_edu_agent/local_model_config.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,必填,local-json
+CFG-0184,--bootstrap-stdin,store_true,待核实,agent/src/sigflow_edu_agent/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0185,--port,int,待核实,agent/src/sigflow_edu_agent/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,0,cli-python
+CFG-0186,--u2-teaching,store_true,待核实,agent/src/sigflow_edu_agent/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0187,--u2-teaching-if-available,store_true,待核实,agent/src/sigflow_edu_agent/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0188,--agent-version,str,待核实,agent/src/sigflow_edu_agent/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0189,--selftest-fail,str,待核实,agent/src/sigflow_edu_agent/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,'none',cli-python
+CFG-0190,--selftest-ready-delay-ms,int,待核实,agent/src/sigflow_edu_agent/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,0,cli-python
+CFG-0191,--selftest-no-gateway-context,store_true,待核实,agent/src/sigflow_edu_agent/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0192,ServerConfig.instance_id,str,待核实,agent/src/sigflow_edu_agent/http_server.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,必填,agent-config
+CFG-0193,ServerConfig.ui_token,str,待核实,agent/src/sigflow_edu_agent/http_server.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,必填,agent-config
+CFG-0194,ServerConfig.agent_version,str,待核实,agent/src/sigflow_edu_agent/http_server.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,AGENT_VERSION,agent-config
+CFG-0195,ServerConfig.host,str,待核实,agent/src/sigflow_edu_agent/http_server.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,'127.0.0.1',agent-config
+CFG-0196,ServerConfig.port,int,待核实,agent/src/sigflow_edu_agent/http_server.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,0,agent-config
+CFG-0197,ServerConfig.gateway,Optional[GatewayClient],待核实,agent/src/sigflow_edu_agent/http_server.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,None,agent-config
+CFG-0198,ServerConfig.model,Optional[ModelClient],待核实,agent/src/sigflow_edu_agent/http_server.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,None,agent-config
+CFG-0199,ServerConfig.usage,Optional[UsageStore],待核实,agent/src/sigflow_edu_agent/http_server.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,None,agent-config
+CFG-0200,ServerConfig.secrets,"tuple[str, ...]",待核实,agent/src/sigflow_edu_agent/http_server.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,(),agent-config
+CFG-0201,ServerConfig.data_directory,Optional[str],待核实,agent/src/sigflow_edu_agent/http_server.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,None,agent-config
+CFG-0202,ServerConfig.stop_event,threading.Event,待核实,agent/src/sigflow_edu_agent/http_server.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,field(default_factory=threading.Event),agent-config
+CFG-0203,ServerConfig.health_fault,Optional[str],待核实,agent/src/sigflow_edu_agent/http_server.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,None,agent-config
+CFG-0204,ServerConfig.require_gateway_context,bool,待核实,agent/src/sigflow_edu_agent/http_server.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,False,agent-config
+CFG-0205,ServerConfig.teaching,Any,待核实,agent/src/sigflow_edu_agent/http_server.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,None,agent-config
+CFG-0206,--demo,store_true,待核实,sigflowAgent/sigflow_teaching_core/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0207,--provider,str,待核实,sigflowAgent/sigflow_teaching_core/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,'deepseek',cli-python
+CFG-0208,--once,store_true,待核实,sigflowAgent/sigflow_teaching_core/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0209,--intent,str,待核实,sigflowAgent/sigflow_teaching_core/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,'diagnose',cli-python
+CFG-0210,--question,str,待核实,sigflowAgent/sigflow_teaching_core/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,'为什么这个组合逻辑块出现了锁存器？',cli-python
+CFG-0211,--course-db,Path,待核实,sigflowAgent/sigflow_teaching_core/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0212,--no-course,store_true,待核实,sigflowAgent/sigflow_teaching_core/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0213,GatewayConfig.port,int,待核实,sigflowAgent/sigflow_teaching_core/clients/gateway.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,必填,agent-config
+CFG-0214,GatewayConfig.token,str,待核实,sigflowAgent/sigflow_teaching_core/clients/gateway.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,必填,agent-config
+CFG-0215,GatewayConfig.instance_id,str,待核实,sigflowAgent/sigflow_teaching_core/clients/gateway.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,必填,agent-config
+CFG-0216,GatewayConfig.timeout,float,待核实,sigflowAgent/sigflow_teaching_core/clients/gateway.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,3.0,agent-config
+CFG-0217,--report,store_true,待核实,sigflowAgent/sigflow_teaching_core/clients/probe.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0218,DeepSeekConfig.api_key,str,待核实,sigflowAgent/sigflow_teaching_core/deepseek.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,必填,agent-config
+CFG-0219,DeepSeekConfig.model,str,待核实,sigflowAgent/sigflow_teaching_core/deepseek.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,必填,agent-config
+CFG-0220,DeepSeekConfig.base_url,str,待核实,sigflowAgent/sigflow_teaching_core/deepseek.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,'https://api.deepseek.com',agent-config
+CFG-0221,DeepSeekConfig.timeout,float,待核实,sigflowAgent/sigflow_teaching_core/deepseek.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,30.0,agent-config
+CFG-0222,DeepSeekConfig.max_tokens,int,待核实,sigflowAgent/sigflow_teaching_core/deepseek.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,1024,agent-config
+CFG-0223,--suite,str,待核实,sigflowAgent/sigflow_teaching_core/evaluation/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0224,--development-suite,Path,待核实,sigflowAgent/sigflow_teaching_core/evaluation/handoff.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0225,--frozen-fixtures,Path,待核实,sigflowAgent/sigflow_teaching_core/evaluation/handoff.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0226,--frozen-manifest,Path,待核实,sigflowAgent/sigflow_teaching_core/evaluation/handoff.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0227,--frozen-suite,Path,待核实,sigflowAgent/sigflow_teaching_core/evaluation/handoff.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0228,--manifest-sha256,str,待核实,sigflowAgent/sigflow_teaching_core/evaluation/handoff.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0229,--output,Path,待核实,sigflowAgent/sigflow_teaching_core/evaluation/handoff.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0230,--manifest,str,待核实,sigflowAgent/sigflow_teaching_core/evaluation/preflight.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0231,--cases,str,待核实,sigflowAgent/sigflow_teaching_core/evaluation/preflight.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0232,--manifest-sha256,str,待核实,sigflowAgent/sigflow_teaching_core/evaluation/preflight.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0233,--mode,str,待核实,sigflowAgent/sigflow_teaching_core/evaluation/preflight.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,'deepseek',cli-python
+CFG-0234,--repeats,int,待核实,sigflowAgent/sigflow_teaching_core/evaluation/preflight.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,3,cli-python
+CFG-0235,--max-model-calls,int,待核实,sigflowAgent/sigflow_teaching_core/evaluation/preflight.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,256,cli-python
+CFG-0236,--runtime-version,str,待核实,sigflowAgent/sigflow_teaching_core/evaluation/preflight.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,'self-developed-v1',cli-python
+CFG-0237,--rag-version,str,待核实,sigflowAgent/sigflow_teaching_core/evaluation/preflight.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,'not_used',cli-python
+CFG-0238,--manifest,Path,待核实,sigflowAgent/sigflow_teaching_core/evaluation/runner.py,1229-v1,active,run,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0239,--cases,Path,待核实,sigflowAgent/sigflow_teaching_core/evaluation/runner.py,1229-v1,active,run,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0240,--manifest-sha256,str,待核实,sigflowAgent/sigflow_teaching_core/evaluation/runner.py,1229-v1,active,run,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0241,--output-dir,Path,待核实,sigflowAgent/sigflow_teaching_core/evaluation/runner.py,1229-v1,active,run,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0242,--mode,str,待核实,sigflowAgent/sigflow_teaching_core/evaluation/runner.py,1229-v1,active,run,,按声明和对应回归核验,CI-09,,'rule',cli-python
+CFG-0243,--repeats,int,待核实,sigflowAgent/sigflow_teaching_core/evaluation/runner.py,1229-v1,active,run,,按声明和对应回归核验,CI-09,,3,cli-python
+CFG-0244,--max-model-calls,int,待核实,sigflowAgent/sigflow_teaching_core/evaluation/runner.py,1229-v1,active,run,,按声明和对应回归核验,CI-09,,256,cli-python
+CFG-0245,--runtime-version,str,待核实,sigflowAgent/sigflow_teaching_core/evaluation/runner.py,1229-v1,active,run,,按声明和对应回归核验,CI-09,,'self-developed-v1',cli-python
+CFG-0246,--rag-version,str,待核实,sigflowAgent/sigflow_teaching_core/evaluation/runner.py,1229-v1,active,run,,按声明和对应回归核验,CI-09,,'not_used',cli-python
+CFG-0247,--batch,Path,待核实,sigflowAgent/sigflow_teaching_core/evaluation/runner.py,1229-v1,active,review,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0248,--report-sha256,str,待核实,sigflowAgent/sigflow_teaching_core/evaluation/runner.py,1229-v1,active,review,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0249,--ratings,Path,待核实,sigflowAgent/sigflow_teaching_core/evaluation/runner.py,1229-v1,active,review,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0250,--output,Path,待核实,sigflowAgent/sigflow_teaching_core/evaluation/runner.py,1229-v1,active,review,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0251,--bootstrap-stdin,store_true,待核实,sigflowAgent/sigflow_teaching_core/host/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0252,--anchors,Path,待核实,sigflowAgent/sigflow_teaching_core/host/__main__.py,1229-v1,active,evidence,,按声明和对应回归核验,CI-09,,os.environ.get('SIGFLOW_U2_ANCHORS') or None,cli-python
+CFG-0253,--gateway-evidence,store_true,待核实,sigflowAgent/sigflow_teaching_core/host/__main__.py,1229-v1,active,evidence,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0254,--evidence-origin,str,待核实,sigflowAgent/sigflow_teaching_core/host/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,'tool',cli-python
+CFG-0255,--course-db,Path,待核实,sigflowAgent/sigflow_teaching_core/host/__main__.py,1229-v1,active,course,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0256,--no-course,store_true,待核实,sigflowAgent/sigflow_teaching_core/host/__main__.py,1229-v1,active,course,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0257,--course-mode,str,待核实,sigflowAgent/sigflow_teaching_core/host/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,'fts5',cli-python
+CFG-0258,--gemma-model,Path,待核实,sigflowAgent/sigflow_teaching_core/host/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0259,--gemma-index,Path,待核实,sigflowAgent/sigflow_teaching_core/host/__main__.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0260,--gateway,Path,待核实,sigflowAgent/sigflow_teaching_core/host/closed_loop.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0261,--mode,str,待核实,sigflowAgent/sigflow_teaching_core/host/closed_loop.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,'rule',cli-python
+CFG-0262,--scenario,str,待核实,sigflowAgent/sigflow_teaching_core/host/closed_loop.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,'same-revision',cli-python
+CFG-0263,--courses,store_true,待核实,sigflowAgent/sigflow_teaching_core/host/closed_loop.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0264,--waves,store_true,待核实,sigflowAgent/sigflow_teaching_core/host/closed_loop.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0265,--predictions,store_true,待核实,sigflowAgent/sigflow_teaching_core/host/closed_loop.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0266,--dynamic-stimulus,store_true,待核实,sigflowAgent/sigflow_teaching_core/host/closed_loop.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0267,--work-dir,Path,待核实,sigflowAgent/sigflow_teaching_core/host/closed_loop.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0268,--course-db,Path,待核实,sigflowAgent/sigflow_teaching_core/host/closed_loop.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0269,--output,Path,待核实,sigflowAgent/sigflow_teaching_core/host/closed_loop.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0270,--timeout,float,待核实,sigflowAgent/sigflow_teaching_core/host/closed_loop.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,120,cli-python
+CFG-0271,--port,int,待核实,sigflowAgent/sigflow_teaching_core/host/probe.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0272,--instance-id,str,待核实,sigflowAgent/sigflow_teaching_core/host/probe.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0273,--request,Path,待核实,sigflowAgent/sigflow_teaching_core/host/probe.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0274,--key,str,待核实,sigflowAgent/sigflow_teaching_core/host/probe.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0275,--wait,float,待核实,sigflowAgent/sigflow_teaching_core/host/probe.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,10,cli-python
+CFG-0276,--gateway,Path,待核实,sigflowAgent/sigflow_teaching_core/host/receipt_acceptance.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0277,--output,Path,待核实,sigflowAgent/sigflow_teaching_core/host/receipt_acceptance.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0278,--durable,store_true,待核实,sigflowAgent/sigflow_teaching_core/host/receipt_acceptance.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0279,--host-metadata,store_true,待核实,sigflowAgent/sigflow_teaching_core/host/receipt_acceptance.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0280,--gateway,Path,待核实,sigflowAgent/sigflow_teaching_core/host/shared_acceptance.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0281,--output,Path,待核实,sigflowAgent/sigflow_teaching_core/host/shared_acceptance.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0282,--work-dir,Path,待核实,sigflowAgent/sigflow_teaching_core/host/shared_acceptance.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0283,--u1-source,Path,待核实,sigflowAgent/sigflow_teaching_core/host/shared_acceptance.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0284,--scenario,str,待核实,sigflowAgent/sigflow_teaching_core/host/shared_acceptance.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,'simulation',cli-python
+CFG-0285,--timeout,float,待核实,sigflowAgent/sigflow_teaching_core/host/shared_acceptance.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,300,cli-python
+CFG-0286,--model,str,待核实,sigflowAgent/sigflow_teaching_core/model_config.py,1229-v1,active,configure,,按声明和对应回归核验,CI-09,,'deepseek-flash',cli-python
+CFG-0287,--dataset,Path,待核实,sigflowAgent/sigflow_teaching_core/rag/evaluation.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,DEFAULT_DATASET,cli-python
+CFG-0288,--db,Path,待核实,sigflowAgent/sigflow_teaching_core/rag/evaluation.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0289,--resources,Path,待核实,sigflowAgent/sigflow_teaching_core/rag/importer.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,DEFAULT_RESOURCES_DIR,cli-python
+CFG-0290,--db,Path,待核实,sigflowAgent/sigflow_teaching_core/rag/importer.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,DEFAULT_DB_PATH,cli-python
+CFG-0291,--snapshot-dir,Path,待核实,sigflowAgent/sigflow_teaching_core/rag/importer.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0292,--db,Path,待核实,sigflowAgent/sigflow_teaching_core/rag/query_cli.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0293,--course-id,str,待核实,sigflowAgent/sigflow_teaching_core/rag/query_cli.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0294,--language,str,待核实,sigflowAgent/sigflow_teaching_core/rag/query_cli.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0295,--top-k,int,待核实,sigflowAgent/sigflow_teaching_core/rag/query_cli.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,3,cli-python
+CFG-0296,question,str,待核实,sigflowAgent/sigflow_teaching_core/rag/query_cli.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0297,--snapshot-dir,Path,待核实,sigflowAgent/sigflow_teaching_core/rag/register_sections.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0298,--force-resegment,store_true,待核实,sigflowAgent/sigflow_teaching_core/rag/register_sections.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0299,RetrievalConfig.course_db,Path,待核实,sigflowAgent/sigflow_teaching_core/rag/unified.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,必填,agent-config
+CFG-0300,RetrievalConfig.model_path,Path | None,待核实,sigflowAgent/sigflow_teaching_core/rag/unified.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,None,agent-config
+CFG-0301,RetrievalConfig.vector_index,Path | None,待核实,sigflowAgent/sigflow_teaching_core/rag/unified.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,None,agent-config
+CFG-0302,RetrievalConfig.mode,Mode,待核实,sigflowAgent/sigflow_teaching_core/rag/unified.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,'gemma_dense',agent-config
+CFG-0303,MemoryConfig.data_dir,Path,待核实,sigflowAgent/ua10_module/src/ua10/config.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,必填,agent-config
+CFG-0304,MemoryConfig.embedding_model_path,Path | None,待核实,sigflowAgent/ua10_module/src/ua10/config.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,None,agent-config
+CFG-0305,MemoryConfig.backend,"Literal['simple', 'lightmem']",待核实,sigflowAgent/ua10_module/src/ua10/config.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,'simple',agent-config
+CFG-0306,MemoryConfig.default_token_budget,int,待核实,sigflowAgent/ua10_module/src/ua10/config.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,1024,agent-config
+CFG-0307,MemoryConfig.enable_real_api,bool,待核实,sigflowAgent/ua10_module/src/ua10/config.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,False,agent-config
+CFG-0308,MemoryConfig.allow_experimental_lightmem,bool,待核实,sigflowAgent/ua10_module/src/ua10/config.py,1229-v1,active,,,按声明和对应回归核验,CI-09,,False,agent-config
+CFG-0309,--runtime-dir,append,待核实,tools/check_pe_import_names.py,1229-v1,active,ap,,按声明和对应回归核验,CI-09,,[],cli-python
+CFG-0310,--extra-search-dir,append,待核实,tools/check_pe_import_names.py,1229-v1,active,ap,,按声明和对应回归核验,CI-09,,[],cli-python
+CFG-0311,--binary,append,待核实,tools/check_pe_import_names.py,1229-v1,active,ap,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0312,--system-dir,str,待核实,tools/check_pe_import_names.py,1229-v1,active,ap,,按声明和对应回归核验,CI-09,,str(WIN_SYSTEM32),cli-python
+CFG-0313,--json-out,str,待核实,tools/check_pe_import_names.py,1229-v1,active,ap,,按声明和对应回归核验,CI-09,,None,cli-python
+CFG-0314,--output,Path,待核实,tools/package_agent_release.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0315,--python,str,待核实,tools/package_agent_release.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,sys.executable,cli-python
+CFG-0316,--wx-source,Path,待核实,tools/virtual/bootstrap_dependencies.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0317,--wx-build-lib,Path,待核实,tools/virtual/bootstrap_dependencies.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0318,--phase1,store_true,待核实,tools/virtual/build_reviewed_profiles.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,False,cli-python
+CFG-0319,--request,Path,待核实,tools/virtual/build_virtual_project.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0320,--result,Path,待核实,tools/virtual/build_virtual_project.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0321,--request,Path,待核实,tools/virtual/build_virtual_tracebridge.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0322,--result,Path,待核实,tools/virtual/build_virtual_tracebridge.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0323,--top,str,待核实,tools/virtual/export_ports.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0324,--output,Path,待核实,tools/virtual/export_ports.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0325,--verilator,Path,待核实,tools/virtual/export_ports.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,ROOT / 'tools/verilator/verilator-install/bin/verilator_bin_dbg.exe',cli-python
+CFG-0326,--yosys,Path,待核实,tools/virtual/export_ports.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,ROOT / 'external/fpga-tools/runtime/yosys/bin/yosys.exe',cli-python
+CFG-0327,--builder,Path,待核实,tools/virtual/export_ports.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,ROOT / 'build-m0/sigflow_port_manifest.exe',cli-python
+CFG-0328,sources,Path,待核实,tools/virtual/export_ports.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0329,--build-dir,Path,待核实,tools/virtual/verify_k2.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,ROOT / 'build-m0',cli-python
+CFG-0330,--distro,str,待核实,tools/virtual/verify_k3_tsan.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,'Ubuntu-24.04',cli-python
+CFG-0331,--build-dir,Path,待核实,tools/virtual/verify_k45_real.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,ROOT / 'build-m0',cli-python
+CFG-0332,--build-dir,Path,待核实,tools/virtual/verify_legacy_jobs.py,1229-v1,active,parser,,按声明和对应回归核验,CI-09,,ROOT / 'build-m0',cli-python
+CFG-0333,--build-dir,Path,待核实,tools/virtual/verify_phase1.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,ROOT / 'build-m0',cli-python
+CFG-0334,--mode,str,待核实,tools/virtual/verify_phase1.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0335,--build-dir,Path,待核实,tools/virtual/verify_phase1_gui.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0336,--gui,Path,待核实,tools/virtual/verify_phase1_gui.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0337,--build-dir,Path,待核实,tools/virtual/verify_phase2.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,ROOT / 'build-m0',cli-python
+CFG-0338,--mode,str,待核实,tools/virtual/verify_phase2.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0339,--build-dir,Path,待核实,tools/virtual/verify_phase2_gui.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0340,--gui,Path,待核实,tools/virtual/verify_phase2_gui.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0341,--build-dir,Path,待核实,tools/virtual/verify_phase3.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0342,--mode,str,待核实,tools/virtual/verify_phase3.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0343,--build-dir,Path,待核实,tools/virtual/verify_phase3_gui.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0344,--gui,Path,待核实,tools/virtual/verify_phase3_gui.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0345,--build-dir,Path,待核实,tools/virtual/verify_phase4.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0346,--mode,str,待核实,tools/virtual/verify_phase4.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0347,--build-dir,Path,待核实,tools/virtual/verify_phase4_gui.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0348,--gui,Path,待核实,tools/virtual/verify_phase4_gui.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0349,--build-dir,Path,待核实,tools/virtual/verify_phase5.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0350,--mode,str,待核实,tools/virtual/verify_phase5.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0351,--build-dir,Path,待核实,tools/virtual/verify_phase5_gui.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0352,--gui,Path,待核实,tools/virtual/verify_phase5_gui.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0353,--build-dir,Path,待核实,tools/virtual/verify_u1_gui.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0354,--gui,Path,待核实,tools/virtual/verify_u1_gui.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0355,--config,Path,待核实,tools/virtual/virtual_teaching_service.py,1229-v1,active,p,,按声明和对应回归核验,CI-09,,必填,cli-python
+CFG-0356,-Destination,String,待核实,tools/build_windows_wx_sdk.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,'',cli-ps
+CFG-0357,-Root,String,待核实,tools/check_portability.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,'',cli-ps
+CFG-0358,-Baseline,SwitchParameter,待核实,tools/check_portability.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,False,cli-ps
+CFG-0359,-MaxDetails,Int32,待核实,tools/check_portability.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,20,cli-ps
+CFG-0360,-Yosys,String,待核实,tools/compare_debug_integration_resources.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""""",cli-ps
+CFG-0361,-Nextpnr,String,待核实,tools/compare_debug_integration_resources.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""""",cli-ps
+CFG-0362,-GowinPack,String,待核实,tools/compare_debug_integration_resources.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""""",cli-ps
+CFG-0363,-RepositoryRoot,String,待核实,tools/prepare_nextpnr_runtime.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,(Split-Path -Parent $PSScriptRoot),cli-ps
+CFG-0364,-BuildDirectory,String,待核实,tools/prepare_nextpnr_runtime.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,'external\fpga-tools\build\nextpnr-gowin-vs-default',cli-ps
+CFG-0365,-RepositoryRoot,String,待核实,tools/prepare_yosys_runtime.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,(Split-Path -Parent $PSScriptRoot),cli-ps
+CFG-0366,-VsDevCmd,String,待核实,tools/run_debug_ci.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""D:\Program_Files\VS2022\Common7\Tools\VsDevCmd.bat""",cli-ps
+CFG-0367,-Yosys,String,待核实,tools/run_multiclock_rtl_check.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""external\fpga-tools\runtime\yosys\bin\yosys.exe""",cli-ps
+CFG-0368,-OutputDirectory,String,待核实,tools/run_multiclock_rtl_check.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""out\multiclock_rtl_check""",cli-ps
+CFG-0369,-Port,String,待核实,tools/run_tracebridge_hardware_negative_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""COM7""",cli-ps
+CFG-0370,-Baud,Int32,待核实,tools/run_tracebridge_hardware_negative_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,921600,cli-ps
+CFG-0371,-Bitstream,String,待核实,tools/run_tracebridge_hardware_negative_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""out/full_17_18.fs""",cli-ps
+CFG-0372,-TimeoutMs,Int32,待核实,tools/run_tracebridge_hardware_negative_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,1000,cli-ps
+CFG-0373,-Program,SwitchParameter,待核实,tools/run_tracebridge_hardware_negative_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,False,cli-ps
+CFG-0374,-Port,String,待核实,tools/run_tracebridge_hardware_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""COM7""",cli-ps
+CFG-0375,-Baud,Int32,待核实,tools/run_tracebridge_hardware_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,921600,cli-ps
+CFG-0376,-Bitstream,String,待核实,tools/run_tracebridge_hardware_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""out/full_17_18.fs""",cli-ps
+CFG-0377,-Program,SwitchParameter,待核实,tools/run_tracebridge_hardware_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,False,cli-ps
+CFG-0378,-Board,String,待核实,tools/run_tracebridge_hardware_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""tangnano9k""",cli-ps
+CFG-0379,-TimeoutMs,Int32,待核实,tools/run_tracebridge_hardware_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,1000,cli-ps
+CFG-0380,-ExpectedDepth,Int32,待核实,tools/run_tracebridge_hardware_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,1024,cli-ps
+CFG-0381,-ExpectedWidth,Int32,待核实,tools/run_tracebridge_hardware_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,32,cli-ps
+CFG-0382,-ReadCount,Int32,待核实,tools/run_tracebridge_hardware_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,-1,cli-ps
+CFG-0383,-Decimation,Int32,待核实,tools/run_tracebridge_hardware_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,1,cli-ps
+CFG-0384,-SyncCalibrate,SwitchParameter,待核实,tools/run_tracebridge_hardware_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,False,cli-ps
+CFG-0385,-VerifyDemoWaveform,SwitchParameter,待核实,tools/run_tracebridge_hardware_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,False,cli-ps
+CFG-0386,-Verilator,String,待核实,tools/run_tracebridge_multiclock_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""""",cli-ps
+CFG-0387,-OutputDirectory,String,待核实,tools/run_tracebridge_multiclock_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""out\tracebridge_multiclock_smoke""",cli-ps
+CFG-0388,-Verilator,String,待核实,tools/run_tracebridge_replay_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""""",cli-ps
+CFG-0389,-OutputDirectory,String,待核实,tools/run_tracebridge_replay_smoke.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,"""out\tracebridge_replay_smoke""",cli-ps
+CFG-0390,-MingwRoot,String,待核实,tools/virtual/configure_windows.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,'E:/sigflow_fpga/toolchain/mingw64',cli-ps
+CFG-0391,-CMake,String,待核实,tools/virtual/configure_windows.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,'',cli-ps
+CFG-0392,-BuildDir,String,待核实,tools/virtual/configure_windows.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,'build-m0',cli-ps
+CFG-0393,-Action,String,待核实,tools/windows.ps1,1229-v1,active,,,按声明和对应回归核验,CI-09,,'build',cli-ps
+CFG-0394,--local-wx,flag,待核实,helper.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,,随项目,cli-sh
+CFG-0395,--system-wx,flag,待核实,helper.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,,随项目,cli-sh
+CFG-0396,BUILD_DIR,path,待核实,helper.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,,build-diag,cli-sh
+CFG-0397,BIN,path,待核实,tools/smoke_linux.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,,build-linux/sigflow,cli-sh
+CFG-0398,DUR,seconds,待核实,tools/smoke_linux.sh,1229-v1,active,,,按声明和对应回归核验,CI-09,,20,cli-sh

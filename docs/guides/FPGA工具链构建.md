@@ -151,8 +151,8 @@ tools/build_yosys_msys2.sh
 `make install PREFIX=external/fpga-tools/runtime/yosys` → 拷 MinGW 运行时 DLL →
 **自检 `help connect`**，不通过即报错退出。
 
-可覆盖的环境变量：`YOSYS_REF`（默认 `v0.49`）、`YOSYS_SRC_DIR`、
-`SIGFLOW_FPGA_RUNTIME_DIR`、`YOSYS_JOBS`、`YOSYS_FORCE`。
+可覆盖的环境变量：`SIGFLOW_YOSYS_TAG`（默认 `v0.49`）、`SIGFLOW_YOSYS_SRC_DIR`、
+`SIGFLOW_FPGA_RUNTIME_DIR`、`SIGFLOW_YOSYS_JOBS`、`SIGFLOW_YOSYS_FORCE`。
 
 ### 校验
 

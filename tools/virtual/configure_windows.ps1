@@ -14,10 +14,10 @@ $env:TMP = $taskTemp
 $wxRoot = Join-Path $projectRoot '3rd/wx-mingw'
 $cmakeArgs = @('-S', $projectRoot, '-B', (Join-Path $projectRoot $BuildDir), '-G', 'MinGW Makefiles',
     "-DCMAKE_TOOLCHAIN_FILE=$projectRoot/cmake/toolchains/mingw-gcc.cmake",
-    "-DMINGW_ROOT=$MingwRoot", "-DCMAKE_MAKE_PROGRAM=$MingwRoot/bin/mingw32-make.exe",
+    "-DSIGFLOW_MINGW_ROOT=$MingwRoot", "-DCMAKE_MAKE_PROGRAM=$MingwRoot/bin/mingw32-make.exe",
     '-DCMAKE_BUILD_TYPE=Release', '-DSIGFLOW_USE_LOCAL_WX=OFF', '-DSIGFLOW_FETCH_WX=OFF',
     '-DSIGFLOW_ALLOW_FETCH=OFF', "-DSIGFLOW_WX_ROOT=$wxRoot",
     "-DSIGFLOW_WX_CONFIG_DIR=$wxRoot/lib/wx/include/msw-unicode-3.2", "-DSIGFLOW_WX_LIB_DIR=$wxRoot/lib",
-    '-DSIGFLOW_BUILD_DEEPSEEK_PLUGIN=OFF', '-DSIGFLOW_EMBED_LOCAL_MODEL=OFF')
+    '-DSIGFLOW_EMBED_LOCAL_MODEL=OFF')
 & $CMake @cmakeArgs
 if ($LASTEXITCODE -ne 0) { throw "CMake configure failed: $LASTEXITCODE" }

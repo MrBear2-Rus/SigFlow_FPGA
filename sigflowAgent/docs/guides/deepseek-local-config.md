@@ -26,13 +26,15 @@ status 只显示是否配置、有效模型和来源，不显示完整或部分 
 
 `DeepSeekProvider.from_settings()` 的来源规则：
 
-1. 若进程中存在任一 DEEPSEEK_API_KEY、DEEPSEEK_MODEL、DEEPSEEK_BASE_URL 变量，整套使用环境配置；不与本机存储混合。配置不完整时明确失败。
-2. 上述变量都不存在时，读取当前用户加密文件。
-3. 缺配置或解密失败不调用网络。既有 `from_env()` 仍严格只读环境，语义不变。
+1. 优先整组使用 `SIGFLOW_EDU_MODEL_PROVIDER=deepseek`、`SIGFLOW_EDU_MODEL_API_KEY`、`SIGFLOW_EDU_MODEL_NAME`、`SIGFLOW_EDU_MODEL_BASE_URL=https://api.deepseek.com`。任一新键存在即不混入旧键。
+2. 仅当新组不存在时兼容以下已弃用名称。若进程中存在任一 DEEPSEEK_API_KEY、DEEPSEEK_MODEL、DEEPSEEK_BASE_URL 变量，整套使用环境配置；不与本机存储混合。配置不完整时明确失败。
+3. 上述变量都不存在时，读取当前用户加密文件。
+4. 缺配置或解密失败不调用网络。既有 `from_env()` 仍严格只读环境，语义不变。
 
 使用保存文件前，如存在旧的环境配置，可在当前终端清除这些变量：
 
 ```powershell
+Remove-Item Env:SIGFLOW_EDU_MODEL_PROVIDER,Env:SIGFLOW_EDU_MODEL_API_KEY,Env:SIGFLOW_EDU_MODEL_NAME,Env:SIGFLOW_EDU_MODEL_BASE_URL -ErrorAction SilentlyContinue
 Remove-Item Env:DEEPSEEK_API_KEY -ErrorAction SilentlyContinue
 Remove-Item Env:DEEPSEEK_MODEL -ErrorAction SilentlyContinue
 Remove-Item Env:DEEPSEEK_BASE_URL -ErrorAction SilentlyContinue

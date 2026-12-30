@@ -477,7 +477,7 @@ Error VerilatorSimulator::startJob(const JobRequest& request, JobContext& ctx) {
         ToolQuery query;
         query.name = "verilator_bin";
         query.alternativeNames = {"verilator_bin_dbg", "verilator"};
-        query.environmentVariables = {"VERILATOR_BIN", "SIGFLOW_VERILATOR"};
+        query.environmentVariables = {"SIGFLOW_VERILATOR", "VERILATOR_BIN"};
         query.searchPath = true;
         const ToolResolution resolution = DefaultToolchain().Resolve(query);
         if (!resolution.found) {

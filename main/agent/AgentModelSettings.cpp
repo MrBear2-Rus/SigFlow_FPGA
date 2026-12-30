@@ -6,7 +6,6 @@
 #include <cctype>
 #include <cstdlib>
 #include <fstream>
-#include <initializer_list>
 #include <iterator>
 #include <memory>
 #include <vector>
@@ -36,14 +35,6 @@ bool EnvPresent(const char* name) { return std::getenv(name) != nullptr; }
 std::string EnvValue(const char* name) {
     const char* value = std::getenv(name);
     return value == nullptr ? std::string() : std::string(value);
-}
-
-std::string FirstEnvValue(std::initializer_list<const char*> names) {
-    for (const char* name : names) {
-        const std::string value = EnvValue(name);
-        if (!value.empty()) return value;
-    }
-    return std::string();
 }
 
 bool PrintableAscii(const std::string& value, std::size_t maxLength) {
@@ -315,16 +306,17 @@ bool AgentModelSettings::Validate(const ModelSettings& settings, std::string* er
 ModelSettings AgentModelSettings::Load(const std::filesystem::path& appDataRoot) {
     ModelSettings settings;
 
-    const bool anyEnvironment =
+    const bool unified =
         EnvPresent("SIGFLOW_EDU_MODEL_PROVIDER") || EnvPresent("SIGFLOW_EDU_MODEL_API_KEY") ||
-        EnvPresent("SIGFLOW_EDU_MODEL_BASE_URL") || EnvPresent("SIGFLOW_EDU_MODEL_NAME") ||
+        EnvPresent("SIGFLOW_EDU_MODEL_BASE_URL") || EnvPresent("SIGFLOW_EDU_MODEL_NAME");
+    const bool anyEnvironment = unified ||
         EnvPresent("DEEPSEEK_API_KEY") || EnvPresent("DEEPSEEK_MODEL") ||
         EnvPresent("DEEPSEEK_BASE_URL");
     if (anyEnvironment) {
         settings.source = ModelConfigSource::Environment;
-        settings.apiKey = FirstEnvValue({"SIGFLOW_EDU_MODEL_API_KEY", "DEEPSEEK_API_KEY"});
-        settings.model = FirstEnvValue({"SIGFLOW_EDU_MODEL_NAME", "DEEPSEEK_MODEL"});
-        settings.baseUrl = FirstEnvValue({"SIGFLOW_EDU_MODEL_BASE_URL", "DEEPSEEK_BASE_URL"});
+        settings.apiKey = EnvValue(unified ? "SIGFLOW_EDU_MODEL_API_KEY" : "DEEPSEEK_API_KEY");
+        settings.model = EnvValue(unified ? "SIGFLOW_EDU_MODEL_NAME" : "DEEPSEEK_MODEL");
+        settings.baseUrl = EnvValue(unified ? "SIGFLOW_EDU_MODEL_BASE_URL" : "DEEPSEEK_BASE_URL");
         if (settings.model.empty() && !settings.apiKey.empty()) settings.model = kDefaultModel;
         if (settings.baseUrl.empty() && !settings.apiKey.empty()) settings.baseUrl = kDefaultBaseUrl;
         std::string error;

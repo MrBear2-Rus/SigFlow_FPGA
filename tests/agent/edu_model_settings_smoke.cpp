@@ -152,6 +152,15 @@ int main() {
           "environment values are used as a whole");
     ClearModelEnvironment();
 
+    SetEnv("DEEPSEEK_API_KEY", GoodSettings().apiKey.c_str());
+    SetEnv("DEEPSEEK_MODEL", "legacy-model");
+    loaded = agent::AgentModelSettings::Load(root);
+    Check(loaded.configured() && loaded.model == "legacy-model", "legacy group works alone");
+    SetEnv("SIGFLOW_EDU_MODEL_NAME", "preferred");
+    loaded = agent::AgentModelSettings::Load(root);
+    Check(loaded.apiKey.empty() && loaded.model == "preferred", "do not mix credential groups");
+    ClearModelEnvironment();
+
     std::cout << "clear\n";
     Check(agent::AgentModelSettings::Clear(root, &error), "clear succeeds");
     Check(!std::filesystem::exists(store), "clear removes the store file");

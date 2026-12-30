@@ -6,7 +6,7 @@ SigFlow FPGA 是带图形界面的 FPGA 开发工作区，包含 RTL 编辑、�
 
 当前受支持的构建方式是 **CMake + GCC**：Windows 使用 MinGW-w64，Linux 使用系统 GCC。项目的 CMake 配置会拒绝非 GCC 编译器；旧的 Visual Studio/MSVC 工程不作为当前构建入口。
 
-请先按 [完整构建指南](docs/BUILD.md) 准备依赖包和 wxWidgets，再运行对应平台的配置与构建命令。Windows 的基本流程如下（路径请替换为本机实际位置）：
+请先按 [完整构建指南](docs/guides/build.md) 准备依赖包和 wxWidgets，再运行对应平台的配置与构建命令。Windows 的基本流程如下（路径请替换为本机实际位置）：
 
 ```powershell
 Expand-Archive -Force 3rd.zip .
@@ -17,7 +17,7 @@ $mingwRoot = "E:/path/to/mingw64"
 $wxRoot = "E:/path/to/repo/3rd/wx-mingw"
 cmake -S . -B build-gcc -G "MinGW Makefiles" `
   -DCMAKE_TOOLCHAIN_FILE="cmake/toolchains/mingw-gcc.cmake" `
-  -DMINGW_ROOT="$mingwRoot" `
+  -DSIGFLOW_MINGW_ROOT="$mingwRoot" `
   -DSIGFLOW_USE_LOCAL_WX=OFF `
   -DSIGFLOW_WX_ROOT="$wxRoot" `
   -DSIGFLOW_WX_CONFIG_DIR="$wxRoot/debug/lib/mswud" `
@@ -35,8 +35,5 @@ Windows 构建还需要项目负责人分发的 MinGW 版 wxWidgets；解压位�
 - **目录结构、命名规范与配置项登记**：[`docs/project/README.md`](docs/project/README.md) · [`docs/project/configuration-items.csv`](docs/project/configuration-items.csv)
 - **构建与调试指南**：[`docs/guides/README.md`](docs/guides/README.md)（主构建指南：[`docs/guides/build.md`](docs/guides/build.md)）
 - **跨模块接口索引**：[`docs/interfaces/README.md`](docs/interfaces/README.md)
-## 文档入口
-
-- [完整构建指南](docs/BUILD.md)：Windows（MinGW-w64 GCC）与 Linux 构建、依赖准备、运行与测试命令。
 - [教育版 Agent 规范](docs/edu-agent/sigflow/spec.md)：教育版 Agent 集成规范与契约说明。
 - [TraceBridge 硬件调试设计](docs/SigFlow-TraceBridge-Design.md)：Tang Nano 9K 板级抓波与软硬波形对齐指南。

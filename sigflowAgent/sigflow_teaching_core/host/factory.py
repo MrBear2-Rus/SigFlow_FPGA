@@ -4,7 +4,7 @@ import os
 
 from ..clients.gateway import GatewayClient, GatewayConfig
 from ..context.gateway_report import GatewayReportSource
-from ..deepseek import DeepSeekProvider
+from ..deepseek import DeepSeekProvider, model_environment_present
 from ..domain import EvidenceError, ProviderError
 from ..loop import TeachingLoop
 from ..contracts.plan import build_plan_card
@@ -140,7 +140,7 @@ def make_factory(gateway: GatewayConfig, *, anchors=(), evidence_origin='tool', 
     factory.pattern_provider = pattern_provider
     factory.model_available = provider is not None
     factory.model_source = (
-        os.environ.get('SIGFLOW_EDU_MODEL_CONFIG_SOURCE', 'environment')
+        os.environ.get('SIGFLOW_EDU_MODEL_CONFIG_SOURCE', 'environment' if model_environment_present() else 'encrypted_file')
         if provider is not None else 'none')
     factory.model_reason = 'configured' if provider is not None else model_reason
     factory.model_secrets = (provider.config.api_key,) if provider is not None else ()

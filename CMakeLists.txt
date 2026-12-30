@@ -14,7 +14,7 @@ set(SIGFLOW_WX_ROOT "${SIGFLOW_3RD_DIR}/wxWidgets-3.2.9" CACHE PATH
     "Prebuilt wxWidgets root (fallback)")
 set(SIGFLOW_WX_SRC "${SIGFLOW_3RD_DIR}/wxWidgets-src" CACHE PATH
     "wxWidgets source tree for a local (from-source) build")
-set(MINGW_ROOT "" CACHE PATH "MinGW installation root used for GCC runtime DLLs")
+include(cmake/ConfigAliases.cmake)
 
 # ---------------------------------------------------------------------------
 # 第三方获取策略（方案 C：本地优先 → 系统 → FetchContent 兜底）
@@ -152,8 +152,6 @@ else()
     set(SIGFLOW_WX_LIB_DIR "")
 
     if(NOT SIGFLOW_WX_LOCAL)
-        # 注意：必须包含 net —— wxWebRequest 在 wxNet（net/webrequest.cpp），
-        # DeepSeek 插件用到它；缺了会导致插件链接时报 wxWebRequest 未定义。
         find_package(wxWidgets REQUIRED COMPONENTS core base aui stc gl xml net)
         include(${wxWidgets_USE_FILE})
     endif()
@@ -187,7 +185,7 @@ if(SIGFLOW_WX_LOCAL)
     set(wxBUILD_TESTS OFF CACHE BOOL "" FORCE)
     set(wxBUILD_PRECOMP OFF CACHE BOOL "" FORCE)
     set(wxUSE_OPENGL ON CACHE BOOL "" FORCE)
-    # DeepSeek 插件走 wxWebRequest，但这里**不要**强设 wxUSE_WEBREQUEST：
+    # 这里**不要**强设 wxUSE_WEBREQUEST：
     # wx 会在有后端时自动开启（Windows=WinHTTP；Linux=libcurl，需 libcurl 开发包），
     # 无后端时自动关闭。强行 set(... CACHE ... FORCE) 会触发 wx 的
     # wx_option_force_value 报 "FORCE specified without CACHE"（见 build/cmake/functions.cmake）。
@@ -730,15 +728,15 @@ function(agui_copy_runtime_dlls target)
         endforeach()
     endif()
 
-    if(MINGW_ROOT)
+    if(SIGFLOW_MINGW_ROOT)
         foreach(_agui_mingw IN ITEMS
             libgcc_s_seh-1.dll
             libstdc++-6.dll
             libwinpthread-1.dll)
-            if(EXISTS "${MINGW_ROOT}/bin/${_agui_mingw}")
+            if(EXISTS "${SIGFLOW_MINGW_ROOT}/bin/${_agui_mingw}")
                 add_custom_command(TARGET ${target} POST_BUILD
                     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                        "${MINGW_ROOT}/bin/${_agui_mingw}"
+                        "${SIGFLOW_MINGW_ROOT}/bin/${_agui_mingw}"
                         "$<TARGET_FILE_DIR:${target}>/")
             endif()
         endforeach()
@@ -1116,8 +1114,7 @@ endif()
 # 双版本（Edu/Pro）与可选插件
 #
 # 单代码库、双构建目标：SIGFLOW_EDITION 先落地"版本标识"（编译期宏
-# SIGFLOW_EDITION），后续特性开关/发布包按它分化。DeepSeek AI 助手为
-# 两版共享能力，由 SIGFLOW_BUILD_DEEPSEEK_PLUGIN 控制是否装配。
+# SIGFLOW_EDITION），后续特性开关/发布包按它分化。
 # ---------------------------------------------------------------------------
 set(SIGFLOW_EDITION "dev" CACHE STRING "产品版本：edu | pro | dev（同一代码库、双构建目标）")
 set_property(CACHE SIGFLOW_EDITION PROPERTY STRINGS edu pro dev)
@@ -1126,6 +1123,9 @@ message(STATUS "[edition] ${SIGFLOW_EDITION}")
 
 
 
+# The separately distributed RTL workspace is absent from a Git-only checkout.
+option(SIGFLOW_BUILD_RTL_VIEWER "Build the Lab_Bear2 RTL engine, viewer and dependent tools" ON)
+if(SIGFLOW_BUILD_RTL_VIEWER)
 # ---------------------------------------------------------------- rtlviewer
 # Standalone RTL schematic viewer: load a .v, synthesize with the bundled yosys,
 # draw the netlist as a schematic.  See Lab_Bear2/RTL_Viewer_Bear2/src/main.cpp and
@@ -1211,8 +1211,8 @@ endif()
 # Verilog Project Atlas is a separate read-only project understanding workbench.  It
 # consumes the same versioned JSON context as the loopback Agent API and reuses the
 # wxGL batching/text-atlas renderer as a backend, with a wx software fallback.
-option(SIGFLOW_VERILOG_ATLAS "Build the Verilog Project Atlas desktop application" ON)
-if(SIGFLOW_VERILOG_ATLAS AND WIN32 AND TARGET wx::core AND TARGET wx::base)
+option(SIGFLOW_BUILD_VERILOG_ATLAS "Build the Verilog Project Atlas desktop application" ON)
+if(SIGFLOW_BUILD_VERILOG_ATLAS AND WIN32 AND TARGET wx::core AND TARGET wx::base)
     add_library(atlas-scene STATIC
         "${CMAKE_CURRENT_SOURCE_DIR}/Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/src/u9p_scene.cpp")
     target_include_directories(atlas-scene PUBLIC
@@ -1255,7 +1255,7 @@ if(SIGFLOW_VERILOG_ATLAS AND WIN32 AND TARGET wx::core AND TARGET wx::base)
             endif()
         endforeach()
     endif()
-elseif(SIGFLOW_VERILOG_ATLAS AND NOT WIN32)
+elseif(SIGFLOW_BUILD_VERILOG_ATLAS AND NOT WIN32)
     message(STATUS "Verilog Atlas is currently Windows-only because it reuses the WGL-backed SigFlow wxGL canvas")
 endif()
 
@@ -1682,6 +1682,8 @@ list(APPEND SIGFLOW_U2_TEST_TARGETS graph-edit-u2_behavior_ast_test)
 if(SIGFLOW_BUILD_TESTS)
     add_test(NAME graph-edit-u2_behavior_ast_test COMMAND graph-edit-u2_behavior_ast_test)
 endif()
+
+endif() # SIGFLOW_BUILD_RTL_VIEWER
 
 # Audit the final app/plugin imports using only staged runtime DLLs and Windows.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/WindowsRuntimeAudit.cmake")

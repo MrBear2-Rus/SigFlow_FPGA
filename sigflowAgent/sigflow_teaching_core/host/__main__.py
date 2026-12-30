@@ -113,8 +113,9 @@ def main(argv=None, *, teaching_memory=None):
                           teaching_memory=teaching_memory)
         secrets = [bootstrap.gateway_token]
         secrets.extend(factory.model_secrets)
-        if os.environ.get('DEEPSEEK_API_KEY'):
-            secrets.append(os.environ['DEEPSEEK_API_KEY'])
+        for key in ('SIGFLOW_EDU_MODEL_API_KEY', 'DEEPSEEK_API_KEY'):
+            if os.environ.get(key):
+                secrets.append(os.environ[key])
         server = HostServer(runtime, bootstrap.ui_token, model_available=factory.model_available, secrets=secrets)
         ready = dict(type='ready', protocol=PROTOCOL, nonce=bootstrap.nonce,
                      port=server.server_port, agent_version=server.agent_version)

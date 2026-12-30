@@ -20,11 +20,11 @@
 #   tools/build_yosys_msys2.sh
 #
 # 可覆盖的环境变量：
-#   YOSYS_REF=v0.49        要构建的 tag/commit（默认 v0.49；建议与 cmake 里对齐）
-#   YOSYS_SRC_DIR=<dir>    源码目录（默认 <repo>/external/fpga-tools/src/yosys）
+#   SIGFLOW_YOSYS_TAG=v0.49        要构建的 tag/commit（默认 v0.49；建议与 cmake 里对齐）
+#   SIGFLOW_YOSYS_SRC_DIR=<dir>    源码目录（默认 <repo>/external/fpga-tools/src/yosys）
 #   SIGFLOW_FPGA_RUNTIME_DIR=<dir>  落位目录（默认 <repo>/external/fpga-tools/runtime）
-#   YOSYS_JOBS=<n>         并行任务数（默认 nproc）
-#   YOSYS_FORCE=1          已有源码时仍重新 fetch/checkout
+#   SIGFLOW_YOSYS_JOBS=<n>         并行任务数（默认 nproc）
+#   SIGFLOW_YOSYS_FORCE=1          已有源码时仍重新 fetch/checkout
 #
 # 退出码：0 = 成功且 connect 可用；非 0 = 失败
 set -u
@@ -32,11 +32,11 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-YOSYS_REF="${YOSYS_REF:-v0.49}"
-YOSYS_SRC_DIR="${YOSYS_SRC_DIR:-$REPO_ROOT/external/fpga-tools/src/yosys}"
+YOSYS_REF="${SIGFLOW_YOSYS_TAG:-${YOSYS_REF:-v0.49}}"
+YOSYS_SRC_DIR="${SIGFLOW_YOSYS_SRC_DIR:-${YOSYS_SRC_DIR:-$REPO_ROOT/external/fpga-tools/src/yosys}}"
 RUNTIME_DIR="${SIGFLOW_FPGA_RUNTIME_DIR:-$REPO_ROOT/external/fpga-tools/runtime}"
 STAGE="$RUNTIME_DIR/yosys"
-JOBS="${YOSYS_JOBS:-$(nproc 2>/dev/null || echo 4)}"
+JOBS="${SIGFLOW_YOSYS_JOBS:-${YOSYS_JOBS:-$(nproc 2>/dev/null || echo 4)}}"
 
 ok()   { printf '  [ OK ] %s\n' "$*"; }
 bad()  { printf '  [FAIL] %s\n' "$*"; }
@@ -79,7 +79,7 @@ ok "构建工具齐全"
 
 # --- 取源码（含 abc 子模块） ---
 if [ -d "$YOSYS_SRC_DIR/.git" ]; then
-    if [ "${YOSYS_FORCE:-0}" = "1" ]; then
+    if [ "${SIGFLOW_YOSYS_FORCE:-${YOSYS_FORCE:-0}}" = "1" ]; then
         note "重新 fetch $YOSYS_REF"
         git -C "$YOSYS_SRC_DIR" fetch --tags --force origin || note "fetch 失败（沿用本地已有提交）"
     fi
@@ -122,7 +122,7 @@ cd "$YOSYS_SRC_DIR" || die "无法进入源码目录"
 #     `abc::g_mutex`，会链接失败；线程头冲突已由上面的 abc 源码补丁解决。
 YOSYS_MAKE_FLAGS=(ENABLE_TCL=0 ENABLE_READLINE=0 ENABLE_PLUGINS=0)
 
-if [ "${YOSYS_FORCE:-0}" = "1" ] || ! grep -q '^CONFIG := msys2-64' Makefile.conf 2>/dev/null; then
+if [ "${SIGFLOW_YOSYS_FORCE:-${YOSYS_FORCE:-0}}" = "1" ] || ! grep -q '^CONFIG := msys2-64' Makefile.conf 2>/dev/null; then
     note "make config-msys2-64（ENABLE_TCL=0 ENABLE_READLINE=0 ENABLE_PLUGINS=0）"
     if ! make config-msys2-64 "${YOSYS_MAKE_FLAGS[@]}"; then
         note "config-msys2-64 不可用，回退 config-gcc"

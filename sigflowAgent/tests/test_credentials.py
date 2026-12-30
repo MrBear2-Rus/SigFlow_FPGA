@@ -17,6 +17,17 @@ class CredentialTests(unittest.TestCase):
         self.addCleanup(self.directory.cleanup)
         self.path=Path(self.directory.name)/'private'/'credentials.json'
 
+    def test_unified_environment_is_an_atomic_override(self):
+        from sigflow_teaching_core.deepseek import model_environment_present
+        env = dict(DEEPSEEK_API_KEY='fixture', DEEPSEEK_MODEL='old',
+                   SIGFLOW_EDU_MODEL_NAME='new')
+        with patch.dict(os.environ, env, clear=True):
+            self.assertTrue(model_environment_present())
+            with self.assertRaises(ProviderError):
+                DeepSeekProvider.from_settings()
+            os.environ['SIGFLOW_EDU_MODEL_API_KEY'] = 'fixture'
+            self.assertEqual(DeepSeekProvider.from_settings().config.model, 'new')
+
     def test_missing_file_does_not_make_a_network_request(self):
         from sigflow_teaching_core.credentials import load_config
         self.assertIsNone(load_config(self.path))
