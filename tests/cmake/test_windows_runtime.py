@@ -1,12 +1,14 @@
 """CMake runtime deployment regressions; run with Python unittest on Windows."""
+import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-MODULE = ROOT / "cmake/WindowsRuntime.cmake"
+MODULE = ROOT / "cmake/WindowsDllTargets.cmake"
 MAKE = Path(os.environ.get("SIGFLOW_TEST_MAKE", str(ROOT / "3rd/build-tools/mingw32-make.exe")))
 COMPILER = Path(os.environ.get("SIGFLOW_TEST_MINGW_ROOT", ROOT / "3rd/mingw-msvcrt/mingw64")) / "bin/g++.exe"
 
@@ -76,6 +78,24 @@ sigflow_add_runtime_stage(stage "${{CMAKE_BINARY_DIR}}/{config}" ${{dlls}})
         self.project('sigflow_add_runtime_stage(stage "${CMAKE_BINARY_DIR}" "${CMAKE_SOURCE_DIR}/missing.dll")\n')
         output = self.run_cmake("--build", self.build, "--target", "stage", ok=False)
         self.assertIn("missing.dll", output)
+
+    @unittest.skipUnless(COMPILER.exists(), "requires local GCC")
+    def test_audit_target_builds_app_and_checks_only_its_runtime_directory(self):
+        (self.root / "tools").mkdir()
+        shutil.copy(ROOT / "tools/check_pe_import_names.py", self.root / "tools")
+        (self.root / "main.cpp").write_text("int main() { return 0; }\n")
+        self.project(f'''set(CMAKE_CXX_COMPILER "{COMPILER.as_posix()}")
+enable_language(CXX)
+add_executable(probe main.cpp)
+target_link_options(probe PRIVATE -static)
+set_target_properties(probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${{CMAKE_BINARY_DIR}}/app bin")
+sigflow_add_runtime_audit(probe)
+''')
+        self.run_cmake("--build", self.build, "--target", "sigflow_check_runtime")
+        report = json.loads((self.build / "runtime-audit.json").read_text(encoding="utf-8"))
+        self.assertTrue(report["all_normal_static_checks_passed"])
+        self.assertEqual(report["mode"], "ISOLATED_NO_EXTRA_DIR")
+        self.assertEqual([Path(d) for d in report["runtime_dirs"]], [self.build / "app bin"])
 
     @unittest.skipUnless(COMPILER.exists(), "requires local GCC")
     def test_toolchain_uses_existing_mingw_make_name(self):

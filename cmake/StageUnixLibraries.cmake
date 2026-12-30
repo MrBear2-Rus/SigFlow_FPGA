@@ -1,5 +1,5 @@
 # =============================================================================
-# StageRuntimeLibs.cmake — 把 sigflow 的"系统侧"共享库依赖整体落位到 RUNPATH 目录
+# StageUnixLibraries.cmake — 把 sigflow 的"系统侧"共享库依赖整体落位到 RUNPATH 目录
 #
 # 背景（为什么需要这份"拷贝"）：
 #   sigflow 在构建机上链接的库来自系统路径（/usr/lib、/lib），运行期依赖
@@ -23,18 +23,18 @@
 #
 # 用法（cmake -P 脚本模式，通常由 sigflow 的 POST_BUILD 调用）：
 #   cmake -DBIN=<sigflow 可执行文件> -DDST=<落位 lib 目录> -DROOT=<项目根> \
-#         -P StageRuntimeLibs.cmake
+#         -P StageUnixLibraries.cmake
 # =============================================================================
 
 if(NOT DEFINED BIN OR NOT DEFINED DST OR NOT DEFINED ROOT)
     message(FATAL_ERROR
-        "用法: cmake -DBIN=<二进制> -DDST=<落位目录> -DROOT=<项目根> -P StageRuntimeLibs.cmake")
+        "用法: cmake -DBIN=<二进制> -DDST=<落位目录> -DROOT=<项目根> -P StageUnixLibraries.cmake")
 endif()
 
 find_program(LDD_EXE NAMES ldd)
 if(NOT LDD_EXE)
     # 非 Linux / 精简工具链：无 ldd 可用，静默跳过
-    message(STATUS "StageRuntimeLibs: 无 ldd，跳过运行库落位")
+    message(STATUS "StageUnixLibraries: 无 ldd，跳过运行库落位")
     return()
 endif()
 
@@ -107,10 +107,10 @@ foreach(_line IN LISTS _lines)
 
     execute_process(
         COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${_real}" "${DST}/${_soname}")
-    message(STATUS "StageRuntimeLibs: ${_soname} -> ${DST}")
+    message(STATUS "StageUnixLibraries: ${_soname} -> ${DST}")
     math(EXPR _staged "${_staged} + 1")
 endforeach()
 
 if(_staged EQUAL 0)
-    message(STATUS "StageRuntimeLibs: 全部依赖已就绪（${DST}）")
+    message(STATUS "StageUnixLibraries: 全部依赖已就绪（${DST}）")
 endif()

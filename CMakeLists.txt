@@ -369,7 +369,7 @@ if(SIGFLOW_EMBED_LOCAL_MODEL)
     if(_local_model_error OR NOT _local_model_url MATCHES "^https://api\\.deepseek\\.com(/v1)?$")
         message(FATAL_ERROR "Invalid local model endpoint")
     endif()
-    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/cmake/LocalModelConfig.h.in"
+    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/main/agent/LocalModelConfig.h.in"
                    "${CMAKE_CURRENT_BINARY_DIR}/generated/LocalModelConfig.h" @ONLY)
     target_include_directories(sigflow PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
     target_compile_definitions(sigflow PRIVATE SIGFLOW_EMBED_LOCAL_MODEL=1)
@@ -378,7 +378,7 @@ if(SIGFLOW_EMBED_LOCAL_MODEL)
 endif()
 
 if(WIN32)
-    target_sources(sigflow PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/cmake/sigflow.rc")
+    target_sources(sigflow PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/main/res/sigflow.rc")
 endif()
 
 target_include_directories(sigflow PRIVATE
@@ -478,7 +478,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/rtl")
 endif()
 
 if(WIN32)
-    include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/WindowsRuntime.cmake")
+    include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/WindowsDllTargets.cmake")
     sigflow_gcc_runtime(SIGFLOW_GCC_RUNTIME_DLLS)
     set(SIGFLOW_RUNTIME_DLLS ${SIGFLOW_GCC_RUNTIME_DLLS})
     set(SIGFLOW_RUNTIME_DEPENDENCIES)
@@ -521,7 +521,7 @@ if(WIN32)
     # non-fatal so normal/restricted machines still build.
     add_custom_command(TARGET sigflow POST_BUILD
         COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:sigflow>"
-                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/WindowsIntegrity.cmake"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ResetExeIntegrity.cmake"
         COMMENT "Resetting the sigflow.exe Windows integrity label")
 endif()
 
@@ -680,7 +680,7 @@ if(WIN32 AND TARGET eda_agent_gateway AND SIGFLOW_BUILD_TESTS AND SIGFLOW_BUILD_
     list(FILTER _agent_gui_sources INCLUDE REGEX "/agent/gui/(AgentWorkspace|AgentNavigation|AgentLearningPath|AgentLayoutPolicy|AgentRichText|AgentConversation|AgentSupport|AgentSubmit|AgentComposer|AgentIcons|AgentViewModel|AgentControls|AgentTokens)\\.cpp$")
     add_executable(edu_native_reading_smoke
         tests/agent/edu_native_reading_smoke.cpp
-        cmake/sigflow.rc
+        main/res/sigflow.rc
         main/ui/UiTheme.cpp
         ${_agent_gui_sources})
     get_target_property(_agent_gui_includes sigflow INCLUDE_DIRECTORIES)
@@ -1095,7 +1095,7 @@ endif()
 # 运行环境都装了——典型是 openKylin 的 KARE 沙箱终端，/usr 是独立快照，
 # 启动即报 "cannot open shared object file: libXXX.so.N"。
 # 链接后对二进制做一次 ldd，把非基础、非项目内的依赖整体拷进 RUNPATH
-# 指向的目录（见 cmake/StageRuntimeLibs.cmake），使 build 产物自洽。
+# 指向的目录（见 cmake/StageUnixLibraries.cmake），使 build 产物自洽。
 # =============================================================================
 set(SIGFLOW_RUNTIME_LIBS_DIR
     "${CMAKE_CURRENT_SOURCE_DIR}/external/fpga-tools/runtime/deps/sigflow-libs"
@@ -1115,7 +1115,7 @@ if(UNIX)
                 -DBIN=$<TARGET_FILE:sigflow>
                 -DDST=${SIGFLOW_RUNTIME_LIBS_DIR}
                 -DROOT=${CMAKE_CURRENT_SOURCE_DIR}
-                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/StageRuntimeLibs.cmake"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/StageUnixLibraries.cmake"
         COMMENT "[debug] 运行库自洽落位 -> ${SIGFLOW_RUNTIME_LIBS_DIR}"
         VERBATIM)
 endif()
@@ -1733,5 +1733,6 @@ endif()
 
 endif() # SIGFLOW_BUILD_RTL_VIEWER
 
-# Audit the final app/plugin imports using only staged runtime DLLs and Windows.
-include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/WindowsRuntimeAudit.cmake")
+if(WIN32)
+    sigflow_add_runtime_audit(sigflow)
+endif()

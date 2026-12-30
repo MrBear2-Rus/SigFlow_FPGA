@@ -59,6 +59,17 @@ function(sigflow_add_runtime_stage name destination)
     file(GENERATE OUTPUT "${_manifest}" CONTENT "${_content}")
     add_custom_target(${name}
         COMMAND "${CMAKE_COMMAND}" "-DMANIFEST=${_manifest}"
-            -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/StageWindowsRuntime.cmake"
+            -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/DeployWindowsDlls.cmake"
         VERBATIM COMMENT "Checking and repairing Windows runtime DLLs")
+endfunction()
+
+# Audit transitive imports of the linked executable without using ambient PATH.
+function(sigflow_add_runtime_audit target)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    add_custom_target(sigflow_check_runtime
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/check_pe_import_names.py"
+            --binary "$<TARGET_FILE:${target}>" --runtime-dir "$<TARGET_FILE_DIR:${target}>"
+            --json-out "${CMAKE_BINARY_DIR}/runtime-audit.json"
+        DEPENDS ${target} VERBATIM
+        COMMENT "Auditing transitive DLL imports without ambient Conda/PATH")
 endfunction()

@@ -92,8 +92,8 @@ CFG-0064,SIGFLOW_FPGA_RUNTIME_DIR,PATH,待核实,cmake/FpgaTools.cmake,1229-v1,a
 CFG-0065,SIGFLOW_LIBFTDI_URL,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,https://www.intra2net.com/en/developer/libftdi/download/libftdi1-1.5.tar.bz2,cmake
 CFG-0066,SIGFLOW_OPENFPGALOADER_URL,STRING,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,https://codeload.github.com/trabucayre/openFPGALoader/tar.gz/refs/tags/v1.1.1,cmake
 CFG-0067,SIGFLOW_MAKE,FILEPATH,待核实,cmake/FpgaTools.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
-CFG-0068,LDD_EXE,FILEPATH,待核实,cmake/StageRuntimeLibs.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
-CFG-0069,READELF_EXE,FILEPATH,待核实,cmake/StageRuntimeLibs.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0068,LDD_EXE,FILEPATH,待核实,cmake/StageUnixLibraries.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
+CFG-0069,READELF_EXE,FILEPATH,待核实,cmake/StageUnixLibraries.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,自动探测,cmake-find
 CFG-0070,CMAKE_C_COMPILER,FILEPATH,待核实,cmake/toolchains/mingw-gcc.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,${SIGFLOW_MINGW_ROOT}/bin/gcc.exe,cmake
 CFG-0071,CMAKE_CXX_COMPILER,FILEPATH,待核实,cmake/toolchains/mingw-gcc.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,${SIGFLOW_MINGW_ROOT}/bin/g++.exe,cmake
 CFG-0072,CMAKE_RC_COMPILER,FILEPATH,待核实,cmake/toolchains/mingw-gcc.cmake,1229-v1,active,,,按声明和对应回归核验,CI-04,,${SIGFLOW_MINGW_ROOT}/bin/windres.exe,cmake
