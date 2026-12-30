@@ -67,3 +67,11 @@ __pycache__/
 /tests/humanize/opentitan/monitor_review.md
 /tests/humanize/**/artifacts/
 /tests/humanize/**/resume/
+
+# Local example sessions, build products and the archived demo copy.
+/examples/**/.sigflow/
+/examples/tracebridge_tangnano9k.zip
+/examples/tracebridge_tangnano9k/yosys/
+/examples/tracebridge_tangnano9k/nextpnr/*.json
+/examples/tracebridge_tangnano9k/nextpnr/*.fs
+/examples/tracebridge_tangnano9k/nextpnr/*.log
