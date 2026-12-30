@@ -1,2 +1,0 @@
-4b831d4b7cd700be72dc2c8037f23955d603968a7f202d467e22e2eb11c277a9  tests/humannize/acceptance/manifest.schema.json
-795dd061865d90cc6280a098f83b7bf843caf90c0ab394fc2da74626b4651b17  tests/humannize/acceptance/validator.py

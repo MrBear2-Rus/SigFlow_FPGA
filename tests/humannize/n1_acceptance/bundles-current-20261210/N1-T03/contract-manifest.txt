@@ -1,3 +1,0 @@
-5a7d4a18462633e7835b07f15d2edb9d608252ce00874ea4603b099051c6140c  contracts/verification/v1/revision.schema.json
-4b831d4b7cd700be72dc2c8037f23955d603968a7f202d467e22e2eb11c277a9  tests/humannize/acceptance/manifest.schema.json
-943ea4c65fa4def88e5351da2686f24387227171b008feb61b587d7d3ea86a1c  tests/humannize/opentitan/frontend_status.json

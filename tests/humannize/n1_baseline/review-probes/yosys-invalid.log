@@ -1,6 +1,0 @@
-
--- Running command `read_verilog tests/humannize/n1_baseline/review-probes/invalid.v' --
-
-1. Executing Verilog-2005 frontend: tests/humannize/n1_baseline/review-probes/invalid.v
-Parsing Verilog input from `tests/humannize/n1_baseline/review-probes/invalid.v' to AST representation.
-tests/humannize/n1_baseline/review-probes/invalid.v:1: ERROR: syntax error, unexpected ';'

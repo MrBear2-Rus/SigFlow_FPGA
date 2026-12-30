@@ -1,7 +1,0 @@
-cmake: cmake version 4.3.1
-ctest: ctest version 4.3.1
-python: Python 3.13.7
-powershell: 7.7.0
-cxx: g++.exe (x86_64-posix-seh-rev0, Built by MinGW-W64 project) 12.2.0
-verilator: Verilator 5.052 2026-09-05 rev vUNKNOWN-built20260920-da6c24e
-git: git version 2.54.0.windows.1

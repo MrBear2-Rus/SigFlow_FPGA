@@ -1,2 +1,0 @@
-25860932df0be64ed1d3eb6a486d3283696e630e6e0aa35945cc4345e621fda6  contracts/pro-agent/v1/golden.json
-a5a9996e93440f2755fc4d5c36e1eda3d251a9132a1d72124fa0f22ffca3cec3  contracts/pro-agent/v1/scope_golden.json

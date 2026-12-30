@@ -51,3 +51,19 @@ __pycache__/
 
 # Lab_Bear2 is not Isabella's; keep local only, do not upload
 /Lab_Bear2/
+
+# Historical N1 runs and generated evidence. Keep the five hashed test
+# fixtures under n1_acceptance/bundles/N1-T*/ (including their logs).
+/tests/humannize/
+/tests/humanize/gates/
+/tests/humanize/n1_baseline/
+/tests/humanize/n1_acceptance/bundles-*/
+/tests/humanize/n1_acceptance/bundles/index.json
+/tests/humanize/n1_acceptance/bundles/README.md
+/tests/humanize/n1_acceptance/*_review/
+/tests/humanize/n1_acceptance/*_replay/
+/tests/humanize/n1_acceptance/graph_writeback_review.md
+/tests/humanize/n1_acceptance/独立重建复核.md
+/tests/humanize/opentitan/monitor_review.md
+/tests/humanize/**/artifacts/
+/tests/humanize/**/resume/

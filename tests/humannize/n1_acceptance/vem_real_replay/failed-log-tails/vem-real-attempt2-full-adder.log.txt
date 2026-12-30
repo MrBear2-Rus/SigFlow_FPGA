@@ -1,2 +1,0 @@
-full_adder: FAIL ¡ª 0/11 scenarios matched their expected outcome
-  evidence: E:/EDA_Race/Cangku/new/SigFlow_FPGA_Cmake/build-n1-source-proof-v2/vem-real-attempt2/artifacts/full_adder/20261210T121823.920200Z-3d099226

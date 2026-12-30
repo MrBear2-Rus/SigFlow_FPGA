@@ -1,2 +1,0 @@
-f54fcf46d6fd3294cf6a299fc44fb229f450357624035192cbd5a18fd66ca72d  tests/humannize/acceptance/entrypoints.md
-4b831d4b7cd700be72dc2c8037f23955d603968a7f202d467e22e2eb11c277a9  tests/humannize/acceptance/manifest.schema.json
