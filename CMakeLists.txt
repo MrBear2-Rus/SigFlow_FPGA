@@ -1693,6 +1693,44 @@ if(SIGFLOW_BUILD_TESTS)
     add_test(NAME graph-edit-u2_behavior_ast_test COMMAND graph-edit-u2_behavior_ast_test)
 endif()
 
+# ---------------------------------------------------------------------------
+# N1-T04: four negative-regression classes for the draft/acceptance fixes.
+#   * expandable candidate that changed behaviour must not claim equivalence
+#   * a failed configure must stay non-zero (no forced success exit)
+#   * an old equivalent:true receipt is downgraded to legacy_unverified
+#   * stale tokens / externally modified sources are refused on commit
+# The C++ driver covers the first, third and fourth class; the Python tests
+# cover configure failure and the runner/documentation contract.  PowerShell is
+# detected by the Python test (pwsh first, then powershell).
+# ---------------------------------------------------------------------------
+if(SIGFLOW_BUILD_TESTS)
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    add_test(NAME he9_n1_04_draft_behavior
+        COMMAND graph-edit-u2_draft_experience_test)
+    add_test(NAME he9_n1_04_transaction
+        COMMAND graph-edit-transaction-test)
+    add_test(NAME he9_n1_04_configure_failure
+        COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/humannize/n1_acceptance/test_configure_failure.py")
+    # These drivers create scratch trees under TEMP.  A host TEMP outside the
+    # workspace may be denied to child processes, so pin them to the build tree.
+    file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/n1-tmp")
+    set_tests_properties(
+        he9_n1_04_draft_behavior
+        he9_n1_04_transaction
+        he9_n1_04_configure_failure
+        PROPERTIES
+            LABELS "n1;n1-t04;negative"
+            ENVIRONMENT "TEMP=${CMAKE_BINARY_DIR}/n1-tmp;TMP=${CMAKE_BINARY_DIR}/n1-tmp")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/humannize/n1_acceptance/test_runner_contract.py")
+        add_test(NAME he9_n1_04_runner_contract
+            COMMAND "${Python3_EXECUTABLE}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/humannize/n1_acceptance/test_runner_contract.py")
+        set_tests_properties(he9_n1_04_runner_contract
+            PROPERTIES LABELS "n1;n1-t04;negative")
+    endif()
+endif()
+
 endif() # SIGFLOW_BUILD_RTL_VIEWER
 
 # Audit the final app/plugin imports using only staged runtime DLLs and Windows.

@@ -57,6 +57,9 @@ public:
                                    const std::string& actionId, const std::string& stateVersion,
                                    std::uint64_t ttlSeconds) const;
     Response RevokeGrant(const std::string& grantId) const;
+    Response IssueSimulationGrant(const std::string& projectId, std::uint64_t revision,
+                                  std::uint64_t maxSteps, std::uint64_t ttlSeconds) const;
+    Response RevokeSimulationGrant(const std::string& grantId) const;
     Response SubmitJob(const std::string& projectId, const std::string& grantId,
                        const std::string& snapshotId, const std::string& revision,
                        const std::string& planHash, const std::string& stepId,

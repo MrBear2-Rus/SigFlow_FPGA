@@ -329,32 +329,41 @@ std::string DebugOverlayBuilder::BuildMergedCst(
         }
     }
 
-    std::map<int, std::string> usedPins;
-    std::map<std::string, int> usedPorts;
-    const std::regex location(R"re(IO_LOC\s+"([^"]+)"\s+([0-9]+)\s*;)re");
+    std::map<std::string, std::string> usedPins;
+    std::map<std::string, std::string> usedPorts;
+    const std::regex location(R"re(IO_LOC\s+"([^"]+)"\s+([A-Za-z0-9]+)\s*;)re");
     for (std::sregex_iterator it(userCst.begin(), userCst.end(), location), end;
          it != end; ++it) {
         const std::string port = (*it)[1].str();
-        const int pin = std::stoi((*it)[2].str());
+        const std::string pin = (*it)[2].str();
         if (usedPorts.find(port) != usedPorts.end()) {
             error = "用户 CST 内部端口重复约束: " + port;
             return {};
         }
         const auto [pinIt, inserted] = usedPins.emplace(pin, port);
         if (!inserted) {
-            error = "用户 CST 内部管脚冲突: " + std::to_string(pin) + " 已被 " +
+            error = "用户 CST 内部管脚冲突: " + pin + " 已被 " +
                     pinIt->second + " 和 " + port + " 使用";
             return {};
         }
         usedPorts.emplace(port, pin);
     }
-    const std::pair<const char*, int> debugPins[] = {
-        {"dbg_rx", contract.transport.rxPin},
-        {"dbg_tx", contract.transport.txPin},
-        {"dbg_rst_n", contract.transport.rstPin}
+    const std::string rxLoc = !contract.transport.rxBall.empty()
+        ? contract.transport.rxBall
+        : (contract.transport.rxPin > 0 ? std::to_string(contract.transport.rxPin) : std::string());
+    const std::string txLoc = !contract.transport.txBall.empty()
+        ? contract.transport.txBall
+        : (contract.transport.txPin > 0 ? std::to_string(contract.transport.txPin) : std::string());
+    const std::string rstLoc = contract.transport.rstPin > 0
+        ? std::to_string(contract.transport.rstPin)
+        : std::string();
+    const std::pair<const char*, std::string> debugPins[] = {
+        {"dbg_rx", rxLoc},
+        {"dbg_tx", txLoc},
+        {"dbg_rst_n", rstLoc}
     };
     for (const auto& [port, pin] : debugPins) {
-        if (pin <= 0) {
+        if (pin.empty()) {
             if (std::string(port) != "dbg_rst_n") {
                 error = std::string("TraceBridge UART ") + port + " 未分配管脚";
                 return {};
@@ -364,7 +373,7 @@ std::string DebugOverlayBuilder::BuildMergedCst(
         const auto existing = usedPins.find(pin);
         if (existing != usedPins.end()) {
             error = std::string("TraceBridge UART 管脚冲突: ") + port + "=" +
-                    std::to_string(pin) + ", 已被 " + existing->second + " 使用";
+                    pin + ", 已被 " + existing->second + " 使用";
             return {};
         }
         usedPins.emplace(pin, port);
@@ -376,12 +385,12 @@ std::string DebugOverlayBuilder::BuildMergedCst(
     out << userCst;
     if (userCst.back() != '\n') out << '\n';
     out << "\n// TraceBridge debug pins\n";
-    out << "IO_LOC \"dbg_rx\" " << contract.transport.rxPin << ";\n";
+    out << "IO_LOC \"dbg_rx\" " << rxLoc << ";\n";
     out << "IO_PORT \"dbg_rx\" IO_TYPE=LVCMOS33;\n";
-    out << "IO_LOC \"dbg_tx\" " << contract.transport.txPin << ";\n";
+    out << "IO_LOC \"dbg_tx\" " << txLoc << ";\n";
     out << "IO_PORT \"dbg_tx\" IO_TYPE=LVCMOS33;\n";
-    if (contract.transport.rstPin > 0) {
-        out << "IO_LOC \"dbg_rst_n\" " << contract.transport.rstPin << ";\n";
+    if (!rstLoc.empty()) {
+        out << "IO_LOC \"dbg_rst_n\" " << rstLoc << ";\n";
         out << "IO_PORT \"dbg_rst_n\" IO_TYPE=LVCMOS33;\n";
     }
     return out.str();
@@ -447,7 +456,10 @@ std::string DebugOverlayBuilder::BuildYosysScript(
         if (!isPort) out << "connect -set hs_ready " << ref << "\n";
     }
     out << "write_json " << artifactsDir << "/sf_debug_top.pre.json\n";
-    out << "synth_gowin -family gw1n -top sf_debug_top\n";
+    const std::string yosysFamily =
+        (contract.targetProfile.find("20k") != std::string::npos ||
+         contract.targetProfile.find("gw2a") != std::string::npos) ? "gw2a" : "gw1n";
+    out << "synth_gowin -family " << yosysFamily << " -top sf_debug_top\n";
     out << "write_json " << artifactsDir << "/sf_debug_top.json\n";
     return out.str();
 }

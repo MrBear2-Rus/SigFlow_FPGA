@@ -113,8 +113,8 @@ void DebugContract::ApplyDefaults()
         transport.protocolVersion = transport.kind == "jtag" ? "jtag-1" : "uart-1";
     }
     if (transport.kind == "jtag" && transport.tckHz == 0) transport.tckHz = 6000000;
-    if (transport.txPin == 0) transport.txPin = DebugDefaults::kUartTxPin;
-    if (transport.rxPin == 0) transport.rxPin = DebugDefaults::kUartRxPin;
+    if (transport.txPin == 0 && transport.txBall.empty()) transport.txPin = DebugDefaults::kUartTxPin;
+    if (transport.rxPin == 0 && transport.rxBall.empty()) transport.rxPin = DebugDefaults::kUartRxPin;
     if (trigger.kind.empty()) trigger.kind = "none";
 }
 
@@ -201,6 +201,8 @@ bool DebugContract::ParseJson(const std::string& json, std::string& error)
         transport.txPin = trans.get("tx_pin", 0).asInt();
         transport.rxPin = trans.get("rx_pin", 0).asInt();
         transport.rstPin = trans.get("rst_pin", 0).asInt();
+        transport.txBall = trans.get("tx_ball", "").asString();
+        transport.rxBall = trans.get("rx_ball", "").asString();
         transport.tckHz = static_cast<std::uint32_t>(trans.get("tck_hz", 0).asUInt());
         transport.probeId = trans.get("probe_id", "").asString();
         transport.targetId = trans.get("target_id", "").asString();
@@ -284,6 +286,8 @@ std::string DebugContract::ToJson() const
     trans["tx_pin"] = transport.txPin;
     trans["rx_pin"] = transport.rxPin;
     trans["rst_pin"] = transport.rstPin;
+    if (!transport.txBall.empty()) trans["tx_ball"] = transport.txBall;
+    if (!transport.rxBall.empty()) trans["rx_ball"] = transport.rxBall;
     trans["tck_hz"] = transport.tckHz;
     trans["probe_id"] = transport.probeId;
     trans["target_id"] = transport.targetId;

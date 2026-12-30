@@ -141,8 +141,46 @@ bool BuildWaveformFrame(sigflow::trace::TraceSource& source,
         const auto display = [&](const std::string& value) {
             return FormatWaveValue(value, displayFormat, info->width);
         };
+        const auto classifyKind = [&](const std::string& val) -> WaveformSegment::Kind {
+            if (val.find('x') != std::string::npos || val.find('X') != std::string::npos) {
+                return WaveformSegment::Kind::UnknownX;
+            }
+            if (val.find('z') != std::string::npos || val.find('Z') != std::string::npos) {
+                return WaveformSegment::Kind::HighZ;
+            }
+            if (data.vector) return WaveformSegment::Kind::Bus;
+            return (val == "1") ? WaveformSegment::Kind::Logic1 : WaveformSegment::Kind::Logic0;
+        };
 
-        if (!data.vector) {
+        const int plotWidth = std::max(1, width - state.leftMargin - state.rightMargin);
+        std::vector<sigflow::trace::LodBucket> lodBuckets;
+        if (transitions.size() > static_cast<std::size_t>(plotWidth * 2)) {
+            source.QueryLod(*info, t0, t1, plotWidth, lodBuckets, error);
+        }
+
+        if (!lodBuckets.empty()) {
+            const float startX = WaveformTimeToX(state, width, t0);
+            const float endX = WaveformTimeToX(state, width, t1);
+            float prevX = startX;
+            std::string prevVal = initial;
+            data.valueLabels.push_back({ t0, display(initial) });
+            for (const auto& b : lodBuckets) {
+                const float bx0 = WaveformTimeToX(state, width, b.tStart);
+                const float bx1 = std::max(bx0 + 1.0f, WaveformTimeToX(state, width, b.tEnd));
+                if (bx0 > prevX) {
+                    data.segments.push_back({ prevX, bx0, classifyKind(prevVal) });
+                }
+                data.segments.push_back({
+                    bx0, bx1,
+                    b.isMultiToggle ? WaveformSegment::Kind::MultiToggle : classifyKind(b.lastValue)
+                });
+                prevX = bx1;
+                prevVal = b.lastValue;
+            }
+            if (endX > prevX) {
+                data.segments.push_back({ prevX, endX, classifyKind(prevVal) });
+            }
+        } else if (!data.vector) {
             const float startX = WaveformTimeToX(state, width, t0);
             const float endX = WaveformTimeToX(state, width, t1);
             data.polyline.push_back({ startX, ScalarY(state, row, initial) });
@@ -165,6 +203,12 @@ bool BuildWaveformFrame(sigflow::trace::TraceSource& source,
                     havePreviousTransition = true;
                     continue;
                 }
+                if (x > lastX) {
+                    const auto k = classifyKind(last);
+                    if (k == WaveformSegment::Kind::UnknownX || k == WaveformSegment::Kind::HighZ) {
+                        data.segments.push_back({ lastX, x, k });
+                    }
+                }
                 data.polyline.push_back({ x, ScalarY(state, row, last) });
                 data.polyline.push_back({ x, ScalarY(state, row, tr.value) });
                 data.valueLabels.push_back({ tr.time, display(tr.value) });
@@ -173,17 +217,36 @@ bool BuildWaveformFrame(sigflow::trace::TraceSource& source,
                 previousTime = tr.time;
                 havePreviousTransition = true;
             }
+            if (endX > lastX) {
+                const auto k = classifyKind(last);
+                if (k == WaveformSegment::Kind::UnknownX || k == WaveformSegment::Kind::HighZ) {
+                    data.segments.push_back({ lastX, endX, k });
+                }
+            }
             data.polyline.push_back({ endX, ScalarY(state, row, last) });
         } else {
-            const float center = RowCenter(state, row);
-            data.polyline.push_back({ WaveformTimeToX(state, width, t0), center });
-            data.polyline.push_back({ WaveformTimeToX(state, width, t1), center });
-            for (const sigflow::trace::Transition& tr : transitions) {
-                data.valueLabels.push_back({ tr.time, display(tr.value) });
-            }
-            if (data.valueLabels.empty()) {
+            const float startX = WaveformTimeToX(state, width, t0);
+            const float endX = WaveformTimeToX(state, width, t1);
+            float lastX = startX;
+            std::string lastVal = initial;
+            if (transitions.empty() || transitions.front().time > t0) {
                 data.valueLabels.push_back({ t0, display(initial) });
             }
+            for (const sigflow::trace::Transition& tr : transitions) {
+                const float x = WaveformTimeToX(state, width, tr.time);
+                if (x > lastX) {
+                    data.segments.push_back({ lastX, x, classifyKind(lastVal) });
+                }
+                data.valueLabels.push_back({ tr.time, display(tr.value) });
+                lastX = x;
+                lastVal = tr.value;
+            }
+            if (endX > lastX) {
+                data.segments.push_back({ lastX, endX, classifyKind(lastVal) });
+            }
+            const float center = RowCenter(state, row);
+            data.polyline.push_back({ startX, center });
+            data.polyline.push_back({ endX, center });
         }
         out.signals.push_back(std::move(data));
         ++row;

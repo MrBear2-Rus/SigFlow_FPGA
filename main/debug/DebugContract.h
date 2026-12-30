@@ -60,6 +60,8 @@ struct DebugTransport {
     int txPin = 0;                      // 0 = 未分配（由引脚面板/用户 CST 提供）
     int rxPin = 0;
     int rstPin = 0;
+    std::string txBall;
+    std::string rxBall;
     // JTAG 契约字段；kind=uart 时保持缺省并不参与校验。
     std::uint32_t tckHz = 0;
     std::string probeId;

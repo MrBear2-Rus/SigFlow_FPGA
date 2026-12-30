@@ -135,8 +135,10 @@ bool ExpandDiagnostics(const Json& diagnostics, Json& out, bool provided) {
                         entry["code"] = entry["raw_code"].is_string()
                                             ? entry["raw_code"]
                                             : Json("UNCLASSIFIED");
+                        RedactAbsolutePathsInJson(entry);
                         out.push_back(std::move(entry));
                         ++parsedCount;
+                        ++index;
                     }
                 }
                 if (parsedCount > 0) continue;

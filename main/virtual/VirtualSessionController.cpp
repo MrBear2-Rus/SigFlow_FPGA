@@ -71,7 +71,10 @@ void VirtualSessionController::Open(const wxString& executable,const wxString& c
         wxString parentPath;wxGetEnv("PATH",&parentPath);
         wxArrayString pathKeys;for(const auto& entry:env.env)if(entry.first.CmpNoCase("PATH")==0)pathKeys.Add(entry.first);
         for(const auto& key:pathKeys)env.env.erase(key);
-        env.env["PATH"]="E:\\sigflow_fpga\\toolchain\\mingw64\\bin;E:\\sigflow_fpga\\toolchain\\posix;"+parentPath;
+        wxString prefix;
+        if (std::filesystem::exists("E:\\sigflow_fpga\\toolchain\\mingw64\\bin")) prefix += "E:\\sigflow_fpga\\toolchain\\mingw64\\bin;";
+        if (std::filesystem::exists("E:\\sigflow_fpga\\toolchain\\posix")) prefix += "E:\\sigflow_fpga\\toolchain\\posix;";
+        env.env["PATH"]=prefix+parentPath;
 #endif
         pid_=wxExecute(args.data(),wxEXEC_ASYNC|wxEXEC_HIDE_CONSOLE,child,&env);
         if(!pid_){process_=nullptr;delete child;throw std::runtime_error("无法启动实验会话进程");}
@@ -81,7 +84,7 @@ void VirtualSessionController::Open(const wxString& executable,const wxString& c
 std::string VirtualSessionController::CommandId(){return "gui-"+std::to_string(++command_);}
 const Json& VirtualSessionController::LatestReply(const std::string& op)const{static const Json empty=Json::object();auto it=replies_.find(op);return it==replies_.end()?empty:it->second;}
 void VirtualSessionController::OpenTeaching(const std::string& id){
-    if(id!="course-01-open-wire" && id!="course-02-bridge-contention" && id!="course-03-button-debounce" && id!="course-04-uart-clock-fault" && id!="course-05-i2c-nak-troubleshooting")throw std::runtime_error("E_COURSE_ID");auto repo=VirtualProjectSessionBuilder::FindRepository();auto project=VirtualProjectSessionBuilder::ReadProject(repo/"examples/virtual/courses"/id/"virtual.project.json");static uint64_t serial=0;auto folder=repo/".work/virtual-course-ui"/(std::to_string(wxGetProcessId())+"-"+std::to_string(++serial));std::filesystem::create_directories(folder);Json launch={{"teaching_service",true},{"course_id",id},{"inputs",project.at("inputs")},{"board_path",project.at("board_path")},{"build_dir",eda::platform::PathToUtf8(repo/"build-m0")},{"work",eda::platform::PathToUtf8(folder/"trusted")}};auto file=folder/"launch.json";std::ofstream(file)<<launch.dump(2);wxString python;if(!wxGetEnv("SIGFLOW_PYTHON3",&python))python="python.exe";build_result_=Json::object();Open(python,wxString::FromUTF8(eda::platform::PathToUtf8(file)),wxString::FromUTF8(eda::platform::PathToUtf8(repo)));
+    if(id!="course-01-open-wire" && id!="course-02-bridge-contention" && id!="course-03-button-debounce" && id!="course-04-uart-clock-fault" && id!="course-05-i2c-nak-troubleshooting")throw std::runtime_error("E_COURSE_ID");auto repo=VirtualProjectSessionBuilder::FindRepository();auto project=VirtualProjectSessionBuilder::ReadProject(repo/"examples/virtual/courses"/id/"virtual.project.json");static uint64_t serial=0;auto folder=repo/".work/virtual-course-ui"/(std::to_string(wxGetProcessId())+"-"+std::to_string(++serial));std::filesystem::create_directories(folder);auto buildDir=std::filesystem::exists(repo/"build-local"/"sigflow_adapter_codegen.exe")?(repo/"build-local"):(repo/"build-m0");Json launch={{"teaching_service",true},{"course_id",id},{"inputs",project.at("inputs")},{"board_path",project.at("board_path")},{"build_dir",eda::platform::PathToUtf8(buildDir)},{"work",eda::platform::PathToUtf8(folder/"trusted")}};auto file=folder/"launch.json";std::ofstream(file)<<launch.dump(2);wxString python;if(!wxGetEnv("SIGFLOW_PYTHON3",&python))python="python.exe";build_result_=Json::object();Open(python,wxString::FromUTF8(eda::platform::PathToUtf8(file)),wxString::FromUTF8(eda::platform::PathToUtf8(repo)));
 }
 void VirtualSessionController::Queue(Json command){
     if(!wxIsMainThread()){auto alive=alive_;CallAfter([this,alive,command=std::move(command)]{if(*alive)Queue(command);});return;}

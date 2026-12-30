@@ -168,4 +168,100 @@ bool JsonProject::RemoveSourceFile(const std::filesystem::path& file, std::strin
     return false;
 }
 
+std::vector<std::string> JsonProject::IncludeDirs() const {
+    std::vector<std::string> out;
+    if (document_.contains("rtl") && document_["rtl"].is_object() &&
+        document_["rtl"].contains("include_dirs") &&
+        document_["rtl"]["include_dirs"].is_array()) {
+        for (const auto& d : document_["rtl"]["include_dirs"]) {
+            if (d.is_string()) out.push_back(d.get<std::string>());
+        }
+    }
+    return out;
+}
+
+void JsonProject::SetIncludeDirs(const std::vector<std::string>& dirs) {
+    if (!document_.contains("rtl") || !document_["rtl"].is_object()) {
+        document_["rtl"] = Json::object();
+    }
+    document_["rtl"]["include_dirs"] = dirs;
+}
+
+std::vector<std::string> JsonProject::LibraryDirs() const {
+    std::vector<std::string> out;
+    if (document_.contains("rtl") && document_["rtl"].is_object() &&
+        document_["rtl"].contains("library_dirs") &&
+        document_["rtl"]["library_dirs"].is_array()) {
+        for (const auto& d : document_["rtl"]["library_dirs"]) {
+            if (d.is_string()) out.push_back(d.get<std::string>());
+        }
+    }
+    return out;
+}
+
+void JsonProject::SetLibraryDirs(const std::vector<std::string>& dirs) {
+    if (!document_.contains("rtl") || !document_["rtl"].is_object()) {
+        document_["rtl"] = Json::object();
+    }
+    document_["rtl"]["library_dirs"] = dirs;
+}
+
+std::vector<std::pair<std::string, std::string>> JsonProject::Defines() const {
+    std::vector<std::pair<std::string, std::string>> out;
+    if (document_.contains("rtl") && document_["rtl"].is_object() &&
+        document_["rtl"].contains("defines") &&
+        document_["rtl"]["defines"].is_object()) {
+        for (const auto& kv : document_["rtl"]["defines"].items()) {
+            out.emplace_back(kv.key(), kv.value().is_string() ? kv.value().get<std::string>()
+                                                              : kv.value().dump());
+        }
+    }
+    return out;
+}
+
+void JsonProject::SetDefines(const std::vector<std::pair<std::string, std::string>>& defines) {
+    if (!document_.contains("rtl") || !document_["rtl"].is_object()) {
+        document_["rtl"] = Json::object();
+    }
+    Json obj = Json::object();
+    for (const auto& kv : defines) obj[kv.first] = kv.second;
+    document_["rtl"]["defines"] = std::move(obj);
+}
+
+std::vector<std::string> JsonProject::TopModules() const {
+    std::vector<std::string> out;
+    if (document_.contains("rtl") && document_["rtl"].is_object() &&
+        document_["rtl"].contains("top_modules") &&
+        document_["rtl"]["top_modules"].is_array()) {
+        for (const auto& t : document_["rtl"]["top_modules"]) {
+            if (t.is_object() && t.contains("module") && t["module"].is_string()) {
+                out.push_back(t["module"].get<std::string>());
+            } else if (t.is_string()) {
+                out.push_back(t.get<std::string>());
+            }
+        }
+    }
+    if (out.empty()) {
+        const std::string primary = TopModule();
+        if (!primary.empty()) out.push_back(primary);
+    }
+    return out;
+}
+
+void JsonProject::SetTopModules(const std::vector<std::string>& modules) {
+    if (!document_.contains("rtl") || !document_["rtl"].is_object()) {
+        document_["rtl"] = Json::object();
+    }
+    Json arr = Json::array();
+    for (std::size_t i = 0; i < modules.size(); ++i) {
+        arr.push_back({{"top_id", "top:" + modules[i]},
+                       {"module", modules[i]},
+                       {"primary", i == 0}});
+    }
+    document_["rtl"]["top_modules"] = std::move(arr);
+    if (!modules.empty()) {
+        SetTopModule(modules.front());
+    }
+}
+
 } // namespace eda

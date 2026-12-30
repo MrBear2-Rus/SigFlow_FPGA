@@ -128,7 +128,7 @@ bool SimToolchain::CompileSharedLibrary(const SharedLibRequest& req,
         batchContent += "call \"" + vcvarsPath + "\"\n";
         batchContent += "if %errorLevel% neq 0 exit /b %errorLevel%\n";
         batchContent += "cd /d \"" + objDir + "\"\n";               // 切到 objDir，避免空格路径问题
-        batchContent += "cl /LD /O2 /MD /EHsc /W3 /std:c++20 ";     // C++20 标准协程
+        batchContent += "cl /LD /Od /MP /MD /EHsc /W3 /std:c++20 "; // C++20 标准协程 + 多核快速编译
         batchContent += "/Fe\"" + outputPath + "\" ";
         // /Fo 路径不能以反斜杠结尾（否则会转义引号），且不要引号包裹
         batchContent += "/Fo" + objDir + "\\ ";
@@ -211,7 +211,7 @@ bool SimToolchain::CompileExecutable(const ExecutableRequest& req,
         batchContent += "call \"" + vcvarsPath + "\"\n";
         batchContent += "if %errorLevel% neq 0 exit /b %errorLevel%\n";
         batchContent += "cd /d \"" + objDir + "\"\n";               // 切到 objDir，避免空格路径问题
-        batchContent += "cl /O2 /MD /EHsc /W3 /std:c++20 ";
+        batchContent += "cl /Od /MP /MD /EHsc /W3 /std:c++20 ";
         batchContent += "/Fe\"" + outputPath + "\" ";
         batchContent += "\"" + mainSourcePath + "\" ";
         batchContent += "\"" + objDir + "\\*.cpp\" ";
@@ -219,7 +219,8 @@ bool SimToolchain::CompileExecutable(const ExecutableRequest& req,
         batchContent += "\"" + verilatorIncludeDir + "\\verilated_vcd_c.cpp\" ";
         batchContent += "\"" + verilatorIncludeDir + "\\verilated_threads.cpp\" ";
         batchContent += "\"" + verilatorIncludeDir + "\\verilated_timing.cpp\" ";
-        batchContent += "\"" + stubPath + "\" ";
+        // Note: sim_main.cpp already defines sc_time_stamp(); do not also link sc_time_stub.cpp (avoids LNK2005).
+        (void)stubPath;
         batchContent += "/I\"" + verilatorIncludeDir + "\" ";
         batchContent += "/I\"" + verilatorIncludeDir + "\\vltstd\" ";
         batchContent += "/I\"" + objDir + "\" ";

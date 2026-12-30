@@ -55,6 +55,7 @@ struct WaveViewState {
     sigflow::trace::TimeValue abA = 0;
     sigflow::trace::TimeValue abB = 0;
     bool hasAB = false;
+    int verticalScrollOffset = 0;
     WaveTheme theme = WaveTheme::Dark;
 
     sigflow::trace::TimeValue EndTime() const { return timeOffset + timeSpan; }
@@ -103,8 +104,10 @@ inline void ZoomAt(WaveViewState& state, double mouseXFrac, double factor)
         state.timeSpan < std::numeric_limits<sigflow::trace::TimeValue>::max()) {
         newSpan = state.timeSpan + 1;
     }
+    const sigflow::trace::TimeValue offsetDelta =
+        static_cast<sigflow::trace::TimeValue>(static_cast<double>(newSpan) * mouseXFrac);
     const sigflow::trace::TimeValue newOffset =
-        (anchor > newSpan) ? (anchor - newSpan) : 0;
+        (anchor > offsetDelta) ? (anchor - offsetDelta) : 0;
     state.timeSpan = newSpan;
     state.timeOffset = newOffset;
     state.Clamp();

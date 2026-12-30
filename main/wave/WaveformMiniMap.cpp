@@ -59,6 +59,7 @@ void WaveformMiniMap::ReapplyTheme()
 
 void WaveformMiniMap::RefreshOverview()
 {
+    m_cachedWidth = 0; // Invalidate LOD summary cache on explicit refresh
     Refresh(false);
 }
 
@@ -94,31 +95,49 @@ void WaveformMiniMap::OnPaint(wxPaintEvent&)
     const auto fullSpan = FullSpan(m_state);
     if (fullSpan == 0) return;
     if (m_source) {
+        const std::string curId = m_source->CacheIdentity() + "|" + m_source->Path();
+        const int targetPx = std::max(64, size.x);
+        if (m_cachedIdentity != curId || m_cachedMaxTime != m_state.maxTime ||
+            m_cachedWidth != targetPx || m_cachedSignals != m_state.visibleSignalIds) {
+            m_cachedBuckets.clear();
+            for (const int id : m_state.visibleSignalIds) {
+                const auto* signal = m_source->SignalById(id);
+                if (!signal) continue;
+                CachedSignalBuckets entry;
+                entry.signalId = id;
+                std::string err;
+                m_source->ValueAt(*signal, 0, entry.initialValue, err);
+                m_source->QueryLod(*signal, 0, m_state.maxTime, targetPx, entry.buckets, err);
+                m_cachedBuckets.push_back(std::move(entry));
+            }
+            m_cachedIdentity = curId;
+            m_cachedMaxTime = m_state.maxTime;
+            m_cachedWidth = targetPx;
+            m_cachedSignals = m_state.visibleSignalIds;
+        }
+
         int row = 0;
-        for (const int id : m_state.visibleSignalIds) {
-            const auto* signal = m_source->SignalById(id);
+        for (const auto& entry : m_cachedBuckets) {
+            const auto* signal = m_source->SignalById(entry.signalId);
             if (!signal) continue;
-            std::vector<sigflow::trace::Transition> transitions;
-            std::string error;
-            if (!m_source->Query(*signal, 0, m_state.maxTime, transitions, error)) continue;
-            std::string current;
-            if (!m_source->ValueAt(*signal, 0, current, error)) continue;
             const int y = 8 + (row % std::max(1, size.y - 16)) * 2;
-            // CMP-064：与主波形同源的语义色（信号行索引不再决定颜色）
             dc.SetPen(wxPen(SignalColour(signal->name,
                                          signal->kind == sigflow::trace::SignalKind::Vector,
                                          ui)));
             int previousX = 0;
-            int previousY = y;
-            for (const auto& transition : transitions) {
+            int previousY = (entry.initialValue == "1") ? y - 2 : y + 2;
+            for (const auto& b : entry.buckets) {
                 const int x = static_cast<int>(
-                    static_cast<double>(transition.time) / fullSpan * size.x);
-                const int nextY = (transition.value == "1") ? y - 2 : y + 2;
+                    static_cast<double>(b.tStart) / fullSpan * size.x);
+                const int nextY = (b.lastValue == "1") ? y - 2 : y + 2;
                 dc.DrawLine(previousX, previousY, x, previousY);
-                dc.DrawLine(x, previousY, x, nextY);
+                if (b.isMultiToggle) {
+                    dc.DrawLine(x, y - 2, x, y + 2);
+                } else {
+                    dc.DrawLine(x, previousY, x, nextY);
+                }
                 previousX = x;
                 previousY = nextY;
-                current = transition.value;
             }
             dc.DrawLine(previousX, previousY, size.x, previousY);
             ++row;

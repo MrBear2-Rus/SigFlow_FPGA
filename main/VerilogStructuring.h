@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <algorithm>
+#include <memory>
 #include <vector>
 #include <string>
 #include "TreeSitterLinter.h"
@@ -26,7 +27,8 @@ struct StructeredPackage {
 };
 
 struct AnaPac {
-    TSNode node;
+    std::shared_ptr<TreeSitterLinter> linter; // Keeps underlying TSTree alive for TSNode
+    TSNode node{};
     bool has_error = false;
 };
 

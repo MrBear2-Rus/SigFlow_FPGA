@@ -24,6 +24,16 @@ public:
     bool AddSourceFile(const std::filesystem::path& file, std::string& error) override;
     bool RemoveSourceFile(const std::filesystem::path& file, std::string& error) override;
 
+    // Multi-RTL v2 extensions (stored in `rtl` section while keeping v1 fields synced)
+    std::vector<std::string> IncludeDirs() const;
+    void SetIncludeDirs(const std::vector<std::string>& dirs);
+    std::vector<std::string> LibraryDirs() const;
+    void SetLibraryDirs(const std::vector<std::string>& dirs);
+    std::vector<std::pair<std::string, std::string>> Defines() const;
+    void SetDefines(const std::vector<std::pair<std::string, std::string>>& defines);
+    std::vector<std::string> TopModules() const;
+    void SetTopModules(const std::vector<std::string>& modules);
+
     const Json& Document() const { return document_; }
 
 private:

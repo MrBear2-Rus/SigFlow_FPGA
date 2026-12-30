@@ -36,6 +36,29 @@ bool MapSeverity(const std::string& token, std::string& out) {
     return false;
 }
 
+// Parse numeric line/column suffixes from the right, preserving Windows drive colons.
+bool ParseLocation(const std::string& location, DiagnosticParser::Parsed& out) {
+    const auto last = location.rfind(':');
+    if (last == std::string::npos || last + 1 == location.size()) return false;
+    const auto numeric = [](const std::string& s) {
+        if (s.empty()) return false;
+        for (unsigned char c : s) if (!std::isdigit(c)) return false;
+        return true;
+    };
+    const std::string tail = location.substr(last + 1);
+    if (!numeric(tail)) return false;
+    const auto previous = last == 0 ? std::string::npos : location.rfind(':', last - 1);
+    if (previous != std::string::npos && numeric(location.substr(previous + 1, last - previous - 1))) {
+        out.sourceFile = location.substr(0, previous);
+        out.sourceLine = location.substr(previous + 1, last - previous - 1);
+        out.sourceColumn = tail;
+    } else {
+        out.sourceFile = location.substr(0, last);
+        out.sourceLine = tail;
+    }
+    return !out.sourceFile.empty();
+}
+
 // Verilator 行：%Warning-DECLFILENAME: file.sv:12: message
 //            %Error: file.sv:3: message
 bool ParseVerilatorLine(const std::string& line, DiagnosticParser::Parsed& out) {
@@ -58,15 +81,7 @@ bool ParseVerilatorLine(const std::string& line, DiagnosticParser::Parsed& out) 
     if (messageColon != std::string::npos) {
         const std::string location = rest.substr(0, messageColon);
         out.summary = Trim(rest.substr(messageColon + 2));
-        const std::size_t last1 = location.find(':');
-        const std::size_t last2 = location.rfind(':');
-        out.sourceFile = location.substr(0, last1);
-        if (last2 != last1 && last2 != std::string::npos) {
-            out.sourceLine = location.substr(last1 + 1, last2 - last1 - 1);
-            out.sourceColumn = location.substr(last2 + 1);
-        } else if (last1 != std::string::npos) {
-            out.sourceLine = location.substr(last1 + 1);
-        }
+        ParseLocation(location, out);
     } else {
         out.summary = rest;
     }
@@ -78,12 +93,9 @@ bool ParseVerilatorLine(const std::string& line, DiagnosticParser::Parsed& out) 
 
 // Yosys 行：top.v:12: ERROR: message   /   top.v:3:5: warning: message
 bool ParseYosysLine(const std::string& line, DiagnosticParser::Parsed& out) {
-    const std::size_t firstColon = line.find(':');
-    if (firstColon == std::string::npos) return false;
-    const std::size_t secondColon = line.find(':', firstColon + 1);
-    if (secondColon == std::string::npos) return false;
-    // 后置 severity 令牌。
-    std::size_t levelStart = secondColon + 1;
+    std::size_t delimiter = line.find(": ");
+    if (delimiter == std::string::npos) return false;
+    std::size_t levelStart = delimiter + 1;
     while (levelStart < line.size() && (line[levelStart] == ' ' || line[levelStart] == '\t')) {
         ++levelStart;
     }
@@ -99,15 +111,7 @@ bool ParseYosysLine(const std::string& line, DiagnosticParser::Parsed& out) {
     while (messageStart < line.size() && (line[messageStart] == ':' || line[messageStart] == ' ')) {
         ++messageStart;
     }
-    const std::string file = line.substr(0, firstColon);
-    const std::string row = line.substr(firstColon + 1, secondColon - firstColon - 1);
-    if (file.empty() || row.empty()) return false;
-    // 行号必须是纯数字。
-    for (char c : row) {
-        if (!std::isdigit(static_cast<unsigned char>(c))) return false;
-    }
-    out.sourceFile = file;
-    out.sourceLine = row;
+    if (!ParseLocation(line.substr(0, delimiter), out)) return false;
     out.severity = severity;
     out.summary = Trim(line.substr(messageStart));
     out.model = "yosys";

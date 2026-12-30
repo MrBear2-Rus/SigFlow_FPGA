@@ -39,6 +39,17 @@ private:
     bool m_dragging = false;
     int m_lastX = 0;
     UiTheme::Subscription m_themeSubscription;
+
+    struct CachedSignalBuckets {
+        int signalId = -1;
+        std::string initialValue;
+        std::vector<sigflow::trace::LodBucket> buckets;
+    };
+    std::string m_cachedIdentity;
+    sigflow::trace::TimeValue m_cachedMaxTime = 0;
+    int m_cachedWidth = 0;
+    std::vector<int> m_cachedSignals;
+    std::vector<CachedSignalBuckets> m_cachedBuckets;
 };
 
 } // namespace wave

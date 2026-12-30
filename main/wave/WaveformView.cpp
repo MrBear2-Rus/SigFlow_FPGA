@@ -605,18 +605,66 @@ void WaveformView::RenderSoftware(wxDC& dc)
 
     // 波形（CMP-064：clk=brand / rst=accent / 总线=warn / 其它=text1 82%）
     for (const WaveformSignalData& signal : frame.signals) {
-        dc.SetPen(wxPen(SignalColour(signal.name, signal.vector, ui), 1));
-        std::vector<wxPoint> points;
-        points.reserve(signal.polyline.size());
-        for (const WaveformPoint& point : signal.polyline) {
-            points.push_back(wxPoint(static_cast<int>(point.x),
-                                     static_cast<int>(point.y)));
+        const int row = static_cast<int>(&signal - frame.signals.data());
+        const int rowTop = m_state.headerHeight + row * m_state.rowHeight;
+        const int yTop = rowTop + 6;
+        const int yMid = rowTop + m_state.rowHeight / 2;
+        const int yBot = rowTop + m_state.rowHeight - 6;
+        const wxColour sigCol = SignalColour(signal.name, signal.vector, ui);
+
+        if (signal.segments.empty()) {
+            dc.SetPen(wxPen(sigCol, 1));
+            std::vector<wxPoint> points;
+            points.reserve(signal.polyline.size());
+            for (const WaveformPoint& point : signal.polyline) {
+                points.push_back(wxPoint(static_cast<int>(point.x),
+                                         static_cast<int>(point.y)));
+            }
+            if (points.size() >= 2) dc.DrawLines(points.size(), points.data());
+        } else {
+            // Draw scalar polyline if present, then overlay 4-state X/Z, Hex Bus, and MultiToggle LOD
+            if (!signal.vector && signal.polyline.size() >= 2) {
+                dc.SetPen(wxPen(sigCol, 1));
+                std::vector<wxPoint> points;
+                points.reserve(signal.polyline.size());
+                for (const WaveformPoint& point : signal.polyline) {
+                    points.push_back(wxPoint(static_cast<int>(point.x),
+                                             static_cast<int>(point.y)));
+                }
+                dc.DrawLines(points.size(), points.data());
+            }
+            for (const WaveformSegment& seg : signal.segments) {
+                const int x0 = static_cast<int>(seg.x0);
+                const int x1 = static_cast<int>(seg.x1);
+                if (x1 <= x0) continue;
+                if (seg.kind == WaveformSegment::Kind::UnknownX) {
+                    dc.SetPen(wxPen(ui.danger, 1));
+                    dc.DrawLine(x0, yTop, x1, yTop);
+                    dc.DrawLine(x0, yBot, x1, yBot);
+                    for (int hx = x0; hx < x1; hx += 6) {
+                        dc.DrawLine(hx, yTop, std::min(x1, hx + 4), yBot);
+                    }
+                } else if (seg.kind == WaveformSegment::Kind::HighZ) {
+                    dc.SetPen(wxPen(ui.warn, 1, wxPENSTYLE_SHORT_DASH));
+                    dc.DrawLine(x0, yMid, x1, yMid);
+                } else if (seg.kind == WaveformSegment::Kind::MultiToggle) {
+                    dc.SetPen(wxPen(ui.accent, 1));
+                    dc.SetBrush(wxBrush(ui.accent));
+                    dc.DrawRectangle(x0, yTop, std::max(2, x1 - x0), std::max(2, yBot - yTop));
+                } else if (seg.kind == WaveformSegment::Kind::Bus) {
+                    dc.SetPen(wxPen(sigCol, 1));
+                    const int pinch = std::min(3, (x1 - x0) / 2);
+                    const wxPoint hex[6] = {
+                        {x0, yMid}, {x0 + pinch, yTop}, {x1 - pinch, yTop},
+                        {x1, yMid}, {x1 - pinch, yBot}, {x0 + pinch, yBot}
+                    };
+                    dc.DrawLines(6, hex);
+                    dc.DrawLine(hex[5].x, hex[5].y, hex[0].x, hex[0].y);
+                }
+            }
         }
-        if (points.size() >= 2) dc.DrawLines(points.size(), points.data());
         if (!signal.shortPulseTimes.empty()) {
             dc.SetPen(wxPen(ui.warn, 1));
-            const int row = static_cast<int>(&signal - frame.signals.data());
-            const int rowTop = m_state.headerHeight + row * m_state.rowHeight;
             for (const auto time : signal.shortPulseTimes) {
                 const int x = static_cast<int>(
                     WaveformTimeToX(m_state, size.GetWidth(), time));
@@ -667,6 +715,13 @@ void WaveformView::RenderSoftware(wxDC& dc)
 
 void WaveformView::OnMouseWheel(wxMouseEvent& event)
 {
+    if (event.ShiftDown()) {
+        const int maxScroll = std::max(0, ContentHeight() - GetClientSize().GetHeight());
+        const int step = (event.GetWheelRotation() > 0) ? -m_state.rowHeight : m_state.rowHeight;
+        m_state.verticalScrollOffset = std::clamp(m_state.verticalScrollOffset + step, 0, maxScroll);
+        Refresh();
+        return;
+    }
     const wxSize size = GetClientSize();
     const int plotWidth = size.GetWidth() - m_state.leftMargin - m_state.rightMargin;
     const double frac = plotWidth > 0

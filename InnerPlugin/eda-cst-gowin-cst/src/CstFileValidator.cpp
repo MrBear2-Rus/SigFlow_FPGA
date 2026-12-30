@@ -188,7 +188,7 @@ bool CstFileValidator::ValidateSingleLine(const std::string& line, int lineNum,
         return true;
     }
 
-    static const std::regex ioLocRe("^IO_LOC\\s+\"([^\"]+)\"\\s+(\\d+)\\s*;");
+    static const std::regex ioLocRe("^IO_LOC\\s+\"([^\"]+)\"\\s+([A-Za-z]+\\d+|\\d+)\\s*;");
     static const std::regex ioPortRe("^IO_PORT\\s+\"([^\"]+)\"\\s+(.+);");
     static const std::regex ioTypeRe("IO_TYPE\\s*=\\s*(\\w+)",
                                      std::regex::ECMAScript | std::regex::icase);
@@ -199,21 +199,23 @@ bool CstFileValidator::ValidateSingleLine(const std::string& line, int lineNum,
         const std::string portName = match[1].str();
         const std::string pinNum = match[2].str();
         result.boundPorts.push_back(portName);
-        try {
-            const long pin = std::stol(pinNum);
-            if (pin <= 0 || pin > kMaxGowinPin) {
+        if (!pinNum.empty() && pinNum[0] >= '0' && pinNum[0] <= '9') {
+            try {
+                const long pin = std::stol(pinNum);
+                if (pin <= 0 || pin > kMaxGowinPin) {
+                    ++result.invalidLines;
+                    CstValidationResult::LineError lineError;
+                    lineError.line = lineNum;
+                    lineError.content = line;
+                    lineError.reason =
+                        "pin number \"" + pinNum + "\" is invalid (expected 1-" +
+                        std::to_string(kMaxGowinPin) + ")";
+                    result.lineErrors.push_back(lineError);
+                    return false;
+                }
+            } catch (const std::exception&) {
                 ++result.invalidLines;
-                CstValidationResult::LineError lineError;
-                lineError.line = lineNum;
-                lineError.content = line;
-                lineError.reason =
-                    "pin number \"" + pinNum + "\" is invalid (expected 1-" +
-                    std::to_string(kMaxGowinPin) + ")";
-                result.lineErrors.push_back(lineError);
-                return false;
             }
-        } catch (const std::exception&) {
-            ++result.invalidLines;
         }
         return true;
     }

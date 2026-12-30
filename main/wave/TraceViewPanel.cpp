@@ -407,6 +407,14 @@ void TraceViewPanel::BuildUi()
     });
 }
 
+bool TraceViewPanel::JumpToTime(sigflow::trace::TimeValue time) {
+    if (!m_view || !m_source) return false;
+    m_view->JumpToTime(time);
+    m_view->SetPlayhead(time);
+    Refresh();
+    return true;
+}
+
 bool TraceViewPanel::OpenTrace(const std::string& path)
 {
     std::shared_ptr<sigflow::trace::TraceSource> source;

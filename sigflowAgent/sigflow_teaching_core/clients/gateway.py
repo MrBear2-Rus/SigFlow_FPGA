@@ -111,13 +111,17 @@ class GatewayClient:
             raise GatewayError('POLICY_DENIED')
         return data
 
-    def _exchange(self, method, path, body=None, *, authenticated=True, max_bytes=None):
+    def _exchange(self, method, path, body=None, *, authenticated=True, max_bytes=None, idempotency_key=None):
         """Internal loopback transport; public methods own route construction."""
-        if method not in ('GET', 'POST') or not path.startswith('/api/v1/') or any(c in path for c in '\r\n'):
+        if method not in ('GET', 'POST', 'DELETE') or not path.startswith('/api/v1/') or any(c in path for c in '\r\n'):
             raise GatewayError('UNSUPPORTED_MAPPING')
         limit = self.MAX_RESPONSE_BYTES if max_bytes is None else max_bytes
         connection = http.client.HTTPConnection('127.0.0.1', self.config.port, timeout=self.config.timeout)
         headers = {'Accept': 'application/json'}
+        if idempotency_key is not None:
+            if type(idempotency_key) is not str or re.fullmatch(r'[A-Za-z0-9._:-]{1,200}', idempotency_key) is None:
+                raise GatewayError('INVALID_ARGUMENT')
+            headers['Idempotency-Key'] = idempotency_key
         if authenticated:
             headers['Authorization'] = 'Bearer ' + self.config.token
         if body is not None:

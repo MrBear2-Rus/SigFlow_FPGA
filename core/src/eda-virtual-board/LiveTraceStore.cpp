@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
+#include <unordered_map>
 
 namespace eda::virtual_board {
 namespace {
@@ -9,6 +10,10 @@ using Chunk=std::vector<LiveTransition>;
 struct IndexPage {
     std::shared_ptr<const IndexPage> previous;
     std::vector<std::shared_ptr<const Chunk>> chunks;
+};
+struct SignalChunk {
+    uint64_t t_min=0,t_max=0;
+    std::shared_ptr<const Chunk> records;
 };
 constexpr size_t ChunkOverhead=sizeof(IndexPage)+sizeof(Chunk)+256*sizeof(std::shared_ptr<const Chunk>)+128;
 size_t Bytes(const LiveTransition& r){return sizeof(LiveTransition)+r.value.size()+32;}
@@ -20,6 +25,8 @@ struct TraceSnapshot {
     bool has_tail=false;
     std::shared_ptr<const std::vector<LiveSignal>> signals;
     std::shared_ptr<const IndexPage> index;
+    // Per-signal monotonic time-sorted chunks for O(log C) binary-search queries
+    std::unordered_map<uint32_t,std::vector<SignalChunk>> by_signal;
 };
 uint64_t ReadView::Revision()const{return snapshot_?snapshot_->revision:0;}
 uint64_t ReadView::Generation()const{return snapshot_?snapshot_->generation:0;}
@@ -91,6 +98,14 @@ TraceCommit LiveTraceStore::Commit(std::optional<EventPosition> fence,const std:
         else page->previous=current_->index;
         page->chunks.reserve(128);
         auto chunk=std::make_shared<const Chunk>(pending_);page->chunks.push_back(chunk);next->index=page;
+        if(!pending_.empty()){
+            std::unordered_map<uint32_t,Chunk> grouped;
+            for(const auto& r:pending_)grouped[r.signal_id].push_back(r);
+            for(auto& [sid,vec]:grouped){
+                auto sc=std::make_shared<const Chunk>(std::move(vec));
+                next->by_signal[sid].push_back({sc->front().position.tick,sc->back().position.tick,std::move(sc)});
+            }
+        }
         info={next->revision,tail,std::to_string(next->revision)};
         for(const auto& [id,cb]:subscriptions_)callbacks.push_back(cb);
         if(barrier)barrier(info); // no visible snapshot or watermark until success
@@ -122,23 +137,45 @@ TracePage LiveTraceStore::Query(const ReadView& v,uint32_t signal,uint64_t begin
            c.signal_id!=signal || c.tick_begin!=begin || c.tick_end!=end)throw std::runtime_error("E_TRACE_VIEW_EXPIRED");
         skip=c.offset;
     }
-    std::vector<const IndexPage*> pages;for(auto p=v.snapshot_->index;p;p=p->previous)pages.push_back(p.get());
     TracePage result;uint64_t matched=0;
-    for(auto page=pages.rbegin();page!=pages.rend();++page)for(const auto& chunk:(*page)->chunks)for(const auto& r:*chunk){
-        if(r.signal_id!=signal || r.position.tick<begin || r.position.tick>end)continue;
-        if(matched++<skip)continue;
-        if(result.records.size()==limit){result.next=TraceCursor{run_id_,generation_,v.Revision(),v.view_id_,skip+result.records.size(),signal,begin,end};return result;}
-        result.records.push_back(r);
+    auto sigIt=v.snapshot_->by_signal.find(signal);
+    if(sigIt!=v.snapshot_->by_signal.end()){
+        const auto& chunks=sigIt->second;
+        // Binary search first chunk whose t_max >= begin
+        auto it=std::lower_bound(chunks.begin(),chunks.end(),begin,
+            [](const SignalChunk& c,uint64_t t){return c.t_max<t;});
+        for(;it!=chunks.end();++it){
+            if(it->t_min>end)break;
+            const auto& recs=*it->records;
+            auto rit=std::lower_bound(recs.begin(),recs.end(),begin,
+                [](const LiveTransition& r,uint64_t t){return r.position.tick<t;});
+            for(;rit!=recs.end();++rit){
+                if(rit->position.tick>end)break;
+                if(matched++<skip)continue;
+                if(result.records.size()==limit){result.next=TraceCursor{run_id_,generation_,v.Revision(),v.view_id_,skip+result.records.size(),signal,begin,end};return result;}
+                result.records.push_back(*rit);
+            }
+        }
     }
     if(skip>matched)throw std::runtime_error("E_TRACE_CURSOR");return result;
 }
 TraceValue LiveTraceStore::ValueAtPosition(const ReadView& v,uint32_t signal,const EventPosition& position)const{
     CheckView(v,signal);
-    for(auto page=v.snapshot_->index;page;page=page->previous)
-        for(auto c=page->chunks.rbegin();c!=page->chunks.rend();++c)
-            for(auto r=(*c)->rbegin();r!=(*c)->rend();++r)
-                if(r->signal_id==signal && !PositionLess(position,r->position))
+    auto sigIt=v.snapshot_->by_signal.find(signal);
+    if(sigIt!=v.snapshot_->by_signal.end() && !sigIt->second.empty()){
+        const auto& chunks=sigIt->second;
+        // Find last chunk with t_min <= position.tick
+        auto upper=std::upper_bound(chunks.begin(),chunks.end(),position.tick,
+            [](uint64_t t,const SignalChunk& c){return t<c.t_min;});
+        for(auto it=upper;it!=chunks.begin();){
+            --it;
+            const auto& recs=*it->records;
+            for(auto r=recs.rbegin();r!=recs.rend();++r){
+                if(!PositionLess(position,r->position))
                     return {r->value,r->valid && !r->contention && (!r->state_code || !(*r->state_code&0x20)) && r->value.find_first_not_of("01")==std::string::npos,*r};
+            }
+        }
+    }
     return {std::string(widths_.at(signal),'x'),false,{}};
 }
 TraceValue LiveTraceStore::ValueAtTick(const ReadView& v,uint32_t signal,uint64_t tick)const{

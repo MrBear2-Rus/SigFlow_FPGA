@@ -34,11 +34,9 @@ bool StructureTest(const std::string& code) {
 
 AnaPac StructuringX(const std::string& code) {
     AnaPac sp;
-    TreeSitterLinter TSLinter;
-    std::tie(sp.node, sp.has_error) = TSLinter.GetStructNode(code);
-    if (sp.node.tree) {
-    }
-    else {
+    sp.linter = std::make_shared<TreeSitterLinter>();
+    std::tie(sp.node, sp.has_error) = sp.linter->GetStructNode(code);
+    if (!sp.node.tree) {
         sp.has_error = true;
     }
 

@@ -37,6 +37,7 @@ Json GowinPacker::paramsSchema() const {
             {"device", {{"type", "string"}}},
             {"output", {{"type", "string"}}},
             {"gowin_pack_path", {{"type", "string"}}},
+            {"arguments", {{"type", "array"}}},
         }},
     };
 }
@@ -72,7 +73,14 @@ Error GowinPacker::startJob(const JobRequest& request, JobContext& ctx) {
 
     ProcessSpec spec;
     spec.executable = packerPath;
-    spec.arguments = {"-d", device, "-o", output, pnrJson};
+    if (params.is_object() && params.contains("arguments") && params["arguments"].is_array()) {
+        for (const auto& argument : params["arguments"]) {
+            if (argument.is_string()) spec.arguments.push_back(argument.get<std::string>());
+        }
+    }
+    if (spec.arguments.empty()) {
+        spec.arguments = {"-d", device, "-o", output, pnrJson};
+    }
     spec.workingDirectory = ctx.jobDir();
 
     PackService packService;

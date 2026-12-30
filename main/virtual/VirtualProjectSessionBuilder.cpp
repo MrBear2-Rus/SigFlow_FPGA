@@ -40,7 +40,10 @@ void VirtualProjectSessionBuilder::Start(eda::Json request,std::function<void(ed
         wxString parentPath;wxGetEnv("PATH",&parentPath);
         wxArrayString pathKeys;for(const auto& entry:env.env)if(entry.first.CmpNoCase("PATH")==0)pathKeys.Add(entry.first);
         for(const auto& key:pathKeys)env.env.erase(key);
-        env.env["PATH"]="E:\\sigflow_fpga\\toolchain\\mingw64\\bin;E:\\sigflow_fpga\\toolchain\\posix;"+parentPath;
+        wxString prefix;
+        if (std::filesystem::exists("E:\\sigflow_fpga\\toolchain\\mingw64\\bin")) prefix += "E:\\sigflow_fpga\\toolchain\\mingw64\\bin;";
+        if (std::filesystem::exists("E:\\sigflow_fpga\\toolchain\\posix")) prefix += "E:\\sigflow_fpga\\toolchain\\posix;";
+        env.env["PATH"]=prefix+parentPath;
 #endif
         pid_=wxExecute(argv,wxEXEC_ASYNC|wxEXEC_HIDE_CONSOLE,child,&env);
         if(!pid_){child_=nullptr;delete child;throw std::runtime_error("E_BUILD_PROCESS_START");}started_=std::chrono::steady_clock::now();timer_.Start(25);

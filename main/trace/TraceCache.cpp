@@ -89,9 +89,62 @@ std::size_t CachingTraceSource::EstimateQueryBytes(const std::vector<Transition>
 bool CachingTraceSource::Query(const SignalInfo& signal, TimeValue t0, TimeValue t1,
                                std::vector<Transition>& out, std::string& error)
 {
+    out.clear();
+    if (t1 < t0) return true;
     std::lock_guard<std::mutex> ioLock(m_ioMutex);
-    auto pinned=m_inner->PinReadSource();auto* source=pinned?pinned.get():m_inner.get();
-    const std::string key = source->CacheIdentity()+"|query|"+QueryKey(signal.id, t0, t1);
+    auto pinned = m_inner->PinReadSource();
+    auto* source = pinned ? pinned.get() : m_inner.get();
+    const std::string cid = source->CacheIdentity();
+
+    // Fixed Time-Tile caching (4096 ticks/tile) so panning & zooming hit cached tiles.
+    constexpr TimeValue kTileSize = 4096;
+    const TimeValue firstTile = t0 / kTileSize;
+    const TimeValue lastTile = t1 / kTileSize;
+    if (lastTile - firstTile <= 32) {
+        for (TimeValue tile = firstTile; tile <= lastTile; ++tile) {
+            const TimeValue tileBegin = tile * kTileSize;
+            const TimeValue tileEnd = tileBegin + kTileSize - 1;
+            const std::string tileKey = cid + "|tile|" + QueryKey(signal.id, tileBegin, tileEnd);
+            std::vector<Transition> tileTransitions;
+            bool hitTile = false;
+            {
+                std::lock_guard<std::mutex> lock(m_mutex);
+                const auto hit = m_cache.find(tileKey);
+                if (hit != m_cache.end() && hit->second.isQuery) {
+                    m_budget.Touch(tileKey);
+                    ++m_stats.queryHits;
+                    tileTransitions = hit->second.transitions;
+                    hitTile = true;
+                } else {
+                    ++m_stats.queryMisses;
+                }
+            }
+            if (!hitTile) {
+                const auto fetchStart = std::chrono::steady_clock::now();
+                if (!source->Query(signal, tileBegin, tileEnd, tileTransitions, error)) return false;
+                const auto fetchUs = static_cast<std::uint64_t>(std::chrono::duration_cast<
+                    std::chrono::microseconds>(std::chrono::steady_clock::now() - fetchStart).count());
+                std::lock_guard<std::mutex> lock(m_mutex);
+                if (m_cache.find(tileKey) == m_cache.end()) {
+                    CacheEntry entry;
+                    entry.isQuery = true;
+                    entry.transitions = tileTransitions;
+                    const std::vector<std::string> evicted =
+                        m_budget.Insert(tileKey, EstimateQueryBytes(tileTransitions));
+                    for (const std::string& victim : evicted) m_cache.erase(victim);
+                    if (m_budget.Contains(tileKey)) m_cache[tileKey] = std::move(entry);
+                }
+                m_stats.queryFetchTimeUs += fetchUs;
+                m_stats.fetchedTransitions += tileTransitions.size();
+            }
+            for (const auto& tr : tileTransitions) {
+                if (tr.time >= t0 && tr.time <= t1) out.push_back(tr);
+            }
+        }
+        return true;
+    }
+
+    const std::string key = cid + "|query|" + QueryKey(signal.id, t0, t1);
     {
         std::lock_guard<std::mutex> lock(m_mutex);
         const auto hit = m_cache.find(key);

@@ -460,7 +460,14 @@ class UiOnlyRouteTests(unittest.TestCase):
         try:
             client = GatewayClient("http://127.0.0.1:%d" % gateway.port, "tok-test")
             self.assertTrue(client.grant("grant-1").ok)
-            self.assertTrue(client.consume_ui_receipt("ui-receipt-1").ok)
+            self.assertTrue(
+                client.consume_ui_receipt(
+                    "ui-receipt-1",
+                    run_id="run-1",
+                    action_id="act-1",
+                    expected_state_version="1",
+                ).ok
+            )
             self.assertEqual(
                 [entry["path"] for entry in gateway.seen],
                 ["/api/v1/grants/grant-1", "/api/v1/ui-receipts/ui-receipt-1/consume"],
@@ -501,7 +508,15 @@ class RouteCoverageTests(unittest.TestCase):
                 ("job(cancel)", lambda: client.job("job-1", cancel=True)),
                 ("submit", lambda: client.submit("proj-1", {"snapshot_id": "snap-1"}, "key-1")),
                 ("grant", lambda: client.grant("grant-1")),
-                ("consume_ui_receipt", lambda: client.consume_ui_receipt("ui-receipt-1")),
+                (
+                    "consume_ui_receipt",
+                    lambda: client.consume_ui_receipt(
+                        "ui-receipt-1",
+                        run_id="run-1",
+                        action_id="act-1",
+                        expected_state_version="1",
+                    ),
+                ),
             ]
             for name, call in calls:
                 with self.subTest(helper=name):

@@ -79,6 +79,18 @@ CoreGatewayClient::Response CoreGatewayClient::RevokeGrant(const std::string& gr
                    nullptr);
 }
 
+CoreGatewayClient::Response CoreGatewayClient::IssueSimulationGrant(
+    const std::string& projectId, std::uint64_t revision, std::uint64_t maxSteps,
+    std::uint64_t ttlSeconds) const {
+    Json body{{"revision", std::to_string(revision)}, {"max_steps", std::to_string(maxSteps)},
+              {"ttl_seconds", ttlSeconds}};
+    return Request("POST", "/api/v1/projects/" + projectId + "/sim/grants", config_.uiToken, &body);
+}
+
+CoreGatewayClient::Response CoreGatewayClient::RevokeSimulationGrant(const std::string& grantId) const {
+    return Request("POST", "/api/v1/sim/grants/" + grantId + "/revoke", config_.uiToken, nullptr);
+}
+
 CoreGatewayClient::Response CoreGatewayClient::SubmitJob(
     const std::string& projectId, const std::string& grantId, const std::string& snapshotId,
     const std::string& revision, const std::string& planHash, const std::string& stepId,

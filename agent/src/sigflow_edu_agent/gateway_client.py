@@ -52,6 +52,8 @@ _UI_ONLY_ROUTES: tuple[re.Pattern[str], ...] = (
     re.compile(r"^/api/v1/projects/[^/]+/grants(?:/|$)"),
     re.compile(r"^/api/v1/grants/[^/]+/revoke(?:/|$)"),
     re.compile(r"^/api/v1/projects/[^/]+/ui-receipts(?:/|$)"),
+    re.compile(r"^/api/v1/projects/[^/]+/sim/grants(?:/|$)"),
+    re.compile(r"^/api/v1/sim/grants/[^/]+/revoke(?:/|$)"),
 )
 """Routes that only the UI identity may call (issuing/revoking credentials).
 
@@ -438,7 +440,8 @@ class GatewayClient:
         """
         return self._get_json("/api/v1/grants/%s" % self.identifier(grant_id))
 
-    def consume_ui_receipt(self, receipt_id: str) -> GatewayOutcome:
+    def consume_ui_receipt(self, receipt_id: str, *, run_id: str, action_id: str,
+                           expected_state_version: str, project_id: str = "") -> GatewayOutcome:
         """Atomically consume a UI-issued receipt (``POST .../consume``).
 
         Consuming is an Agent route; *issuing* the receipt is not -- this
@@ -447,8 +450,40 @@ class GatewayClient:
         return self.request(
             "POST",
             "/api/v1/ui-receipts/%s/consume" % self.identifier(receipt_id),
-            {},
+            {"run_id": run_id, "action_id": action_id,
+             "expected_state_version": expected_state_version, "project_id": project_id},
         )
+
+    @staticmethod
+    def rtl_identifier(value: str) -> str:
+        if type(value) is not str or re.fullmatch(r"[A-Za-z0-9_-]+(?:[.:][A-Za-z0-9_-]+)*", value) is None or len(value) > 256:
+            raise ValueError("invalid RTL identifier")
+        return urllib.parse.quote(value, safe="")
+
+    def rtl_summary(self, project_id: str) -> GatewayOutcome:
+        return self._get_json("/api/v1/projects/%s/rtl/summary" % self.rtl_identifier(project_id))
+
+    def rtl_trace(self, project_id: str, body: Mapping[str, Any]) -> GatewayOutcome:
+        return self.request("POST", "/api/v1/projects/%s/rtl/trace" % self.rtl_identifier(project_id), body)
+
+    def rtl_locate_source(self, project_id: str, body: Mapping[str, Any]) -> GatewayOutcome:
+        return self.request("POST", "/api/v1/projects/%s/rtl/locate-source" % self.rtl_identifier(project_id), body)
+
+    def sim_create(self, project_id: str, body: Mapping[str, Any]) -> GatewayOutcome:
+        return self.request("POST", "/api/v1/projects/%s/sim/sessions" % self.rtl_identifier(project_id), body)
+
+    def sim_read(self, session_id: str, body: Mapping[str, Any]) -> GatewayOutcome:
+        return self.request("POST", "/api/v1/sim/sessions/%s/signals/read" % self.rtl_identifier(session_id), body)
+
+    def sim_inputs(self, session_id: str, body: Mapping[str, Any], key: str) -> GatewayOutcome:
+        return self.request("POST", "/api/v1/sim/sessions/%s/inputs" % self.rtl_identifier(session_id), body, key)
+
+    def sim_step(self, session_id: str, body: Mapping[str, Any], key: str) -> GatewayOutcome:
+        return self.request("POST", "/api/v1/sim/sessions/%s/step" % self.rtl_identifier(session_id), body, key)
+
+    def rtl_timecone(self, project_id: str, body: Mapping[str, Any], *, backward: bool = False) -> GatewayOutcome:
+        route = "backward-cone" if backward else "snapshot"
+        return self.request("POST", "/api/v1/projects/%s/rtl/timecone/%s" % (self.rtl_identifier(project_id), route), body)
 
 
 def _safe(message: str, secrets: tuple[str, ...]) -> str:

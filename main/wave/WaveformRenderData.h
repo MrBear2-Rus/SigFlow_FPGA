@@ -24,11 +24,19 @@ struct WaveformPoint {
     float y = 0.0f;
 };
 
+struct WaveformSegment {
+    float x0 = 0.0f;
+    float x1 = 0.0f;
+    enum class Kind { Logic0, Logic1, UnknownX, HighZ, Bus, MultiToggle };
+    Kind kind = Kind::Logic0;
+};
+
 struct WaveformSignalData {
     int id = -1;
     std::string name;
     bool vector = false;
     std::vector<WaveformPoint> polyline;
+    std::vector<WaveformSegment> segments;
     std::vector<std::pair<sigflow::trace::TimeValue, std::string>> valueLabels;
     // Shared by software and GL renderers. Each time identifies the start of
     // an interval whose duration is at or below the configured threshold.

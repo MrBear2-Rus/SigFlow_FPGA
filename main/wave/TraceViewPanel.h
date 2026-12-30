@@ -46,6 +46,10 @@ public:
     explicit TraceViewPanel(wxWindow* parent);
 
     bool OpenTrace(const std::string& path);
+    // Move the playhead and the visible window to a simulation time. Used by other panels
+    // (the Verification Center) to open the waveform at a failure, without touching the
+    // panel's internals. Returns false when no trace is loaded.
+    bool JumpToTime(sigflow::trace::TimeValue time);
     eda::Json LoadVirtualCapturePair(const eda::Json& baseline,const eda::Json& actual,const std::string& folder);
     WaveCompareSnapshot VirtualCaptureTracks()const{return m_virtualCompare.Snapshot();}
     void UseLiveTrace(std::shared_ptr<sigflow::trace::TraceSource>);
