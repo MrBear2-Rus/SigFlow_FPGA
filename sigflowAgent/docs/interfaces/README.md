@@ -11,3 +11,8 @@
 | S3、U1、U2 的 L4 调用 | `u2.native-reference.v1` | 试点草案，见 [L4 接口契约](../features/l4-reference/contract.md)。 |
 
 接口变更随实现更新接入手册。共享版本的机器可读定义、契约样例和兼容性记录维护在仓库的 [契约目录](../../../contracts/edu-agent/v1/)。
+
+## 权威边界与维护规则
+
+- **机器可读契约唯一权威**：仓库顶层 [`contracts/edu-agent/v1/`](../../../contracts/edu-agent/v1/CHANGELOG.md) 维护全部正式 OpenAPI、JSON Schema、golden fixtures 与版本变更记录。
+- **本目录职责**：`sigflowAgent/docs/interfaces/` 仅提供面向开发者的接入说明、调用示例与索引导航，**不复制 OpenAPI/Schema 正文**，避免形成双份漂移契约。

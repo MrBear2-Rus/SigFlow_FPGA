@@ -83,3 +83,12 @@ sigflowAgent/
 3. 已迁移运行指南、参考资料、阶段历史及 60 份原有验收 JSON。阶段复测命令将新结果写入构建目录。
 
 每批合入前检查模块入口到活跃规格、运行指南、正式契约和验收证据的链接。路径改动涉及脚本读取时，运行对应验收脚本。已公开引用的旧路径可保留简短跳转页。
+
+## SA-001/SA-002 子目录基线 v1 补充规则（目录盘点源 `a81ac6f`）
+
+> **基准区分声明**：上方保留 `60f3b4c` 原始文档整理基线及历史背景；本节补充的目录盘点与维护规则基于固定源提交 `a81ac6fdd9ebb6fc109e6568bc4a582648b277e5`（共 475 项受控文件），**仅代表目录与配置项核对，不重归属任何历史功能测试或阶段验收结论**。
+
+1. **四包发行边界与配置项继承**：保留 `sigflow-teaching-core`、`sigflow-ua10`、`sigflow-embedding`、`sigflow-ua10-memory` 4 份独立 `pyproject.toml`，不合并子包；配置项统一继承产品权威总表 [`docs/project/configuration-items.csv`](../../docs/project/configuration-items.csv) 中的 `CI-03.2`、`CI-03.3`、`CI-07.4`、`CI-09` 及测试 `CI-05`，不另建冲突编号。
+2. **既有 16 份兼容页保留策略**：`docs/` 顶层 10 份旧地址跳转页及 `docs/l4-reference/` 下 6 份旧跳转页（含被 `agent/README.md` 引用的 `u1-u2-composition-guide.md`）继续原位保留；其正文跳转保持单跳无环（其中 `stage-30-reference-body.md`、`u2-completion-status.md`、`u2-support-sections-task.md` 另附专题/状态辅助导航链接）。
+3. **命名与资源边界**：新增 Python 模块沿用 `snake_case`，新增专题目录沿用 `kebab-case`，既有中文及历史文件名不做批量改名；`data/course.sqlite`、YAML/JSONL 课程与评测数据及 `tests/fixtures/` 按受控资产管理，不按扩展名视为缓存；`.local/` 真实配置与密钥严禁读取正文或纳入受控文件。
+4. **机器契约唯一性**：`docs/interfaces/` 仅维护人工阅读的接入说明与导航，共享 OpenAPI/Schema 契约权威保持在 [`contracts/edu-agent/v1/`](../../contracts/edu-agent/v1/CHANGELOG.md)，禁止在模块文档内复制第二份契约正文。
