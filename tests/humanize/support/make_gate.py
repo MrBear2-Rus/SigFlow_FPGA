@@ -15,44 +15,44 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-HERE = Path(__file__).resolve().parent
-REPLAYS = HERE / 'replays'
 BUILD = ROOT / 'build-n1-fresh-proof'
-BUNDLES = ROOT / 'tests/humannize/n1_acceptance/bundles'
-sys.path.insert(0, str(ROOT / 'tests/humannize/acceptance'))
+GATES = BUILD / 'gates'
+REPLAYS = GATES / 'replays'
+BUNDLES = ROOT / 'tests/humanize/n1_acceptance/bundles'
+sys.path.insert(0, str(ROOT / 'tests/humanize/acceptance'))
 from validator import validate  # noqa: E402
-sys.path.insert(0, str(ROOT / 'tests/humannize/n1_acceptance'))
+sys.path.insert(0, str(ROOT / 'tests/humanize/n1_acceptance'))
 from git_config_environment import preserve_git_config
 
 TASKS = ('N1-T01', 'N1-T02', 'N1-T03', 'N1-T04', 'N1-T05')
-PROTECTED = ('build-local', 'tests/humannize/n1_baseline')
+PROTECTED = ('build-local', 'tests/humanize/n1_baseline')
 THIS_ROUND = [
     'CMakeLists.txt',
     'tests/contract/CMakeLists.txt',
-    'tests/humannize/n1_acceptance/test_configure_failure.py',
-    'tests/humannize/n1_acceptance/test_runner_contract.py',
-    'tests/humannize/n1_acceptance/test_bundles.py',
-    'tests/humannize/n1_acceptance/make_acceptance_bundles.py',
-    'tests/humannize/n1_acceptance/bundles/',
-    'tests/humannize/acceptance/manifest.schema.json',
-    'tests/humannize/acceptance/validator.py',
-    'tests/humannize/acceptance/test_validator.py',
-    'tests/humannize/acceptance/entrypoints.md',
-    'tests/humannize/acceptance/README.md',
-    'tests/humannize/opentitan/slang_uart_probe.cpp',
-    'tests/humannize/opentitan/test_slang_and_uart_probes.py',
-    'tests/humannize/opentitan/uart_core_sim_wrap.sv',
-    'tests/humannize/opentitan/uart_core_tx_sim_tb.cpp',
-    'tests/humannize/opentitan/run_uart_tx_sim.ps1',
-    'tests/humannize/opentitan/frontend_status.json',
-    'tests/humannize/opentitan/README.md',
+    'tests/humanize/n1_acceptance/test_configure_failure.py',
+    'tests/humanize/n1_acceptance/test_runner_contract.py',
+    'tests/humanize/n1_acceptance/test_bundles.py',
+    'tests/humanize/support/make_acceptance_bundles.py',
+    'tests/humanize/n1_acceptance/bundles/',
+    'tests/humanize/acceptance/manifest.schema.json',
+    'tests/humanize/acceptance/validator.py',
+    'tests/humanize/acceptance/test_validator.py',
+    'tests/humanize/acceptance/entrypoints.md',
+    'tests/humanize/acceptance/README.md',
+    'tests/humanize/opentitan/slang_uart_probe.cpp',
+    'tests/humanize/opentitan/test_slang_and_uart_probes.py',
+    'tests/humanize/opentitan/uart_core_sim_wrap.sv',
+    'tests/humanize/opentitan/uart_core_tx_sim_tb.cpp',
+    'tests/humanize/opentitan/run_uart_tx_sim.ps1',
+    'tests/humanize/opentitan/frontend_status.json',
+    'tests/humanize/opentitan/README.md',
     'contracts/pro-agent/v1/families.json',
     'contracts/pro-agent/v1/README.md',
     'Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/run-acceptance.ps1',
     'Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/differential/diff_runner.py',
     'Lab_Bear2/RTL_Viewer_Bear2/docs/single-graph/M5_M6_ACCEPTANCE.md',
     'Lab_Bear2/RTL_Viewer_Bear2/docs/single-graph/M7_M8_STATUS.md',
-    'tests/humannize/gates/',
+    'tests/humanize/support/make_gate.py',
     # Documentation-governance fixes needed to make validate_docs.py pass:
     # dead links were converted to historical code names, the renderer probe
     # was made count-dynamic, and the registry was advanced to REVIEW.
@@ -80,7 +80,7 @@ def run(argv, cwd=ROOT, timeout=300):
 
 
 def verify_baseline():
-    root = ROOT / 'tests/humannize/n1_baseline'
+    root = ROOT / 'tests/humanize/n1_baseline'
     checked = 0
     bad = []
     for line in (root / 'manifest-sha256.txt').read_text(
@@ -115,7 +115,7 @@ def main() -> int:
     checked, bad = verify_baseline()
     baseline_log = REPLAYS / 'baseline-verify.log'
     baseline_log.write_text(
-        f'command: python tests/humannize/gates/make_gate.py (baseline verify)\n'
+        f'command: python tests/humanize/support/make_gate.py (baseline verify)\n'
         f'checked={checked} bad={len(bad)}\n' + '\n'.join(bad) + '\n',
         encoding='utf-8', newline='\n')
 
@@ -176,7 +176,7 @@ def main() -> int:
             t04_negative_classes = bundle.get('negative_classes', [])
         bundles.append({
             'task_id': task,
-            'path': f'tests/humannize/n1_acceptance/bundles/{task}/bundle.json',
+            'path': f'tests/humanize/n1_acceptance/bundles/{task}/bundle.json',
             'sha256': sha256(bundle_dir / 'bundle.json'),
             'source_digest': bundle['source_digest'],
             'contract_digest': bundle['contract_digest'],
@@ -216,14 +216,14 @@ def main() -> int:
             'tracked_diff_sha256': hashlib.sha256(diff_result.stdout.encode('utf-8')).hexdigest(),
             'tracked_diff_command_exit': diff_result.returncode,
             'source_binding_limit': 'HEAD plus tracked diff digest omits untracked file content; not a reproducible source snapshot',
-            'baseline_manifest': 'tests/humannize/n1_baseline/manifest.json',
-            'baseline_manifest_sha256': sha256(ROOT / 'tests/humannize/n1_baseline/manifest.json'),
+            'baseline_manifest': 'tests/humanize/n1_baseline/manifest.json',
+            'baseline_manifest_sha256': sha256(ROOT / 'tests/humanize/n1_baseline/manifest.json'),
             'baseline_verify': {
-                'command': 'python tests/humannize/gates/make_gate.py (baseline verify)',
+                'command': 'python tests/humanize/support/make_gate.py (baseline verify)',
                 'checked': checked,
                 'bad': len(bad),
                 'result': 'PASS' if not bad else 'FAIL',
-                'log': 'tests/humannize/gates/replays/baseline-verify.log',
+                'log': 'build-n1-fresh-proof/gates/replays/baseline-verify.log',
             },
         },
         'test_targets': {
@@ -231,11 +231,11 @@ def main() -> int:
             'exit_code': show.returncode,
             'count': len(names),
             'names': names,
-            'show_only_json': 'tests/humannize/gates/replays/show-only-n1.json',
+            'show_only_json': 'build-n1-fresh-proof/gates/replays/show-only-n1.json',
             'show_only_sha256': sha256(show_path),
         },
         'acceptance_bundles': {
-            'root': 'tests/humannize/n1_acceptance/bundles',
+            'root': 'tests/humanize/n1_acceptance/bundles',
             'status': 'candidate-not-approved',
             'tasks': bundles,
         },
@@ -244,7 +244,7 @@ def main() -> int:
             'protected_paths': list(PROTECTED),
             'forbidden_actions': [
                 'git reset --hard', 'git checkout --', 'rewrite build-local/**',
-                'rewrite tests/humannize/n1_baseline/**',
+                'rewrite tests/humanize/n1_baseline/**',
             ],
             'baseline_evidence_check': 'PASS' if checked > 0 and not bad else 'FAIL',
             'build_local_check': 'NOT_MEASURED',
@@ -259,13 +259,13 @@ def main() -> int:
         'build': {
             'command': 'cmake --build build-n1-fresh-proof --target graph-edit-u2_draft_experience_test graph-edit-transaction-test he9_n1_02_schema_parity he9_n1_03_slang_probe -j 8',
             'exit_code': build.returncode,
-            'log': 'tests/humannize/gates/replays/build.log',
+            'log': 'build-n1-fresh-proof/gates/replays/build.log',
             'log_sha256': sha256(build_path),
         },
         'full_suite': {
             'command': 'ctest --test-dir build-n1-fresh-proof -R "^he9_n1_" --output-on-failure --timeout 900',
             'exit_code': full.returncode,
-            'log': 'tests/humannize/gates/replays/full-suite.log',
+            'log': 'build-n1-fresh-proof/gates/replays/full-suite.log',
             'log_sha256': sha256(full_path),
             'tests': len(names),
         },
@@ -275,7 +275,7 @@ def main() -> int:
                 'command': 'ctest --test-dir build-n1-fresh-proof -R \'^he9_n1_02_schema_parity$\' --output-on-failure',
                 'exit_code': success.returncode,
                 'expected_exit': 0,
-                'log': 'tests/humannize/gates/replays/replay-success.log',
+                'log': 'build-n1-fresh-proof/gates/replays/replay-success.log',
                 'log_sha256': sha256(success_path),
                 'what_it_replays': 'C++/Python shared golden parity target passes',
             },
@@ -285,7 +285,7 @@ def main() -> int:
                 'exit_code': reject.returncode,
                 'expected_exit': 1,
                 'expected_rejection_observed': reject_ok,
-                'log': 'tests/humannize/gates/replays/replay-reject.log',
+                'log': 'build-n1-fresh-proof/gates/replays/replay-reject.log',
                 'log_sha256': sha256(reject_path),
                 'what_it_replays': 'an invalid CMake generator stops the runner before build and stays non-zero',
             },
@@ -323,7 +323,7 @@ def main() -> int:
             },
         ],
     }
-    (HERE / 'n1.json').write_text(json.dumps(gate, indent=2, ensure_ascii=False) + '\n',
+    (GATES / 'n1.json').write_text(json.dumps(gate, indent=2, ensure_ascii=False) + '\n',
                                   encoding='utf-8', newline='\n')
     print(f'show-only: {len(names)} tests, exit {show.returncode}')
     print(f'baseline: {checked} checked, {len(bad)} bad')

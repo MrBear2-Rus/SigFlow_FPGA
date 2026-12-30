@@ -5,7 +5,7 @@ until an independent reviewer actually approves it. It
 must not be used to mark N1-T06 DONE.
 
 Usage:
-    python tests/humannize/n1_acceptance/make_acceptance_bundles.py
+    python tests/humanize/support/make_acceptance_bundles.py --output build-n1-fresh-proof/bundles
 
 Every bundle records:
   * the exact argv/cwd and real exit code of a CTest run;
@@ -27,33 +27,34 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-BUNDLE_ROOT = Path(__file__).resolve().parent / 'bundles'
-ACCEPTANCE = ROOT / 'tests/humannize/acceptance'
+BUNDLE_ROOT: Path
+ACCEPTANCE = ROOT / 'tests/humanize/acceptance'
 BUILD = ROOT / 'build-n1-fresh-proof'
 sys.path.insert(0, str(ACCEPTANCE))
 from validator import validate  # noqa: E402
-from git_config_environment import preserve_git_config
+sys.path.insert(0, str(ROOT / 'tests/humanize/n1_acceptance'))
+from git_config_environment import preserve_git_config  # noqa: E402
 
 TASKS = {
     'N1-T01': {
         'regex': r'^he9_n1_01_',
         'source': [
-            'tests/humannize/n1_acceptance/capture_compiler_deps.py',
-            'tests/humannize/n1_acceptance/test_capture_compiler_deps.py',
-            'tests/humannize/n1_acceptance/rebuild_baseline.py',
+            'tests/humanize/n1_acceptance/capture_compiler_deps.py',
+            'tests/humanize/n1_acceptance/test_capture_compiler_deps.py',
+            'tests/humanize/support/rebuild_baseline.py',
             'tests/contract/CMakeLists.txt',
         ],
         'input': [
-            'tests/humannize/n1_baseline/manifest.json',
-            'tests/humannize/n1_baseline/manifest-sha256.txt',
+            'tests/humanize/n1_baseline/manifest.json',
+            'tests/humanize/n1_baseline/manifest-sha256.txt',
         ],
         'contract': [
-            'tests/humannize/acceptance/manifest.schema.json',
-            'tests/humannize/acceptance/validator.py',
+            'tests/humanize/acceptance/manifest.schema.json',
+            'tests/humanize/acceptance/validator.py',
         ],
         'oracle': [
-            'tests/humannize/n1_baseline/manifest.json',
-            'tests/humannize/n1_baseline/manifest-sha256.txt',
+            'tests/humanize/n1_baseline/manifest.json',
+            'tests/humanize/n1_baseline/manifest-sha256.txt',
         ],
         'build': [
             'build-n1-fresh-proof/CMakeCache.txt',
@@ -69,8 +70,8 @@ TASKS = {
             'contracts/pro-agent/v1/problem.schema.json',
             'contracts/pro-agent/v1/evidence.schema.json',
             'contracts/pro-agent/v1/claim.schema.json',
-            'tests/humannize/n1_acceptance/schema_parity.cpp',
-            'tests/humannize/n1_acceptance/test_contract_drafts.py',
+            'tests/humanize/n1_acceptance/schema_parity.cpp',
+            'tests/humanize/n1_acceptance/test_contract_drafts.py',
             'tests/contract/CMakeLists.txt',
         ],
         'input': [
@@ -84,7 +85,7 @@ TASKS = {
             'contracts/pro-agent/v1/problem.schema.json',
             'contracts/pro-agent/v1/evidence.schema.json',
             'contracts/pro-agent/v1/claim.schema.json',
-            'tests/humannize/acceptance/manifest.schema.json',
+            'tests/humanize/acceptance/manifest.schema.json',
         ],
         'oracle': [
             'contracts/pro-agent/v1/golden.json',
@@ -98,33 +99,33 @@ TASKS = {
     'N1-T03': {
         'regex': r'^he9_n1_03_',
         'source': [
-            'tests/humannize/opentitan/lint_uart_core.ps1',
-            'tests/humannize/opentitan/lint_uart_top.ps1',
-            'tests/humannize/opentitan/check_top_dependencies.py',
-            'tests/humannize/opentitan/slang_uart_probe.cpp',
-            'tests/humannize/opentitan/test_slang_and_uart_probes.py',
-            'tests/humannize/opentitan/uart_core_sim_wrap.sv',
-            'tests/humannize/opentitan/uart_core_tx_sim_tb.cpp',
-            'tests/humannize/opentitan/run_uart_tx_sim.ps1',
-            'tests/humannize/opentitan/frontend_status.json',
-            'tests/humannize/opentitan/README.md',
+            'tests/humanize/opentitan/lint_uart_core.ps1',
+            'tests/humanize/opentitan/lint_uart_top.ps1',
+            'tests/humanize/opentitan/check_top_dependencies.py',
+            'tests/humanize/opentitan/slang_uart_probe.cpp',
+            'tests/humanize/opentitan/test_slang_and_uart_probes.py',
+            'tests/humanize/opentitan/uart_core_sim_wrap.sv',
+            'tests/humanize/opentitan/uart_core_tx_sim_tb.cpp',
+            'tests/humanize/opentitan/run_uart_tx_sim.ps1',
+            'tests/humanize/opentitan/frontend_status.json',
+            'tests/humanize/opentitan/README.md',
             'tests/contract/CMakeLists.txt',
         ],
         'input': [
-            'tests/humannize/opentitan/uart_core_input_hashes.json',
-            'tests/humannize/opentitan/uart_top_dependencies.json',
+            'tests/humanize/opentitan/uart_core_input_hashes.json',
+            'tests/humanize/opentitan/uart_top_dependencies.json',
             'build-n1-opentitan/LICENSE',
             'build-n1-opentitan/NOTICE',
         ],
         'contract': [
             'contracts/verification/v1/revision.schema.json',
-            'tests/humannize/acceptance/manifest.schema.json',
-            'tests/humannize/opentitan/frontend_status.json',
+            'tests/humanize/acceptance/manifest.schema.json',
+            'tests/humanize/opentitan/frontend_status.json',
         ],
         'oracle': [
-            'tests/humannize/opentitan/uart_core_input_hashes.json',
-            'tests/humannize/opentitan/uart_top_dependencies.json',
-            'tests/humannize/opentitan/tx_oracle_draft.md',
+            'tests/humanize/opentitan/uart_core_input_hashes.json',
+            'tests/humanize/opentitan/uart_top_dependencies.json',
+            'tests/humanize/opentitan/tx_oracle_draft.md',
             'build-n1-opentitan/LICENSE',
             'build-n1-opentitan/NOTICE',
         ],
@@ -145,8 +146,8 @@ TASKS = {
             'Lab_Bear2/RTL_Viewer_Bear2/tools/graph-edit-cpp/tests/transaction_test.cpp',
             'Lab_Bear2/RTL_Viewer_Bear2/docs/single-graph/M5_M6_ACCEPTANCE.md',
             'Lab_Bear2/RTL_Viewer_Bear2/docs/single-graph/M7_M8_STATUS.md',
-            'tests/humannize/n1_acceptance/test_configure_failure.py',
-            'tests/humannize/n1_acceptance/test_runner_contract.py',
+            'tests/humanize/n1_acceptance/test_configure_failure.py',
+            'tests/humanize/n1_acceptance/test_runner_contract.py',
         ],
         'input': [
             'contracts/pro-agent/v1/claim.schema.json',
@@ -155,7 +156,7 @@ TASKS = {
         'contract': [
             'contracts/pro-agent/v1/claim.schema.json',
             'contracts/pro-agent/v1/evidence.schema.json',
-            'tests/humannize/acceptance/manifest.schema.json',
+            'tests/humanize/acceptance/manifest.schema.json',
         ],
         'oracle': [
             'contracts/pro-agent/v1/claim.schema.json',
@@ -231,32 +232,32 @@ TASKS = {
         # is the in-bundle case here.
         'regex': r'^he9_n1_05_bundle_checks$',
         'source': [
-            'tests/humannize/acceptance/validator.py',
-            'tests/humannize/acceptance/manifest.schema.json',
-            'tests/humannize/acceptance/test_validator.py',
-            'tests/humannize/acceptance/entrypoints.md',
-            'tests/humannize/acceptance/README.md',
-            'tests/humannize/n1_acceptance/make_acceptance_bundles.py',
-            'tests/humannize/n1_acceptance/test_bundles.py',
+            'tests/humanize/acceptance/validator.py',
+            'tests/humanize/acceptance/manifest.schema.json',
+            'tests/humanize/acceptance/test_validator.py',
+            'tests/humanize/acceptance/entrypoints.md',
+            'tests/humanize/acceptance/README.md',
+            'tests/humanize/support/make_acceptance_bundles.py',
+            'tests/humanize/n1_acceptance/test_bundles.py',
             'tests/contract/CMakeLists.txt',
             'contracts/edu-agent/v1/schemas/grant.schema.json',
             'contracts/verification/v1/artifact.schema.json',
             'contracts/verification/v1/error.schema.json',
         ],
         'input': [
-            'tests/humannize/acceptance/manifest.schema.json',
-            'tests/humannize/acceptance/entrypoints.md',
+            'tests/humanize/acceptance/manifest.schema.json',
+            'tests/humanize/acceptance/entrypoints.md',
         ],
         'contract': [
-            'tests/humannize/acceptance/manifest.schema.json',
-            'tests/humannize/acceptance/validator.py',
+            'tests/humanize/acceptance/manifest.schema.json',
+            'tests/humanize/acceptance/validator.py',
             'contracts/edu-agent/v1/schemas/grant.schema.json',
             'contracts/verification/v1/artifact.schema.json',
             'contracts/verification/v1/error.schema.json',
         ],
         'oracle': [
-            'tests/humannize/acceptance/manifest.schema.json',
-            'tests/humannize/acceptance/validator.py',
+            'tests/humanize/acceptance/manifest.schema.json',
+            'tests/humanize/acceptance/validator.py',
         ],
         'build': [
             'build-n1-fresh-proof/CMakeCache.txt',

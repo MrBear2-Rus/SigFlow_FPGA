@@ -1711,7 +1711,7 @@ if(SIGFLOW_BUILD_TESTS)
         COMMAND graph-edit-transaction-test)
     add_test(NAME he9_n1_04_configure_failure
         COMMAND "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/humannize/n1_acceptance/test_configure_failure.py")
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/humanize/n1_acceptance/test_configure_failure.py")
     # These drivers create scratch trees under TEMP.  A host TEMP outside the
     # workspace may be denied to child processes, so pin them to the build tree.
     file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/n1-tmp")
@@ -1722,10 +1722,10 @@ if(SIGFLOW_BUILD_TESTS)
         PROPERTIES
             LABELS "n1;n1-t04;negative"
             ENVIRONMENT "TEMP=${CMAKE_BINARY_DIR}/n1-tmp;TMP=${CMAKE_BINARY_DIR}/n1-tmp")
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/humannize/n1_acceptance/test_runner_contract.py")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/humanize/n1_acceptance/test_runner_contract.py")
         add_test(NAME he9_n1_04_runner_contract
             COMMAND "${Python3_EXECUTABLE}"
-                "${CMAKE_CURRENT_SOURCE_DIR}/tests/humannize/n1_acceptance/test_runner_contract.py")
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/humanize/n1_acceptance/test_runner_contract.py")
         set_tests_properties(he9_n1_04_runner_contract
             PROPERTIES LABELS "n1;n1-t04;negative")
     endif()

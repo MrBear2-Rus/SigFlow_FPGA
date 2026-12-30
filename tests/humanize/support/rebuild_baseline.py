@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-CAPTURE = Path(__file__).with_name('capture_compiler_deps.py')
+CAPTURE = ROOT / 'tests/humanize/n1_acceptance/capture_compiler_deps.py'
 
 def run(argv, log):
     print('running:', argv[0], *argv[1:4], flush=True)

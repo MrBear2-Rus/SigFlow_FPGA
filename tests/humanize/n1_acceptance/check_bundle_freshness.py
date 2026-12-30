@@ -32,7 +32,7 @@ def check(bundle_dir, root=ROOT):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--bundles', default=str(ROOT/'tests/humannize/n1_acceptance/bundles'))
+    parser.add_argument('--bundles', default=str(Path(__file__).resolve().parent / 'bundles'))
     args = parser.parse_args()
     base = Path(args.bundles)
     tasks = sorted(base.glob('N1-T*/bundle.json'))

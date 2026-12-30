@@ -1,7 +1,8 @@
 """Validate the committed N1 candidate acceptance bundles.
 
-This is intentionally separate from the generator: it re-reads the JSON and
-artifacts from disk, so a stale or hand-edited bundle is caught.
+These fixtures preserve the original command lines and manifest paths.
+Check their internal integrity here. Workspace drift is a separate check
+in check_bundle_freshness.py.
 """
 import hashlib
 import json
@@ -10,9 +11,9 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-BUNDLES = Path(__file__).resolve().parent / 'bundles'
-sys.path.insert(0, str(ROOT / 'tests/humannize/acceptance'))
+HERE = Path(__file__).resolve().parent
+BUNDLES = HERE / 'bundles'
+sys.path.insert(0, str(HERE.parent / 'acceptance'))
 from validator import validate  # noqa: E402
 
 TASKS = ('N1-T01', 'N1-T02', 'N1-T03', 'N1-T04', 'N1-T05')

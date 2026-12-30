@@ -10,7 +10,10 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from snapshot_source import verify
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / 'tests/humanize/n1_acceptance'))
+from snapshot_source import verify  # noqa: E402
 
 TARGETS = ['rtl_project_tests', 'rtl_hierarchy_trace_tests', 'rtl_sim_tests',
            'rtl_seq_sim_tests', 'rtl_p1_wave_tests', 'rtl_sim_gateway_smoke',
@@ -133,7 +136,7 @@ def main():
         run(name, [sys.executable, source/'tests/verification/vem'/(name+'.py')], env)
     # Collect observations without calling them pre-build input proof.
     run('compiler-dependencies', [sys.executable,
-         source/'tests/humannize/n1_acceptance/capture_compiler_deps.py', '--build', build,
+         source/'tests/humanize/n1_acceptance/capture_compiler_deps.py', '--build', build,
          '--output', base/'compiler-inputs.json'])
     verify(base)
     result['recorded_source_bytes_unchanged'] = True

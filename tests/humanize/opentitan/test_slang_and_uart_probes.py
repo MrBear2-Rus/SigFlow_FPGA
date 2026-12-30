@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
-OPENTITAN_DIR = ROOT / 'tests/humannize/opentitan'
+OPENTITAN_DIR = Path(__file__).resolve().parent
 # These two .sv files contain macro definitions and are consumed via `include.
 # They remain hashed inputs, but are not independent compilation units.
 INCLUDE_ONLY_SV = {
